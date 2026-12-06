@@ -1,4 +1,9 @@
-
+import { randomUUID, randomBytes } from "node:crypto";
+import {
+  paypalRequest,
+  verifyPayPalWebhook,
+  PLAN_CONFIG
+} from "./paypal.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -341,6 +346,285 @@ app.get("/api/me", authenticateCustomer, async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to retrieve customer profile."
+    });
+  }
+});
+
+ // Create a PayPal monthly subscription.
+app.post("/api/payments/subscriptions", async (req, res) => {
+  try {
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const planCode = String(req.body?.planCode || "").trim().toUpperCase();
+
+    const allowedPlans = ["BASIC", "STANDARD", "PREMIUM"];
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address."
+      });
+    }
+
+    if (!allowedPlans.includes(planCode)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select a valid PrimeShield plan."
+      });
+    }
+
+    // Retrieve the PayPal plan IDs saved during setup.
+    const configSnapshot = await db
+      .collection("system")
+      .doc("paypal")
+      .get();
+
+    if (!configSnapshot.exists) {
+      return res.status(500).json({
+        success: false,
+        message: "PayPal billing configuration is unavailable."
+      });
+    }
+
+    const config = configSnapshot.data();
+    const paypalPlanId = config.plans?.[planCode];
+
+    if (!paypalPlanId) {
+      return res.status(500).json({
+        success: false,
+        message: "The selected PayPal plan is not configured."
+      });
+    }
+
+    const customId = randomUUID();
+
+    const pendingRef = db
+      .collection("pendingPayments")
+      .doc(customId);
+
+    // Record the pending checkout before contacting PayPal.
+    await pendingRef.set({
+      customId,
+      email,
+      planCode,
+      status: "created",
+      createdAt: admin.firestore.FieldValue.serverTimestamp()
+    });
+
+    const subscription = await paypalRequest(
+      "/v1/billing/subscriptions",
+      "POST",
+      {
+        plan_id: paypalPlanId,
+        custom_id: customId,
+        subscriber: {
+          email_address: email
+        },
+        application_context: {
+          brand_name: "PrimeShield",
+          user_action: "SUBSCRIBE_NOW",
+          shipping_preference: "NO_SHIPPING",
+          return_url: "https://carinsur620.github.io/car-coverage/payment-success.html",
+          cancel_url: "https://carinsur620.github.io/car-coverage/plans.html"
+        }
+      },
+      customId
+    );
+
+    const approvalLink = subscription.links?.find(
+      (link) => link.rel === "approve"
+    )?.href;
+
+    if (!subscription.id || !approvalLink) {
+      throw new Error("PayPal did not return a subscription approval link.");
+    }
+
+    await pendingRef.update({
+      subscriptionId: subscription.id,
+      approvalUrl: approvalLink,
+      status: "approval_pending",
+      updatedAt: admin.firestore.FieldValue.serverTimestamp()
+    });
+
+    return res.status(201).json({
+      success: true,
+      subscriptionId: subscription.id,
+      approvalUrl: approvalLink
+    });
+  } catch (error) {
+    console.error("Subscription creation error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to create your subscription. Please try again."
+    });
+  }
+});
+
+// Verify and process PayPal subscription payment webhooks.
+app.post("/api/paypal/webhook", async (req, res) => {
+  try {
+    const event = req.body;
+
+    if (!event?.id || !event?.event_type) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid webhook event."
+      });
+    }
+
+    const verified = await verifyPayPalWebhook(req.headers, event);
+
+    if (!verified) {
+      console.error("PayPal webhook signature verification failed.");
+
+      return res.status(401).json({
+        success: false,
+        message: "Webhook verification failed."
+      });
+    }
+
+    // We only issue registration codes after a completed payment.
+    if (event.event_type !== "PAYMENT.SALE.COMPLETED") {
+      return res.status(200).json({
+        success: true,
+        message: "Webhook received; no registration action required."
+      });
+    }
+
+    const subscriptionId = event.resource?.billing_agreement_id;
+
+    if (!subscriptionId) {
+      console.error("Completed payment webhook has no subscription ID.");
+
+      return res.status(200).json({
+        success: true,
+        message: "Payment event received without a subscription reference."
+      });
+    }
+
+    // Retrieve the subscription directly from PayPal.
+    const subscription = await paypalRequest(
+      `/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`
+    );
+
+    if (subscription.status !== "ACTIVE") {
+      return res.status(200).json({
+        success: true,
+        message: "Subscription is not active."
+      });
+    }
+
+    const customId = subscription.custom_id;
+
+    if (!customId) {
+      console.error("PayPal subscription has no matching custom ID.");
+
+      return res.status(200).json({
+        success: true,
+        message: "Subscription reference is missing."
+      });
+    }
+
+    const pendingRef = db.collection("pendingPayments").doc(customId);
+    const eventRef = db.collection("processedPayPalEvents").doc(event.id);
+
+    const pendingSnapshot = await pendingRef.get();
+
+    if (!pendingSnapshot.exists) {
+      console.error("No pending payment found for:", customId);
+
+      return res.status(200).json({
+        success: true,
+        message: "No matching pending checkout was found."
+      });
+    }
+
+    const pending = pendingSnapshot.data();
+    const plan = PLAN_CONFIG[pending.planCode];
+
+    if (
+      !plan ||
+      pending.subscriptionId !== subscriptionId ||
+      !pending.email
+    ) {
+      console.error("Pending payment details do not match.");
+
+      return res.status(200).json({
+        success: true,
+        message: "Pending payment details could not be verified."
+      });
+    }
+
+    const registrationCode = `PS-${randomBytes(6).toString("hex").toUpperCase()}`;
+    const codeRef = db.collection("registrationCodes").doc(registrationCode);
+
+    await db.runTransaction(async (transaction) => {
+      const existingEvent = await transaction.get(eventRef);
+      const currentPending = await transaction.get(pendingRef);
+      const existingCode = await transaction.get(codeRef);
+
+      if (existingEvent.exists) return;
+
+      if (!currentPending.exists || existingCode.exists) {
+        throw new Error("Payment state changed or registration code collision.");
+      }
+
+      const currentData = currentPending.data();
+
+      if (
+        currentData.status === "paid" ||
+        currentData.subscriptionId !== subscriptionId
+      ) {
+        transaction.create(eventRef, {
+          eventType: event.event_type,
+          subscriptionId,
+          receivedAt: admin.firestore.FieldValue.serverTimestamp(),
+          status: "already_processed"
+        });
+
+        return;
+      }
+
+      transaction.create(codeRef, {
+        status: "unused",
+        planCode: pending.planCode,
+        planName: plan.name,
+        planPrice: Number(plan.price),
+        email: pending.email,
+        subscriptionId,
+        paymentEventId: event.id,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      transaction.update(pendingRef, {
+        status: "paid",
+        paymentEventId: event.id,
+        registrationCode,
+        paidAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      transaction.create(eventRef, {
+        eventType: event.event_type,
+        subscriptionId,
+        registrationCode,
+        receivedAt: admin.firestore.FieldValue.serverTimestamp(),
+        status: "processed"
+      });
+    });
+
+    console.log("PayPal completed-payment webhook processed:", event.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Webhook processed."
+    });
+  } catch (error) {
+    console.error("PayPal webhook processing error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Webhook processing failed."
     });
   }
 });
