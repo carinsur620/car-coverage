@@ -1,34 +1,53 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
   <title>Terms & Conditions | PrimeShield</title>
 
   <style>
+    :root {
+      --black: #090909;
+      --dark: #111111;
+      --panel: #171717;
+      --panel-light: #202020;
+      --gold: #d6ad55;
+      --gold-light: #f0d58e;
+      --white: #ffffff;
+      --muted: #b8b8b8;
+      --border: rgba(214, 173, 85, 0.22);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background: #f5f7fa;
-      color: #1f2937;
+      background: var(--black);
+      color: var(--white);
       line-height: 1.7;
     }
 
     header {
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
+      background: rgba(9, 9, 9, 0.97);
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 1000;
+      backdrop-filter: blur(12px);
     }
 
     .navbar {
-      max-width: 1200px;
+      max-width: 1250px;
       margin: auto;
       padding: 16px 25px;
       display: flex;
@@ -40,132 +59,295 @@
     .logo {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       text-decoration: none;
-      color: #111827;
-      font-size: 21px;
+      color: var(--white);
+      font-size: 23px;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .logo svg {
-      width: 42px;
-      height: 42px;
+      width: 43px;
+      height: 43px;
+    }
+
+    .logo span {
+      color: var(--gold);
     }
 
     nav {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 20px;
       flex-wrap: wrap;
     }
 
     nav a {
       text-decoration: none;
-      color: #374151;
-      font-size: 14px;
+      color: #d0d0d0;
+      font-size: 13px;
       font-weight: 600;
-      transition: 0.2s;
+      transition: color 0.2s;
     }
 
     nav a:hover,
     nav a.active {
-      color: #1769e0;
+      color: var(--gold);
     }
 
     .login-btn {
-      background: #1769e0;
-      color: white !important;
+      background: var(--gold);
+      color: #111 !important;
       padding: 10px 17px;
-      border-radius: 7px;
+      border-radius: 5px;
+      font-weight: 800;
     }
 
     .login-btn:hover {
-      background: #0f56bd;
+      background: var(--gold-light);
     }
 
     .page-hero {
-      background:
-        linear-gradient(rgba(8, 25, 50, 0.78), rgba(8, 25, 50, 0.78)),
-        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85")
-        center/cover no-repeat;
-
-      color: white;
-      padding: 90px 20px;
+      min-height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
+      padding: 75px 20px;
+      background:
+        linear-gradient(rgba(0,0,0,.86), rgba(0,0,0,.65)),
+        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85")
+        center 55% / cover no-repeat;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-content {
+      max-width: 800px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 15px;
     }
 
     .page-hero h1 {
-      font-size: 46px;
-      margin-bottom: 12px;
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1.2;
+      margin-bottom: 15px;
+    }
+
+    .page-hero h1 span {
+      color: var(--gold);
     }
 
     .page-hero p {
-      font-size: 18px;
-      opacity: 0.9;
+      font-size: 16px;
+      color: #dedede;
+      max-width: 650px;
+      margin: auto;
+    }
+
+    .hero-line {
+      width: 65px;
+      height: 3px;
+      background: var(--gold);
+      margin: 25px auto 0;
     }
 
     .terms-container {
-      max-width: 950px;
-      margin: 55px auto;
-      padding: 0 20px;
+      max-width: 1050px;
+      margin: 60px auto;
+      padding: 0 22px;
+    }
+
+    .terms-intro {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .terms-intro h2 {
+      font-size: 29px;
+      margin-bottom: 10px;
+    }
+
+    .terms-intro h2 span {
+      color: var(--gold);
+    }
+
+    .terms-intro p {
+      color: var(--muted);
+      font-size: 14px;
     }
 
     .terms-card {
-      background: white;
-      border-radius: 14px;
-      padding: 40px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
-      border: 1px solid #e5e7eb;
+      background: linear-gradient(145deg, #171717, #101010);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 45px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.3);
     }
 
-    .terms-card h2 {
-      color: #111827;
-      font-size: 22px;
-      margin-bottom: 8px;
-      margin-top: 30px;
+    .notice {
+      background: rgba(214, 173, 85, .08);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 7px;
+      padding: 20px;
+      margin-bottom: 30px;
     }
 
-    .terms-card h2:first-child {
-      margin-top: 0;
+    .notice strong {
+      display: block;
+      color: var(--gold-light);
+      margin-bottom: 7px;
+      font-size: 15px;
     }
 
-    .terms-card p {
-      color: #4b5563;
-      margin-bottom: 18px;
+    .notice p {
+      color: #d0d0d0;
+      font-size: 14px;
+      margin: 0;
     }
 
-    .terms-card ul {
-      margin: 10px 0 20px 25px;
-      color: #4b5563;
+    .terms-section {
+      padding: 24px 0;
+      border-bottom: 1px solid rgba(255,255,255,.09);
     }
 
-    .terms-card li {
-      margin-bottom: 8px;
+    .terms-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 12px;
+    }
+
+    .section-number {
+      width: 35px;
+      height: 35px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .terms-section h2 {
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    .terms-section p {
+      color: #c5c5c5;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .terms-section ul {
+      list-style: none;
+      margin: 12px 0 17px 5px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .terms-section li {
+      position: relative;
+      padding-left: 25px;
+      color: #dedede;
+      font-size: 14px;
+    }
+
+    .terms-section li::before {
+      content: "◆";
+      position: absolute;
+      left: 0;
+      top: 1px;
+      color: var(--gold);
+      font-size: 10px;
     }
 
     .contact-box {
       margin-top: 35px;
-      padding: 25px;
-      background: #f0f6ff;
-      border-left: 4px solid #1769e0;
-      border-radius: 8px;
+      padding: 26px;
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      border-radius: 9px;
     }
 
     .contact-box strong {
-      color: #111827;
+      color: var(--gold-light);
+      font-size: 17px;
+    }
+
+    .contact-box p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 10px;
     }
 
     .contact-box a {
-      color: #1769e0;
+      color: var(--gold);
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
+    }
+
+    .contact-box a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-cta {
+      text-align: center;
+      padding: 48px 20px;
+      background: #111;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-cta h2 {
+      font-size: 25px;
+      margin-bottom: 10px;
+    }
+
+    .footer-cta p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .gold-link {
+      display: inline-block;
+      background: var(--gold);
+      color: #111;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .gold-link:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
     }
 
     footer {
-      background: #111827;
-      color: #d1d5db;
-      margin-top: 70px;
-      padding: 40px 20px;
+      background: #080808;
+      color: #d1d1d1;
+      padding: 42px 22px 20px;
+      border-top: 1px solid rgba(255,255,255,.08);
     }
 
     .footer-container {
@@ -173,59 +355,110 @@
       margin: auto;
       display: flex;
       justify-content: space-between;
-      gap: 30px;
+      gap: 35px;
       flex-wrap: wrap;
     }
 
     .footer-brand h3 {
-      color: white;
-      margin-bottom: 10px;
+      color: var(--gold);
+      font-size: 22px;
+      margin-bottom: 12px;
     }
 
     .footer-brand p {
-      max-width: 400px;
+      max-width: 410px;
+      color: #a9a9a9;
       font-size: 14px;
     }
 
-    .footer-contact h4 {
-      color: white;
-      margin-bottom: 10px;
+    .footer-contact h4,
+    .footer-links h4 {
+      color: var(--white);
+      margin-bottom: 12px;
+      font-size: 15px;
     }
 
     .footer-contact p {
       font-size: 14px;
-      margin: 5px 0;
+      margin: 7px 0;
     }
 
-    .footer-contact a {
-      color: #d1d5db;
+    .footer-contact a,
+    .footer-links a {
+      color: #bcbcbc;
       text-decoration: none;
+      font-size: 13px;
+    }
+
+    .footer-contact a:hover,
+    .footer-links a:hover {
+      color: var(--gold);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
 
     .copyright {
+      max-width: 1200px;
+      margin: 32px auto 0;
       text-align: center;
-      border-top: 1px solid #374151;
-      margin-top: 30px;
+      border-top: 1px solid #292929;
       padding-top: 20px;
-      font-size: 13px;
-      color: #9ca3af;
+      font-size: 12px;
+      color: #888;
     }
 
-    @media (max-width: 800px) {
+    @media (max-width: 900px) {
       .navbar {
         flex-direction: column;
       }
 
       nav {
         justify-content: center;
+        gap: 14px 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .navbar {
+        padding: 15px;
       }
 
-      .page-hero h1 {
-        font-size: 36px;
+      nav {
+        gap: 12px;
+      }
+
+      nav a {
+        font-size: 12px;
+      }
+
+      .page-hero {
+        min-height: 290px;
+        padding: 55px 18px;
+      }
+
+      .terms-container {
+        margin: 40px auto;
+        padding: 0 14px;
       }
 
       .terms-card {
-        padding: 25px;
+        padding: 22px 17px;
+      }
+
+      .terms-intro h2 {
+        font-size: 24px;
+      }
+
+      .terms-section h2 {
+        font-size: 16px;
+      }
+
+      .footer-container {
+        flex-direction: column;
       }
     }
   </style>
@@ -233,36 +466,19 @@
 
 <body>
 
-  <!-- HEADER -->
   <header>
     <div class="navbar">
 
       <a href="index.html" class="logo">
-
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-
-          <path
-            d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
-            fill="#1769e0"
-          />
-
-          <path
-            d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
-            fill="#ffffff"
-          />
-
-          <text
-            x="50"
-            y="58"
-            text-anchor="middle"
-            font-size="25"
-            font-weight="bold"
-            fill="#1769e0"
-          >PS</text>
-
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
+                fill="#d6ad55"/>
+          <path d="M50 15 L79 27 V48 C79 66 67 79 50 86 C33 79 21 66 21 48 V27 Z"
+                fill="#111111"/>
+          <text x="50" y="59" text-anchor="middle" font-size="25"
+                font-weight="bold" fill="#f0d58e">PS</text>
         </svg>
-
-        PrimeShield
+        Prime<span>Shield</span>
       </a>
 
       <nav>
@@ -270,358 +486,429 @@
         <a href="plans.html">Plans</a>
         <a href="testimonials.html">Reviews</a>
         <a href="about.html">About</a>
-        <a href="term.html" class="active">Terms</a>
+        <a href="terms.html" class="active">Terms</a>
         <a href="contact.html">Contact</a>
+        <a href="contract.html">Agreement</a>
         <a href="login.html" class="login-btn">Customer Login</a>
       </nav>
 
     </div>
   </header>
 
-
-  <!-- PAGE HERO -->
   <section class="page-hero">
-    <h1>Coverage Terms &amp; Conditions</h1>
-    <p>Please review the terms before purchasing a PrimeShield plan.</p>
+    <div class="hero-content">
+      <span class="eyebrow">PrimeShield Policies</span>
+      <h1>Terms &amp; <span>Conditions</span></h1>
+      <p>Please review the following general website and plan information before purchasing a PrimeShield vehicle protection plan.</p>
+      <div class="hero-line"></div>
+    </div>
   </section>
 
-
-  <!-- TERMS -->
   <main class="terms-container">
+
+    <div class="terms-intro">
+      <span class="eyebrow">Customer Information</span>
+      <h2>Our Terms of <span>Service</span></h2>
+      <p>Important information about plans, eligibility, claims, payments, and customer responsibilities.</p>
+    </div>
 
     <div class="terms-card">
 
-      <h2>1. Vehicle Protection Plan</h2>
-      <p>
-        PrimeShield provides vehicle protection plans designed to help customers
-        with unexpected repair expenses for covered vehicle components, subject
-        to the applicable plan terms, exclusions, limitations, and claim
-        approval requirements.
-      </p>
+      <div class="notice">
+        <strong>Important Legal and Coverage Notice</strong>
+        <p>
+          This page provides general website information and is not the complete
+          vehicle service contract. The actual contract, disclosures, and plan
+          documents issued to the customer govern coverage and contractual
+          obligations. Review those documents before purchasing.
+        </p>
+      </div>
 
-      <p>
-        A PrimeShield plan is a vehicle protection/service contract and is not
-        traditional automobile insurance.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">01</span>
+          <h2>Vehicle Protection Plans</h2>
+        </div>
+        <p>
+          PrimeShield offers vehicle protection plan options intended to help
+          customers manage certain unexpected repair expenses involving
+          eligible covered components.
+        </p>
+        <p>
+          A vehicle service contract or protection plan is not traditional
+          automobile insurance. The specific benefits and obligations are
+          determined by the contract issued to the customer.
+        </p>
+      </section>
 
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">02</span>
+          <h2>Waiting Period</h2>
+        </div>
+        <p>
+          A waiting period may apply after enrollment before eligible claims
+          can be considered. The applicable waiting period and its start date
+          must be confirmed in the customer's issued contract.
+        </p>
+        <p>
+          Do not assume that a repair or mechanical problem arising during a
+          waiting period qualifies for coverage. Refer to the contract for
+          the applicable requirements.
+        </p>
+      </section>
 
-      <h2>2. 30-Day Waiting Period</h2>
-      <p>
-        A 30-day waiting period applies after enrollment before eligible claims
-        may be submitted for covered repairs.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">03</span>
+          <h2>Active Plan and Payments</h2>
+        </div>
+        <p>
+          Customers must satisfy the payment and account requirements stated
+          in their applicable agreement to maintain eligibility for benefits.
+        </p>
+        <p>
+          Missed, declined, or overdue payments may affect plan status or
+          eligibility as described in the contract and applicable law.
+        </p>
+      </section>
 
-      <p>
-        Repairs or mechanical problems that occur before the waiting period has
-        been completed are not eligible for coverage.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">04</span>
+          <h2>Pre-Existing Conditions</h2>
+        </div>
+        <p>
+          Mechanical or electrical conditions that existed before coverage
+          became effective may be excluded, subject to the definitions and
+          provisions in the applicable contract.
+        </p>
+        <p>
+          Symptoms, prior failures, and other relevant vehicle history may be
+          considered when evaluating eligibility for a claim.
+        </p>
+      </section>
 
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">05</span>
+          <h2>Covered Repairs</h2>
+        </div>
+        <p>
+          Only failures involving components specifically listed as covered
+          under the customer's selected plan may qualify for benefits.
+        </p>
+        <ul>
+          <li>Eligible engine components, where included in the selected plan.</li>
+          <li>Eligible transmission components, where included in the selected plan.</li>
+          <li>Eligible factory-installed electrical components, where included in the selected plan.</li>
+        </ul>
+        <p>
+          Coverage remains subject to contract terms, exclusions, limits,
+          eligibility requirements, and claim authorization.
+        </p>
+      </section>
 
-      <h2>3. Active Subscription Required</h2>
-      <p>
-        Customers must maintain an active PrimeShield subscription and remain
-        current with required payments in order to remain eligible for covered
-        benefits.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">06</span>
+          <h2>Exclusions and Limitations</h2>
+        </div>
+        <p>
+          Not every vehicle problem, repair, or type of damage is covered.
+          Depending on the applicable contract, exclusions may include:
+        </p>
+        <ul>
+          <li>Accident or collision damage.</li>
+          <li>Vehicle misuse or abuse.</li>
+          <li>Neglect or failure to maintain the vehicle.</li>
+          <li>Normal wear and tear.</li>
+          <li>Pre-existing conditions.</li>
+          <li>Repairs that do not satisfy the contract's coverage requirements.</li>
+        </ul>
+        <p>
+          The actual exclusions and limitations are those stated in the
+          customer's applicable contract.
+        </p>
+      </section>
 
-      <p>
-        A plan may be suspended or terminated if required payments are not
-        maintained.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">07</span>
+          <h2>Claims Review and Approval</h2>
+        </div>
+        <p>
+          Claims are reviewed under the terms of the applicable agreement.
+          Customers may be asked to provide diagnostic information, vehicle
+          details, maintenance records, photographs, or repair documentation.
+        </p>
+        <p>
+          Submitting a claim does not automatically guarantee approval,
+          reimbursement, or payment.
+        </p>
+      </section>
 
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">08</span>
+          <h2>Repair Authorization</h2>
+        </div>
+        <p>
+          Customers should follow the required claims procedure and obtain
+          authorization when required before beginning repair work.
+        </p>
+        <p>
+          Repairs performed without required authorization may not qualify
+          for benefits under the applicable contract.
+        </p>
+      </section>
 
-      <h2>4. Pre-Existing Conditions</h2>
-      <p>
-        Pre-existing mechanical or electrical conditions are not covered.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">09</span>
+          <h2>Customer Responsibilities</h2>
+        </div>
+        <p>
+          Customers are responsible for providing accurate information and
+          complying with the obligations described in their contract.
+        </p>
+        <ul>
+          <li>Provide accurate customer and vehicle information.</li>
+          <li>Follow the vehicle manufacturer's maintenance recommendations.</li>
+          <li>Keep relevant maintenance and repair records.</li>
+          <li>Provide requested documents during claims review.</li>
+          <li>Follow the required claims and authorization process.</li>
+        </ul>
+      </section>
 
-      <p>
-        A condition may be considered pre-existing when the failure or related
-        symptoms existed before coverage became effective or before the
-        applicable waiting period was completed.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">10</span>
+          <h2>Repair Facilities</h2>
+        </div>
+        <p>
+          Repair facilities and repair procedures must satisfy the requirements
+          of the applicable plan and claims process.
+        </p>
+        <p>
+          Customers should confirm any required authorization or repair
+          facility arrangements before work begins.
+        </p>
+      </section>
 
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">11</span>
+          <h2>Plan Duration and Renewal</h2>
+        </div>
+        <p>
+          Plan duration, billing frequency, and renewal arrangements are
+          determined by the customer's selected product and applicable
+          agreement.
+        </p>
+        <p>
+          Any automatic renewal must be disclosed and authorized in accordance
+          with the applicable agreement and law.
+        </p>
+      </section>
 
-      <h2>5. Covered Repairs</h2>
-      <p>
-        Coverage applies only to eligible failures of components specifically
-        covered under the customer's selected PrimeShield plan.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">12</span>
+          <h2>Cancellation and Refunds</h2>
+        </div>
+        <p>
+          Customers may request cancellation according to the procedure
+          described in their agreement.
+        </p>
+        <p>
+          Refund eligibility, cancellation fees, timing, and any applicable
+          adjustments are governed by the contract and applicable law.
+        </p>
+      </section>
 
-      <ul>
-        <li>Engine components may be covered according to the selected plan.</li>
-        <li>Transmission components may be covered according to the selected plan.</li>
-        <li>Factory-installed electrical components may be covered according to the selected plan.</li>
-      </ul>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">13</span>
+          <h2>Fraud and Misrepresentation</h2>
+        </div>
+        <p>
+          False statements, intentional misrepresentation, or fraudulent
+          activity may affect eligibility and may result in action permitted
+          under the applicable contract and law.
+        </p>
+      </section>
 
-      <p>
-        Coverage is subject to the applicable contract terms, exclusions,
-        claim review, and authorization requirements.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">14</span>
+          <h2>Accuracy of Customer Information</h2>
+        </div>
+        <p>
+          Customers must provide accurate and complete information during
+          registration, purchase, account management, and claims processing.
+        </p>
+        <p>
+          Incorrect or incomplete information may affect account administration
+          or claim eligibility, as provided by the applicable agreement.
+        </p>
+      </section>
 
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">15</span>
+          <h2>No Guarantee of Claim Approval</h2>
+        </div>
+        <p>
+          Purchasing or maintaining a plan does not mean every repair or
+          mechanical problem will qualify for coverage.
+        </p>
+        <p>
+          Claim decisions depend on the applicable contract, covered
+          components, exclusions, eligibility requirements, and authorization
+          procedures.
+        </p>
+      </section>
 
-      <h2>6. Exclusions</h2>
-      <p>
-        PrimeShield does not provide coverage for every type of vehicle damage
-        or repair. Unless specifically stated otherwise in the applicable plan,
-        exclusions include:
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">16</span>
+          <h2>Plan Pricing</h2>
+        </div>
+        <p>
+          PrimeShield plan options and their current prices are displayed on
+          the official Plans page and during the checkout process.
+        </p>
+        <p>
+          The applicable price, billing frequency, and subscription details
+          should be reviewed before the customer authorizes a purchase.
+        </p>
+        <p>
+          <a href="plans.html" style="color: var(--gold); font-weight: 700; text-decoration: none;">
+            View available PrimeShield plans →
+          </a>
+        </p>
+      </section>
 
-      <ul>
-        <li>Accidents or collision damage.</li>
-        <li>Misuse or abuse of the vehicle.</li>
-        <li>Neglect or failure to properly maintain the vehicle.</li>
-        <li>Normal wear and tear.</li>
-        <li>Pre-existing conditions.</li>
-        <li>Repairs or failures that do not meet the requirements of the applicable plan.</li>
-      </ul>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">17</span>
+          <h2>Changes to Plans or Website Information</h2>
+        </div>
+        <p>
+          Website content, plan descriptions, and available offerings may
+          change over time.
+        </p>
+        <p>
+          Changes affecting existing customers are subject to the applicable
+          agreement and legal requirements. Website updates do not by
+          themselves amend an existing contract.
+        </p>
+      </section>
 
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">18</span>
+          <h2>Applicable Customer Contract</h2>
+        </div>
+        <p>
+          The customer's issued vehicle protection agreement and accompanying
+          documents govern the specific coverage, limitations, exclusions,
+          claims procedures, cancellation rights, and other contractual
+          obligations.
+        </p>
+        <p>
+          These website terms provide general information and should be read
+          together with the applicable customer documents.
+        </p>
+      </section>
 
-      <h2>7. Claims Approval</h2>
-      <p>
-        All claims are subject to review and approval before covered repairs
-        are authorized.
-      </p>
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">19</span>
+          <h2>Coverage Availability and Applicable Law</h2>
+        </div>
+        <p>
+          Availability, eligibility, contract requirements, and consumer
+          protections may vary according to the customer's location and
+          applicable law.
+        </p>
+        <p>
+          Customers should review all required disclosures and contract
+          documents before enrolling.
+        </p>
+      </section>
 
-      <p>
-        Submitting a claim does not automatically guarantee approval or payment.
-        PrimeShield may request documentation, diagnostic information,
-        maintenance records, or other information necessary to evaluate the
-        claim.
-      </p>
-
-
-      <h2>8. Claim Authorization</h2>
-      <p>
-        Customers should not assume that a repair is covered or begin a
-        covered repair without receiving the required authorization.
-      </p>
-
-      <p>
-        Unauthorized repairs may not qualify for reimbursement or payment under
-        the applicable plan.
-      </p>
-
-
-      <h2>9. Customer Responsibilities</h2>
-      <p>
-        Customers are responsible for providing accurate information and
-        properly maintaining their vehicle.
-      </p>
-
-      <ul>
-        <li>Provide accurate vehicle and customer information.</li>
-        <li>Follow the vehicle manufacturer's recommended maintenance requirements.</li>
-        <li>Provide requested documentation when submitting a claim.</li>
-        <li>Notify PrimeShield of covered mechanical problems through the applicable claims process.</li>
-        <li>Follow claim authorization instructions before beginning repairs.</li>
-      </ul>
-
-
-      <h2>10. Repair Facilities</h2>
-      <p>
-        Covered repairs must be performed at a repair facility that meets the
-        requirements of the applicable PrimeShield plan and claim authorization
-        process.
-      </p>
-
-      <p>
-        Customers may be required to obtain authorization before repair work
-        begins.
-      </p>
-
-
-      <h2>11. Plan Duration &amp; Automatic Renewal</h2>
-      <p>
-        PrimeShield plans operate according to the subscription period selected
-        by the customer.
-      </p>
-
-      <p>
-        Monthly plans may automatically renew according to the customer's
-        selected billing arrangement unless canceled in accordance with the
-        applicable cancellation terms.
-      </p>
-
-
-      <h2>12. Cancellation &amp; Refunds</h2>
-      <p>
-        Customers may request cancellation of their subscription according to
-        the applicable cancellation procedure.
-      </p>
-
-      <p>
-        Any refund or cancellation adjustment will be handled according to the
-        terms applicable to the customer's plan and payment arrangement.
-      </p>
-
-
-      <h2>13. Misuse &amp; Fraud</h2>
-      <p>
-        PrimeShield reserves the right to suspend or terminate a plan when
-        there is evidence of fraud, intentional misuse, false information, or
-        other activity intended to improperly obtain benefits.
-      </p>
-
-
-      <h2>14. Accuracy of Customer Information</h2>
-      <p>
-        Customers are responsible for ensuring that all information submitted
-        during registration, payment, and claims processing is accurate and
-        complete.
-      </p>
-
-      <p>
-        Incorrect or misleading information may affect eligibility or claim
-        approval.
-      </p>
-
-
-      <h2>15. No Guarantee of Claim Approval</h2>
-      <p>
-        Enrollment in a PrimeShield plan does not guarantee that every repair
-        or mechanical problem will be covered.
-      </p>
-
-      <p>
-        Coverage depends on the customer's selected plan, the applicable
-        contract terms, exclusions, eligibility requirements, and claim
-        authorization.
-      </p>
-
-
-      <h2>16. Plan Pricing</h2>
-      <p>
-        PrimeShield currently offers the following plan options:
-      </p>
-
-      <ul>
-        <li><strong>Basic:</strong> $299</li>
-        <li><strong>Standard:</strong> $499</li>
-        <li><strong>Premium:</strong> $799</li>
-      </ul>
-
-      <p>
-        Pricing and available plans may be subject to change. The price
-        presented to the customer at the time of purchase will apply to that
-        transaction.
-      </p>
-
-
-      <h2>17. Changes to Plans or Terms</h2>
-      <p>
-        PrimeShield may update its plans, services, website information, or
-        terms when necessary.
-      </p>
-
-      <p>
-        Changes applicable to an existing customer's plan will be handled
-        according to the applicable contract and legal requirements.
-      </p>
-
-
-      <h2>18. Applicable Contract</h2>
-      <p>
-        The customer's applicable vehicle protection contract and plan documents
-        govern coverage, eligibility, exclusions, claims, cancellation, and
-        other contractual obligations.
-      </p>
-
-      <p>
-        These website terms are intended to provide general information and
-        should be reviewed together with the applicable customer contract.
-      </p>
-
-
-      <h2>19. Important Coverage Notice</h2>
-      <p>
-        PrimeShield vehicle protection plans are subject to eligibility
-        requirements, waiting periods, exclusions, limitations, claim review,
-        and authorization.
-      </p>
-
-      <p>
-        Customers should carefully review the applicable plan documents before
-        purchasing coverage.
-      </p>
-
-      <p>
-        Coverage availability and contractual requirements may vary depending
-        on the customer's location and applicable law.
-      </p>
-
-
-      <h2>20. Contact &amp; Support</h2>
-      <p>
-        If you have questions regarding your PrimeShield plan, billing, claims,
-        or coverage, please contact our support team.
-      </p>
-
+      <section class="terms-section">
+        <div class="section-heading">
+          <span class="section-number">20</span>
+          <h2>Contact and Customer Support</h2>
+        </div>
+        <p>
+          For questions about your account, plan information, billing, or
+          claims process, contact the PrimeShield support team.
+        </p>
+      </section>
 
       <div class="contact-box">
-
-        <strong>PrimeShield Support</strong>
-        <br><br>
-
-        Email:
-        <a href="mailto:ccsolutions133@gmail.com">
-          ccsolutions133@gmail.com
-        </a>
-
-        <br>
-
-        Phone:
-        <a href="tel:+50557738419">
-          +505 5773 8419
-        </a>
-
+        <strong>PrimeShield Customer Support</strong>
+        <p>
+          Email:
+          <a href="mailto:ccsolutions133@gmail.com">ccsolutions133@gmail.com</a>
+        </p>
+        <p>
+          Phone:
+          <a href="tel:+50557738419">+505 5773 8419</a>
+        </p>
       </div>
 
     </div>
-
   </main>
 
+  <section class="footer-cta">
+    <h2>Explore PrimeShield Protection</h2>
+    <p>Compare the available plans and review their details before enrolling.</p>
+    <a href="plans.html" class="gold-link">Explore Plans</a>
+  </section>
 
-  <!-- FOOTER -->
   <footer>
-
     <div class="footer-container">
 
       <div class="footer-brand">
         <h3>PrimeShield</h3>
-
         <p>
-          Vehicle protection plans designed to help provide coverage
-          and support when you need it.
+          Vehicle protection plans designed to help customers understand
+          their available coverage options and plan information.
         </p>
       </div>
 
-
       <div class="footer-contact">
-
         <h4>Contact</h4>
-
         <p>
           <a href="mailto:ccsolutions133@gmail.com">
             ccsolutions133@gmail.com
           </a>
         </p>
-
         <p>
           <a href="tel:+50557738419">
             +505 5773 8419
           </a>
         </p>
+      </div>
 
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="plans.html">Protection Plans</a>
+        <a href="contract.html">Coverage Agreement</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+        <a href="contact.html">Contact Us</a>
       </div>
 
     </div>
 
-
     <div class="copyright">
       © 2026 PrimeShield. All rights reserved.
     </div>
-
   </footer>
 
 </body>

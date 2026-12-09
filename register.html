@@ -1,11 +1,24 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
   <title>Create Account | PrimeShield</title>
 
   <style>
+    :root {
+      --black: #090909;
+      --dark: #111111;
+      --card: #171717;
+      --gold: #d5ad55;
+      --gold-light: #f0d58e;
+      --white: #ffffff;
+      --muted: #a5a5a5;
+      --border: rgba(213, 173, 85, 0.23);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -14,20 +27,22 @@
 
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background: #f5f7fa;
-      color: #1f2937;
+      background: var(--black);
+      color: var(--white);
       min-height: 100vh;
     }
 
     header {
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
+      background: rgba(9, 9, 9, 0.98);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 5;
     }
 
     .navbar {
-      max-width: 1200px;
+      max-width: 1250px;
       margin: auto;
-      padding: 16px 25px;
+      padding: 17px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -37,191 +52,259 @@
     .logo {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       text-decoration: none;
-      color: #111827;
-      font-size: 21px;
+      color: var(--white);
+      font-size: 22px;
       font-weight: 800;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .logo span {
+      color: var(--gold);
     }
 
     .logo svg {
-      width: 42px;
-      height: 42px;
+      width: 43px;
+      height: 43px;
     }
 
     nav {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 23px;
       flex-wrap: wrap;
     }
 
     nav a {
       text-decoration: none;
-      color: #374151;
-      font-size: 14px;
+      color: #d0d0d0;
+      font-size: 13px;
       font-weight: 600;
+      transition: color 0.2s;
     }
 
     nav a:hover,
     nav a.active {
-      color: #1769e0;
+      color: var(--gold);
     }
 
     .login-btn {
-      background: #1769e0;
-      color: #ffffff !important;
+      border: 1px solid var(--gold);
+      color: var(--gold) !important;
       padding: 10px 17px;
-      border-radius: 7px;
+      border-radius: 4px;
     }
 
     .login-btn:hover {
-      background: #0f56bd;
+      background: var(--gold);
+      color: var(--black) !important;
     }
 
     .register-section {
-      min-height: calc(100vh - 75px);
+      min-height: calc(100vh - 78px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 50px 20px;
+      padding: 60px 20px;
+      position: relative;
       background:
-        linear-gradient(rgba(8, 25, 50, 0.70), rgba(8, 25, 50, 0.70)),
+        linear-gradient(
+          110deg,
+          rgba(5, 5, 5, 0.96),
+          rgba(5, 5, 5, 0.78),
+          rgba(5, 5, 5, 0.94)
+        ),
         url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85")
         center/cover no-repeat;
     }
 
     .register-card {
       width: 100%;
-      max-width: 470px;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 40px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.20);
+      max-width: 490px;
+      background: rgba(18, 18, 18, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 42px;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .register-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--gold),
+        transparent
+      );
     }
 
     .register-logo {
       text-align: center;
-      margin-bottom: 25px;
+      margin-bottom: 32px;
     }
 
     .register-logo svg {
-      width: 58px;
-      height: 58px;
-      margin-bottom: 10px;
+      width: 67px;
+      height: 67px;
+      margin-bottom: 14px;
     }
 
     .register-logo h1 {
       font-size: 28px;
-      color: #111827;
-      margin-bottom: 6px;
+      color: var(--white);
+      margin-bottom: 9px;
+    }
+
+    .register-logo h1 span {
+      color: var(--gold);
     }
 
     .register-logo p {
-      color: #6b7280;
+      color: var(--muted);
       font-size: 14px;
+      line-height: 1.6;
     }
 
     .form-group {
-      margin-bottom: 17px;
+      margin-bottom: 19px;
     }
 
     label {
       display: block;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
-      color: #374151;
-      margin-bottom: 7px;
+      color: #e5e5e5;
+      margin-bottom: 9px;
     }
 
-    input {
+    input:not([type="checkbox"]) {
       width: 100%;
-      padding: 13px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 15px;
+      padding: 14px 15px;
+      background: #0c0c0c;
+      border: 1px solid #383838;
+      border-radius: 5px;
+      color: var(--white);
+      font-size: 14px;
       outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
     }
 
-    input:focus {
-      border-color: #1769e0;
-      box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.10);
+    input:not([type="checkbox"])::placeholder {
+      color: #777777;
+    }
+
+    input:not([type="checkbox"]):focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(213, 173, 85, 0.10);
     }
 
     input[readonly] {
-      background: #f3f4f6;
-      color: #374151;
+      background: #202020;
+      color: var(--gold-light);
+      border-color: var(--border);
       cursor: not-allowed;
+    }
+
+    .field-hint {
+      display: block;
+      color: #888888;
+      font-size: 11px;
+      margin-top: 7px;
+      line-height: 1.5;
     }
 
     .terms-row {
       display: flex;
       align-items: flex-start;
-      gap: 9px;
-      margin: 20px 0;
+      gap: 11px;
+      margin: 24px 0;
     }
 
     .terms-row input {
-      width: auto;
-      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      margin-top: 3px;
+      accent-color: var(--gold);
+      cursor: pointer;
     }
 
     .terms-row label {
+      color: #bcbcbc;
       font-weight: 400;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12px;
+      line-height: 1.7;
       margin: 0;
     }
 
     .terms-row a {
-      color: #1769e0;
+      color: var(--gold);
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
+    }
+
+    .terms-row a:hover {
+      text-decoration: underline;
     }
 
     button {
       width: 100%;
-      border: none;
-      background: #1769e0;
-      color: #ffffff;
-      padding: 14px;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 700;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, #e4c477, #bd913a);
+      color: #111111;
+      padding: 15px;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
       cursor: pointer;
       transition: 0.2s;
     }
 
     button:hover {
-      background: #0f56bd;
+      background: linear-gradient(135deg, #f1d994, #d5ad55);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(213, 173, 85, 0.17);
     }
 
     button:disabled {
-      opacity: 0.7;
+      opacity: 0.65;
       cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
     }
 
     .error-message {
       display: none;
-      margin-top: 15px;
-      padding: 12px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      border-radius: 8px;
-      font-size: 14px;
+      margin-top: 17px;
+      padding: 13px;
+      background: rgba(185, 28, 28, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #ff9999;
+      border-radius: 5px;
+      font-size: 13px;
+      line-height: 1.5;
       text-align: center;
     }
 
     .login-link {
       text-align: center;
-      margin-top: 22px;
-      color: #6b7280;
-      font-size: 14px;
+      margin-top: 27px;
+      color: var(--muted);
+      font-size: 13px;
     }
 
     .login-link a {
-      color: #1769e0;
+      color: var(--gold);
       text-decoration: none;
       font-weight: 700;
     }
@@ -230,30 +313,71 @@
       text-decoration: underline;
     }
 
+    .security-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-top: 1px solid #303030;
+      padding-top: 20px;
+      margin-top: 25px;
+      color: #929292;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .security-note span {
+      color: var(--gold);
+      font-size: 15px;
+    }
+
     .back-home {
       display: block;
       text-align: center;
-      margin-top: 15px;
-      color: #6b7280;
+      margin-top: 21px;
+      color: #999999;
       text-decoration: none;
-      font-size: 13px;
+      font-size: 12px;
     }
 
     .back-home:hover {
-      color: #1769e0;
+      color: var(--gold);
     }
 
-    @media (max-width: 800px) {
+    @media (max-width: 850px) {
       .navbar {
         flex-direction: column;
       }
 
       nav {
         justify-content: center;
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .navbar {
+        padding: 15px;
+      }
+
+      nav {
+        gap: 13px;
+      }
+
+      nav a {
+        font-size: 12px;
+      }
+
+      .register-section {
+        padding: 40px 15px;
       }
 
       .register-card {
-        padding: 30px 22px;
+        padding: 34px 23px;
+      }
+
+      .register-logo h1 {
+        font-size: 25px;
       }
     }
   </style>
@@ -261,33 +385,19 @@
 
 <body>
 
-  <!-- HEADER -->
   <header>
     <div class="navbar">
 
       <a href="index.html" class="logo">
-
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
-            fill="#1769e0"
-          />
-          <path
-            d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
-            fill="#ffffff"
-          />
-          <text
-            x="50"
-            y="58"
-            text-anchor="middle"
-            font-size="25"
-            font-weight="bold"
-            fill="#1769e0"
-          >PS</text>
+          <path d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
+            fill="#d5ad55"/>
+          <path d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
+            fill="#111111"/>
+          <text x="50" y="58" text-anchor="middle" font-size="25"
+            font-weight="bold" fill="#f0d58e">PS</text>
         </svg>
-
-        PrimeShield
-
+        <div>Prime<span>Shield</span></div>
       </a>
 
       <nav>
@@ -303,8 +413,6 @@
     </div>
   </header>
 
-
-  <!-- REGISTER -->
   <main class="register-section">
 
     <div class="register-card">
@@ -312,81 +420,72 @@
       <div class="register-logo">
 
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
-            fill="#1769e0"
-          />
-          <path
-            d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
-            fill="#ffffff"
-          />
-          <text
-            x="50"
-            y="58"
-            text-anchor="middle"
-            font-size="25"
-            font-weight="bold"
-            fill="#1769e0"
-          >PS</text>
+          <path d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
+            fill="#d5ad55"/>
+          <path d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
+            fill="#111111"/>
+          <text x="50" y="58" text-anchor="middle" font-size="25"
+            font-weight="bold" fill="#f0d58e">PS</text>
         </svg>
 
-        <h1>Create Your Account</h1>
-        <p>Set up your PrimeShield customer account</p>
+        <h1>Create Your <span>Account</span></h1>
+        <p>Activate your PrimeShield customer account.</p>
 
       </div>
-
 
       <form id="registerForm">
 
         <div class="form-group">
           <label for="email">Email Address</label>
-
           <input
             type="email"
             id="email"
             placeholder="you@example.com"
+            autocomplete="email"
             required
           >
         </div>
 
-
         <div class="form-group">
-          <label for="password">Password</label>
-
+          <label for="password">Create Password</label>
           <input
             type="password"
             id="password"
-            placeholder="Create a password"
+            placeholder="Create a secure password"
             minlength="6"
+            autocomplete="new-password"
             required
           >
+          <span class="field-hint">
+            Use at least 6 characters.
+          </span>
         </div>
-
 
         <div class="form-group">
           <label for="confirmPassword">Confirm Password</label>
-
           <input
             type="password"
             id="confirmPassword"
-            placeholder="Confirm your password"
+            placeholder="Enter your password again"
             minlength="6"
+            autocomplete="new-password"
             required
           >
         </div>
 
-
         <div class="form-group">
           <label for="registrationCode">Registration Code</label>
-
           <input
             type="text"
             id="registrationCode"
             placeholder="Enter your registration code"
+            autocomplete="off"
             required
           >
+          <span class="field-hint">
+            Use the registration code provided with your approved purchase.
+          </span>
         </div>
-
 
         <div class="terms-row">
 
@@ -398,7 +497,7 @@
 
           <label for="terms">
             I agree to the
-            <a href="terms.html" target="_blank">
+            <a href="terms.html" target="_blank" rel="noopener noreferrer">
               Terms & Conditions
             </a>
             and understand the applicable coverage requirements.
@@ -406,19 +505,27 @@
 
         </div>
 
-
         <button type="submit" id="registerButton">
-          Create Account
+          CREATE CUSTOMER ACCOUNT
         </button>
 
-        <div class="error-message" id="errorMessage"></div>
+        <div
+          class="error-message"
+          id="errorMessage"
+          role="alert"
+          aria-live="polite"
+        ></div>
 
       </form>
-
 
       <div class="login-link">
         Already have an account?
         <a href="login.html">Sign in</a>
+      </div>
+
+      <div class="security-note">
+        <span>◆</span>
+        Secure customer account registration
       </div>
 
       <a href="index.html" class="back-home">
@@ -429,231 +536,209 @@
 
   </main>
 
+  <script type="module">
 
-  <!-- FIREBASE -->
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-<script type="module">
+    import {
+      getAuth,
+      createUserWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-  import {
-    initializeApp
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    const firebaseConfig = {
+      apiKey: "AIzaSyB1Xsl0TEikQROPX-rueVtQCFwvdx9FxNY",
+      authDomain: "carinsurance-784eb.firebaseapp.com",
+      projectId: "carinsurance-784eb",
+      storageBucket: "carinsurance-784eb.firebasestorage.app",
+      messagingSenderId: "181837106063",
+      appId: "1:181837106063:web:9357e10fb6738a07a4d9fa",
+      measurementId: "G-0X0VX4Q76R"
+    };
 
-  import {
-    getAuth,
-    createUserWithEmailAndPassword
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    const BACKEND_URL =
+      "https://primeshield-backend-mupe.onrender.com";
 
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyB1Xsl0TEikQROPX-rueVtQCFwvdx9FxNY",
-    authDomain: "carinsurance-784eb.firebaseapp.com",
-    projectId: "carinsurance-784eb",
-    storageBucket: "carinsurance-784eb.firebasestorage.app",
-    messagingSenderId: "181837106063",
-    appId: "1:181837106063:web:9357e10fb6738a07a4d9fa",
-    measurementId: "G-0X0VX4Q76R"
-  };
+    const registrationInput =
+      document.getElementById("registrationCode");
 
+    const registerForm =
+      document.getElementById("registerForm");
 
-  const BACKEND_URL =
-    "https://primeshield-backend-mupe.onrender.com";
+    const registerButton =
+      document.getElementById("registerButton");
 
+    const errorMessage =
+      document.getElementById("errorMessage");
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
+    // Read registration code from URL if provided.
 
+    const urlParams =
+      new URLSearchParams(window.location.search);
 
-  const registrationInput =
-    document.getElementById("registrationCode");
+    const codeFromURL =
+      urlParams.get("code");
 
-  const registerForm =
-    document.getElementById("registerForm");
+    if (codeFromURL) {
+      registrationInput.value =
+        codeFromURL.trim().toUpperCase();
 
-  const registerButton =
-    document.getElementById("registerButton");
-
-  const errorMessage =
-    document.getElementById("errorMessage");
-
-
-  // Read registration code from URL if provided.
-
-  const urlParams =
-    new URLSearchParams(window.location.search);
-
-  const codeFromURL =
-    urlParams.get("code");
-
-  if (codeFromURL) {
-    registrationInput.value =
-      codeFromURL.trim().toUpperCase();
-
-    registrationInput.readOnly = true;
-  }
-
-
-  function showError(message) {
-    errorMessage.textContent = message;
-    errorMessage.style.display = "block";
-  }
-
-
-  async function readResponse(response) {
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(
-        data.message ||
-        data.error ||
-        "The server could not complete your request."
-      );
+      registrationInput.readOnly = true;
     }
 
-    return data;
-  }
-
-
-  registerForm.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    errorMessage.style.display = "none";
-
-
-    const email =
-      document.getElementById("email").value.trim();
-
-    const password =
-      document.getElementById("password").value;
-
-    const confirmPassword =
-      document.getElementById("confirmPassword").value;
-
-    const registrationCode =
-      registrationInput.value.trim().toUpperCase();
-
-
-    if (password !== confirmPassword) {
-      showError("Passwords do not match.");
-      return;
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = "block";
     }
 
-    if (!registrationCode) {
-      showError("Please enter your registration code.");
-      return;
+    async function readResponse(response) {
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+          data.error ||
+          "The server could not complete your request."
+        );
+      }
+
+      return data;
     }
 
+    registerForm.addEventListener("submit", async (event) => {
 
-    registerButton.disabled = true;
-    registerButton.textContent = "Checking Registration Code...";
+      event.preventDefault();
 
+      errorMessage.style.display = "none";
 
-    let accountCreated = false;
+      const email =
+        document.getElementById("email").value.trim();
 
+      const password =
+        document.getElementById("password").value;
 
-    try {
+      const confirmPassword =
+        document.getElementById("confirmPassword").value;
 
-      // STEP 1: Validate the registration code.
+      const registrationCode =
+        registrationInput.value.trim().toUpperCase();
 
-      const validationResponse = await fetch(
-        `${BACKEND_URL}/api/registration/validate`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            registrationCode
-          })
-        }
-      );
+      if (password !== confirmPassword) {
+        showError("Passwords do not match.");
+        return;
+      }
 
-      await readResponse(validationResponse);
+      if (!registrationCode) {
+        showError("Please enter your registration code.");
+        return;
+      }
 
+      registerButton.disabled = true;
+      registerButton.textContent = "CHECKING REGISTRATION CODE...";
 
-      // STEP 2: Create the Firebase Authentication account.
+      let accountCreated = false;
 
-      registerButton.textContent = "Creating Account...";
+      try {
 
-      const userCredential =
-        await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
+        // STEP 1: Validate the registration code.
+
+        const validationResponse = await fetch(
+          `${BACKEND_URL}/api/registration/validate`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              registrationCode
+            })
+          }
         );
 
-      accountCreated = true;
+        await readResponse(validationResponse);
 
-      const user = userCredential.user;
+        // STEP 2: Create the Firebase Authentication account.
 
+        registerButton.textContent = "CREATING ACCOUNT...";
 
-      // STEP 3: Send the authenticated request to the backend.
+        const userCredential =
+          await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+          );
 
-      registerButton.textContent = "Setting Up Your Account...";
+        accountCreated = true;
 
-      const idToken = await user.getIdToken();
+        const user = userCredential.user;
 
-      const registrationResponse = await fetch(
-        `${BACKEND_URL}/api/register`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${idToken}`
-          },
-          body: JSON.stringify({
-            registrationCode
-          })
+        // STEP 3: Send the authenticated request to the backend.
+
+        registerButton.textContent = "SETTING UP YOUR ACCOUNT...";
+
+        const idToken = await user.getIdToken();
+
+        const registrationResponse = await fetch(
+          `${BACKEND_URL}/api/register`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${idToken}`
+            },
+            body: JSON.stringify({
+              registrationCode
+            })
+          }
+        );
+
+        await readResponse(registrationResponse);
+
+        // STEP 4: Registration completed.
+
+        registerButton.textContent = "ACCOUNT CREATED!";
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+
+        console.error("Registration error:", error);
+
+        let message =
+          error.message ||
+          "Unable to create your account. Please try again.";
+
+        if (error.code === "auth/email-already-in-use") {
+          message = "An account with this email already exists.";
         }
-      );
 
-      await readResponse(registrationResponse);
+        if (error.code === "auth/invalid-email") {
+          message = "Please enter a valid email address.";
+        }
 
+        if (error.code === "auth/weak-password") {
+          message = "Password must be at least 6 characters.";
+        }
 
-      // STEP 4: Registration completed.
+        if (accountCreated) {
+          message =
+            "Your login account was created, but your customer profile setup did not finish. Please contact support before trying to register again.";
+        }
 
-      registerButton.textContent = "Account Created!";
+        showError(message);
 
-      window.location.href = "dashboard.html";
+        registerButton.disabled = false;
+        registerButton.textContent = "CREATE CUSTOMER ACCOUNT";
 
-
-    } catch (error) {
-
-      console.error("Registration error:", error);
-
-      let message =
-        error.message ||
-        "Unable to create your account. Please try again.";
-
-
-      if (error.code === "auth/email-already-in-use") {
-        message = "An account with this email already exists.";
       }
 
-      if (error.code === "auth/invalid-email") {
-        message = "Please enter a valid email address.";
-      }
+    });
 
-      if (error.code === "auth/weak-password") {
-        message = "Password must be at least 6 characters.";
-      }
-
-      if (accountCreated) {
-        message =
-          "Your login account was created, but your customer profile setup did not finish. Please contact support before trying to register again.";
-      }
-
-      showError(message);
-
-      registerButton.disabled = false;
-      registerButton.textContent = "Create Account";
-
-    }
-
-  });
-
-</script>
-
+  </script>
 
 </body>
 </html>

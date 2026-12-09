@@ -1,508 +1,624 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact | PrimeShield</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact PrimeShield | Customer Support</title>
+<meta name="description" content="Contact PrimeShield for assistance with vehicle protection plans and customer account questions.">
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+:root {
+    --black: #080a0d;
+    --dark: #101318;
+    --card: #151a20;
+    --gold: #c9a45c;
+    --gold-light: #e5c783;
+    --white: #fff;
+    --muted: #aab0ba;
+    --border: rgba(201,164,92,.22);
+}
 
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: #f5f7fa;
-      color: #1f2937;
-      line-height: 1.6;
-    }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
 
-    header {
-      background: #fff;
-      border-bottom: 1px solid #e5e7eb;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
+html { scroll-behavior: smooth; }
 
-    .navbar {
-      max-width: 1200px;
-      margin: auto;
-      padding: 16px 25px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 25px;
-    }
+body {
+    background: var(--black);
+    color: var(--white);
+    line-height: 1.7;
+}
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: #111827;
-      font-size: 21px;
-      font-weight: 800;
-    }
+a { text-decoration: none; }
 
-    .logo svg {
-      width: 42px;
-      height: 42px;
-    }
+/* HEADER */
 
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
+header {
+    background: rgba(8,10,13,.97);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(12px);
+}
 
-    nav a {
-      text-decoration: none;
-      color: #374151;
-      font-size: 14px;
-      font-weight: 600;
-      transition: 0.2s;
-    }
+.navbar {
+    max-width: 1250px;
+    margin: auto;
+    padding: 15px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
 
-    nav a:hover,
-    nav a.active {
-      color: #1769e0;
-    }
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--white);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
 
-    .login-btn {
-      background: #1769e0;
-      color: white !important;
-      padding: 10px 17px;
-      border-radius: 7px;
-    }
+.logo span { color: var(--gold-light); }
 
-    .login-btn:hover {
-      background: #0f56bd;
-    }
+.logo svg {
+    width: 43px;
+    height: 49px;
+}
 
-    .page-hero {
-      background:
-        linear-gradient(rgba(8, 25, 50, 0.78), rgba(8, 25, 50, 0.78)),
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+nav a {
+    color: #d0d2d6;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 13px;
+    border-radius: 5px;
+    transition: .25s;
+}
+
+nav a:hover,
+nav a.active {
+    color: var(--gold-light);
+    background: rgba(201,164,92,.09);
+}
+
+.login-btn {
+    border: 1px solid var(--gold);
+    color: var(--gold-light) !important;
+}
+
+.login-btn:hover {
+    background: var(--gold) !important;
+    color: var(--black) !important;
+}
+
+/* HERO */
+
+.page-hero {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 100px 20px;
+    background:
+        linear-gradient(rgba(8,10,13,.88), rgba(8,10,13,.92)),
         url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85")
         center/cover no-repeat;
-      color: white;
-      text-align: center;
-      padding: 90px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.hero-label {
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 17px;
+}
+
+.page-hero h1 {
+    font-size: clamp(38px, 6vw, 58px);
+    line-height: 1.15;
+    margin-bottom: 17px;
+}
+
+.page-hero h1 span { color: var(--gold-light); }
+
+.page-hero p {
+    color: #d0d3d9;
+    font-size: 17px;
+    max-width: 650px;
+    margin: auto;
+}
+
+/* CONTACT LAYOUT */
+
+.contact-container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 85px 25px;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.eyebrow {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.section-heading h2 {
+    font-size: clamp(28px, 4vw, 40px);
+    margin-bottom: 12px;
+}
+
+.section-heading h2 span { color: var(--gold-light); }
+
+.section-heading p {
+    color: var(--muted);
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    gap: 25px;
+    align-items: stretch;
+}
+
+.contact-card {
+    background: linear-gradient(145deg, #171c23, #101318);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 38px;
+    transition: .3s;
+}
+
+.contact-card:hover {
+    border-color: rgba(201,164,92,.45);
+}
+
+.contact-card h2 {
+    color: var(--white);
+    margin-bottom: 12px;
+    font-size: 25px;
+}
+
+.contact-card > p {
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+/* CONTACT DETAILS */
+
+.contact-item {
+    display: flex;
+    gap: 17px;
+    margin-bottom: 25px;
+    align-items: flex-start;
+}
+
+.contact-icon {
+    flex-shrink: 0;
+    width: 45px;
+    height: 45px;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-light);
+    font-size: 20px;
+}
+
+.contact-item h3 {
+    font-size: 15px;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+}
+
+.contact-item p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.contact-item a {
+    color: #e0c78f;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.contact-item a:hover { text-decoration: underline; }
+
+.support-note {
+    margin-top: 30px;
+    padding: 19px;
+    border-left: 3px solid var(--gold);
+    background: rgba(201,164,92,.07);
+    border-radius: 0 7px 7px 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* FORM */
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold-light);
+    margin-bottom: 7px;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 14px;
+    background: #0b0e12;
+    color: var(--white);
+    border: 1px solid #343b45;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+    transition: .2s;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #777e89;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,164,92,.1);
+}
+
+.form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.submit-btn {
+    border: none;
+    background: var(--gold);
+    color: var(--black);
+    padding: 15px 22px;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.submit-btn:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+}
+
+.notice {
+    display: none;
+    padding: 14px;
+    background: rgba(201,164,92,.1);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #050607;
+    border-top: 1px solid var(--border);
+    margin-top: 35px;
+    padding: 50px 25px 25px;
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 40px;
+}
+
+.footer-brand h3,
+.footer-contact h4 {
+    color: var(--gold-light);
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+
+.footer-brand p,
+.footer-contact p,
+.footer-contact a {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.footer-brand p { max-width: 400px; }
+
+.footer-contact p { margin: 6px 0; }
+
+.footer-contact a:hover { color: var(--gold-light); }
+
+.copyright {
+    max-width: 1200px;
+    margin: 35px auto 0;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255,255,255,.1);
+    text-align: center;
+    font-size: 13px;
+    color: #777e89;
+}
+
+/* MOBILE */
+
+@media (max-width: 850px) {
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
     }
 
-    .page-hero h1 {
-      font-size: 46px;
-      margin-bottom: 12px;
-    }
-
-    .page-hero p {
-      font-size: 18px;
-      opacity: 0.9;
-    }
-
-    .contact-container {
-      max-width: 1000px;
-      margin: 55px auto;
-      padding: 0 20px;
-    }
+    nav { justify-content: center; }
 
     .contact-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 25px;
-    }
-
-    .contact-card {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
-      padding: 35px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
-    }
-
-    .contact-card h2 {
-      color: #111827;
-      margin-bottom: 12px;
-      font-size: 24px;
-    }
-
-    .contact-card > p {
-      color: #6b7280;
-      margin-bottom: 25px;
-    }
-
-    .contact-item {
-      margin-bottom: 22px;
-    }
-
-    .contact-item h3 {
-      font-size: 16px;
-      color: #111827;
-      margin-bottom: 5px;
-    }
-
-    .contact-item p {
-      color: #4b5563;
-    }
-
-    .contact-item a {
-      color: #1769e0;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .contact-item a:hover {
-      text-decoration: underline;
-    }
-
-    form {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-
-    label {
-      font-size: 14px;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    input,
-    textarea {
-      width: 100%;
-      padding: 13px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 15px;
-      font-family: inherit;
-      outline: none;
-      margin-top: 6px;
-    }
-
-    input:focus,
-    textarea:focus {
-      border-color: #1769e0;
-      box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.1);
-    }
-
-    textarea {
-      min-height: 140px;
-      resize: vertical;
-    }
-
-    button {
-      border: none;
-      background: #1769e0;
-      color: white;
-      padding: 13px 20px;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    button:hover {
-      background: #0f56bd;
-    }
-
-    .notice {
-      display: none;
-      margin-top: 15px;
-      padding: 12px;
-      background: #ecfdf5;
-      color: #047857;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-
-    footer {
-      background: #111827;
-      color: #d1d5db;
-      margin-top: 70px;
-      padding: 40px 20px;
-    }
-
-    .footer-container {
-      max-width: 1200px;
-      margin: auto;
-      display: flex;
-      justify-content: space-between;
-      gap: 30px;
-      flex-wrap: wrap;
-    }
-
-    .footer-brand h3 {
-      color: white;
-      margin-bottom: 10px;
-    }
-
-    .footer-brand p {
-      max-width: 400px;
-      font-size: 14px;
-    }
-
-    .footer-contact h4 {
-      color: white;
-      margin-bottom: 10px;
-    }
-
-    .footer-contact p {
-      font-size: 14px;
-      margin: 5px 0;
-    }
-
-    .footer-contact a {
-      color: #d1d5db;
-      text-decoration: none;
-    }
-
-    .copyright {
-      text-align: center;
-      border-top: 1px solid #374151;
-      margin-top: 30px;
-      padding-top: 20px;
-      font-size: 13px;
-      color: #9ca3af;
-    }
-
-    @media (max-width: 800px) {
-      .navbar {
-        flex-direction: column;
-      }
-
-      nav {
-        justify-content: center;
-      }
-
-      .page-hero h1 {
-        font-size: 36px;
-      }
-
-      .contact-grid {
         grid-template-columns: 1fr;
-      }
     }
-  </style>
+
+    .page-hero h1 { font-size: 38px; }
+}
+
+@media (max-width: 520px) {
+    .page-hero { padding: 75px 20px; }
+
+    .contact-container { padding: 60px 18px; }
+
+    .contact-card { padding: 25px 21px; }
+
+    .footer-container { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 
 <body>
 
-  <!-- HEADER -->
-  <header>
+<header>
     <div class="navbar">
 
-      <a href="index.html" class="logo">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
-            fill="#1769e0"
-          />
-          <path
-            d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
-            fill="#ffffff"
-          />
-          <text
-            x="50"
-            y="58"
-            text-anchor="middle"
-            font-size="25"
-            font-weight="bold"
-            fill="#1769e0"
-          >PS</text>
-        </svg>
+        <a href="index.html" class="logo">
+            <svg viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 4L91 18V52C91 79 75 99 50 111C25 99 9 79 9 52V18L50 4Z" fill="#c9a45c"/>
+                <path d="M50 12L82 23V52C82 73 71 90 50 101C29 90 18 73 18 52V23L50 12Z" fill="#080a0d"/>
+                <path d="M50 25C40 34 32 38 25 40V52C25 67 33 79 50 89C67 79 75 67 75 52V40C68 38 60 34 50 25Z" fill="#c9a45c"/>
+                <text x="50" y="66" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#080a0d">PS</text>
+            </svg>
+            Prime<span>Shield</span>
+        </a>
 
-        PrimeShield
-      </a>
-
-      <nav>
-        <a href="index.html">Home</a>
-        <a href="plans.html">Plans</a>
-        <a href="testimonials.html">Reviews</a>
-        <a href="about.html">About</a>
-        <a href="terms.html">Terms</a>
-        <a href="contact.html" class="active">Contact</a>
-        <a href="login.html" class="login-btn">Customer Login</a>
-      </nav>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="plans.html">Plans</a>
+            <a href="testimonials.html">Reviews</a>
+            <a href="about.html">About</a>
+            <a href="terms.html">Terms</a>
+            <a href="contact.html" class="active">Contact</a>
+            <a href="login.html" class="login-btn">Customer Login</a>
+        </nav>
 
     </div>
-  </header>
+</header>
 
+<section class="page-hero">
+    <div class="hero-label">We're Here to Help</div>
+    <h1>Contact <span>PrimeShield</span></h1>
+    <p>Connect with our team for questions about plans, payments, accounts, and customer support.</p>
+</section>
 
-  <!-- HERO -->
-  <section class="page-hero">
-    <h1>Contact PrimeShield</h1>
-    <p>We're here to help with your questions and support needs.</p>
-  </section>
+<main class="contact-container">
 
-
-  <!-- CONTACT -->
-  <main class="contact-container">
+    <div class="section-heading">
+        <div class="eyebrow">Customer Assistance</div>
+        <h2>How Can We <span>Help You?</span></h2>
+        <p>Choose a contact method or send our team a message.</p>
+    </div>
 
     <div class="contact-grid">
 
-      <!-- CONTACT INFORMATION -->
-      <div class="contact-card">
+        <!-- CONTACT INFORMATION -->
 
-        <h2>Get in Touch</h2>
+        <div class="contact-card">
 
-        <p>
-          Have a question about your plan, payment, account, or claim?
-          Contact our support team.
-        </p>
+            <h2>Get in Touch</h2>
 
-        <div class="contact-item">
-          <h3>Email</h3>
-          <p>
-            <a href="mailto:ccsolutions133@gmail.com">
-              ccsolutions133@gmail.com
-            </a>
-          </p>
+            <p>
+                Have a question about your plan, payment, account, or claim?
+                Contact our support team.
+            </p>
+
+            <div class="contact-item">
+                <div class="contact-icon">✉</div>
+                <div>
+                    <h3>Email Support</h3>
+                    <p>
+                        <a href="mailto:ccsolutions133@gmail.com">
+                            ccsolutions133@gmail.com
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">☎</div>
+                <div>
+                    <h3>Phone Support</h3>
+                    <p>
+                        <a href="tel:+50557738419">
+                            +505 57738419
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">◇</div>
+                <div>
+                    <h3>Customer Support</h3>
+                    <p>
+                        Our team can assist with general questions regarding
+                        PrimeShield plans and customer accounts.
+                    </p>
+                </div>
+            </div>
+
+            <div class="support-note">
+                For your security, do not include passwords, full payment card
+                numbers, or other sensitive account credentials in your message.
+            </div>
+
         </div>
 
-        <div class="contact-item">
-          <h3>Phone</h3>
-          <p>
-            <a href="tel:+50557738419">
-              +505 57738419
-            </a>
-          </p>
+        <!-- CONTACT FORM -->
+
+        <div class="contact-card">
+
+            <h2>Send Us a Message</h2>
+
+            <p>
+                Complete the form below to prepare your support request.
+            </p>
+
+            <form id="contactForm">
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Your name"
+                        maxlength="100"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        maxlength="150"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Your phone number"
+                        maxlength="30">
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        placeholder="How can we help?"
+                        maxlength="3000"
+                        required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Send Message
+                </button>
+
+                <div class="notice" id="successMessage" role="status">
+                    This demonstration form does not send messages yet.
+                    Please contact us directly by email or phone.
+                </div>
+
+            </form>
+
         </div>
-
-        <div class="contact-item">
-          <h3>Customer Support</h3>
-          <p>
-            Our team can assist with general questions regarding
-            PrimeShield plans and customer accounts.
-          </p>
-        </div>
-
-      </div>
-
-
-      <!-- CONTACT FORM -->
-      <div class="contact-card">
-
-        <h2>Send Us a Message</h2>
-
-        <p>
-          Fill out the form below and our team will receive your message.
-        </p>
-
-        <form id="contactForm">
-
-          <label>
-            Full Name
-            <input
-              type="text"
-              id="name"
-              name="name"
-              placeholder="Your name"
-              required
-            >
-          </label>
-
-          <label>
-            Email Address
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="you@example.com"
-              required
-            >
-          </label>
-
-          <label>
-            Phone Number
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              placeholder="Your phone number"
-            >
-          </label>
-
-          <label>
-            Message
-            <textarea
-              id="message"
-              name="message"
-              placeholder="How can we help?"
-              required
-            ></textarea>
-          </label>
-
-          <button type="submit">
-            Send Message
-          </button>
-
-          <div class="notice" id="successMessage">
-            Thank you! Your message has been submitted.
-          </div>
-
-        </form>
-
-      </div>
 
     </div>
 
-  </main>
+</main>
 
-
-  <!-- FOOTER -->
-  <footer>
+<footer>
 
     <div class="footer-container">
 
-      <div class="footer-brand">
-        <h3>PrimeShield</h3>
+        <div class="footer-brand">
+            <h3>PrimeShield</h3>
+            <p>
+                Vehicle protection plans designed to help provide coverage
+                and support according to the applicable plan terms.
+            </p>
+        </div>
 
-        <p>
-          Vehicle protection plans designed to help provide coverage
-          and support when you need it.
-        </p>
-      </div>
+        <div class="footer-contact">
+            <h4>Contact</h4>
 
-      <div class="footer-contact">
+            <p>
+                <a href="mailto:ccsolutions133@gmail.com">
+                    ccsolutions133@gmail.com
+                </a>
+            </p>
 
-        <h4>Contact</h4>
-
-        <p>
-          <a href="mailto:ccsolutions133@gmail.com">
-            ccsolutions133@gmail.com
-          </a>
-        </p>
-
-        <p>
-          <a href="tel:+50557738419">
-            +505 57738419
-          </a>
-        </p>
-
-      </div>
+            <p>
+                <a href="tel:+50557738419">
+                    +505 57738419
+                </a>
+            </p>
+        </div>
 
     </div>
 
     <div class="copyright">
-      © 2026 PrimeShield. All rights reserved.
+        © 2026 PrimeShield. All rights reserved.
     </div>
 
-  </footer>
+</footer>
 
+<script>
+document.getElementById("contactForm").addEventListener("submit", function(event) {
+    event.preventDefault();
 
-  <script>
-    document.getElementById("contactForm").addEventListener("submit", function(event) {
-      event.preventDefault();
-
-      document.getElementById("successMessage").style.display = "block";
-
-      this.reset();
-    });
-  </script>
+    document.getElementById("successMessage").style.display = "block";
+    this.reset();
+});
+</script>
 
 </body>
 </html>

@@ -1,949 +1,471 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Coverage Plans | PrimeShield</title>
-
+<meta name="theme-color" content="#090909">
+<title>Protection Plans | PrimeShield</title>
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, Helvetica, sans-serif;
+:root {
+  --black:#090909;
+  --panel:#121212;
+  --panel2:#181818;
+  --gold:#d5ad55;
+  --gold-light:#f2d58b;
+  --white:#f8f6f0;
+  --muted:#aaa69d;
+  --line:rgba(213,173,85,.22);
 }
-
-body {
-    background: #f5f7fa;
-    color: #172033;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--black);
+  color:var(--white);
+  line-height:1.6;
 }
-
-/* =========================
-   HEADER
-========================= */
-
-header {
-    background: #ffffff;
-    border-bottom: 1px solid #e5e7eb;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
+a{text-decoration:none;color:inherit}
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(9,9,9,.96);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px);
 }
-
-.navbar {
-    max-width: 1200px;
-    margin: auto;
-    padding: 14px 25px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+.navbar{
+  max-width:1200px;margin:auto;padding:17px 25px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:25px;
 }
-
-/* LOGO */
-
-.logo-container {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    text-decoration: none;
-    color: #0b2545;
-
-    font-size: 22px;
-    font-weight: bold;
+.logo{
+  display:flex;align-items:center;gap:11px;
+  color:var(--gold-light);font-size:23px;font-weight:800;
+  letter-spacing:1px;
 }
-
-.logo {
-    width: 45px;
-    height: 50px;
+.logo-mark{
+  width:42px;height:46px;border:2px solid var(--gold);
+  clip-path:polygon(50% 0,94% 16%,88% 70%,50% 100%,12% 70%,6% 16%);
+  display:grid;place-items:center;color:var(--gold);
+  font-size:15px;font-weight:900;
 }
-
-/* NAVIGATION */
-
-nav {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px;
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav a{
+  padding:9px 12px;color:#c7c2b8;font-size:13px;
+  font-weight:700;border-radius:5px;transition:.2s;
 }
-
-nav a {
-    text-decoration: none;
-    color: #334155;
-
-    font-weight: 600;
-
-    padding: 10px 13px;
-
-    border-radius: 8px;
-
-    transition: 0.2s;
+nav a:hover,nav a.active{color:var(--gold-light)}
+nav .login{
+  border:1px solid var(--gold);color:var(--gold-light);
 }
-
-nav a:hover,
-nav a.active {
-    background: #eaf3fb;
-    color: #1261a0;
+.hero{
+  padding:85px 20px 70px;text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 0,rgba(213,173,85,.16),transparent 60%),
+    linear-gradient(180deg,#111 0%,#090909 100%);
+  border-bottom:1px solid var(--line);
 }
-
-.login-btn {
-    background: #1261a0;
-    color: white !important;
+.eyebrow{
+  color:var(--gold);font-size:12px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;
 }
-
-/* =========================
-   PAGE HERO
-========================= */
-
-.page-hero {
-    background:
-        linear-gradient(
-            135deg,
-            #0b2545,
-            #1261a0
-        );
-
-    color: white;
-
-    text-align: center;
-
-    padding: 75px 20px;
+.hero h1{
+  font-family:Georgia,serif;font-size:clamp(38px,6vw,62px);
+  line-height:1.1;font-weight:500;margin-bottom:18px;
 }
-
-.page-hero h1 {
-    font-size: 46px;
-    margin-bottom: 10px;
+.hero h1 span{color:var(--gold-light)}
+.hero p{
+  max-width:650px;margin:auto;color:var(--muted);font-size:16px;
 }
-
-.page-hero p {
-    color: #dbeafe;
-    font-size: 18px;
+.section{max-width:1200px;margin:auto;padding:70px 25px 85px}
+.section-heading{text-align:center;margin-bottom:48px}
+.section-heading h2{
+  font-family:Georgia,serif;font-size:36px;font-weight:500;
+  margin-bottom:10px;
 }
-
-/* =========================
-   PLANS
-========================= */
-
-.section {
-    max-width: 1200px;
-
-    margin: auto;
-
-    padding: 75px 25px;
+.section-heading p{color:var(--muted);font-size:14px}
+.plans{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:22px;align-items:stretch;
 }
-
-.notice {
-    text-align: center;
-
-    color: #b45309;
-
-    font-weight: bold;
-
-    margin-bottom: 35px;
+.plan-card{
+  position:relative;background:linear-gradient(155deg,#191919,#101010);
+  border:1px solid #33302a;border-radius:12px;
+  padding:34px 28px;display:flex;flex-direction:column;
+  transition:.25s;
 }
-
-.plans {
-    display: grid;
-
-    grid-template-columns:
-        repeat(3, 1fr);
-
-    gap: 25px;
-
-    align-items: stretch;
+.plan-card:hover{
+  transform:translateY(-6px);border-color:var(--gold);
+  box-shadow:0 18px 45px rgba(0,0,0,.35);
 }
-
-.plan-card {
-    background: white;
-
-    border: 1px solid #e2e8f0;
-
-    border-radius: 17px;
-
-    padding: 35px 30px;
-
-    box-shadow:
-        0 12px 35px rgba(15,35,60,0.10);
-
-    text-align: center;
-
-    position: relative;
-
-    transition: 0.25s;
+.plan-card.featured{
+  border:1px solid var(--gold);
+  box-shadow:0 0 35px rgba(213,173,85,.09);
 }
-
-.plan-card:hover {
-    transform: translateY(-7px);
+.popular{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  white-space:nowrap;background:var(--gold);color:#17120a;
+  border-radius:30px;padding:5px 17px;font-size:10px;
+  font-weight:900;letter-spacing:1.4px;
 }
-
-.plan-card h2 {
-    color: #0b2545;
-
-    font-size: 26px;
-
-    margin-bottom: 10px;
+.plan-label{
+  color:var(--gold);font-size:11px;letter-spacing:2px;
+  font-weight:800;text-transform:uppercase;margin-bottom:10px;
 }
-
-/* PRICES ARE BLACK */
-
-.price {
-    color: #000000;
-
-    font-size: 46px;
-
-    font-weight: 800;
-
-    margin: 15px 0 25px;
+.plan-card h3{
+  font-family:Georgia,serif;font-size:29px;font-weight:500;
+  margin-bottom:8px;
 }
-
-.price span {
-    color: #64748b;
-
-    font-size: 14px;
-
-    font-weight: normal;
+.plan-description{color:var(--muted);font-size:13px;min-height:43px}
+.price{
+  font-size:45px;font-weight:800;color:var(--gold-light);
+  margin:23px 0 2px;line-height:1.1;
 }
-
-.plan-card ul {
-    list-style: none;
-
-    text-align: left;
-
-    margin-bottom: 25px;
+.price small{font-size:14px;color:var(--muted);font-weight:400}
+.billing{font-size:11px;color:var(--muted);margin-bottom:25px}
+.features{
+  list-style:none;border-top:1px solid #34312b;
+  padding-top:19px;margin-bottom:28px;flex:1;
 }
-
-.plan-card li {
-    padding: 11px 0;
-
-    border-bottom: 1px solid #edf1f5;
-
-    color: #475569;
+.features li{
+  color:#d5d0c6;font-size:13px;padding:8px 0;
+  display:flex;gap:10px;
 }
-
-.plan-card li::before {
-    content: "✓";
-
-    color: #1261a0;
-
-    font-weight: bold;
-
-    margin-right: 9px;
+.features li::before{content:"✓";color:var(--gold);font-weight:900}
+.select-btn{
+  display:block;width:100%;padding:14px 16px;
+  border:1px solid var(--gold);border-radius:5px;
+  background:transparent;color:var(--gold-light);
+  font-weight:800;letter-spacing:.5px;cursor:pointer;
+  transition:.2s;
 }
-
-/* POPULAR PLAN */
-
-.popular {
-    border: 2px solid #1261a0;
-
-    transform: scale(1.03);
+.select-btn:hover,.featured .select-btn{
+  background:var(--gold);color:#15110a;
 }
-
-.popular:hover {
-    transform: scale(1.03) translateY(-7px);
+.trust{
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:#10100f;padding:27px 20px;
 }
-
-.popular-label {
-    position: absolute;
-
-    top: -15px;
-
-    left: 50%;
-
-    transform: translateX(-50%);
-
-    background: #1261a0;
-
-    color: white;
-
-    padding: 6px 16px;
-
-    border-radius: 50px;
-
-    font-size: 12px;
-
-    font-weight: bold;
-
-    white-space: nowrap;
+.trust-inner{
+  max-width:1050px;margin:auto;display:flex;
+  justify-content:center;gap:45px;flex-wrap:wrap;
 }
-
-.best-value {
-    border: 2px solid #0b2545;
+.trust-item{color:#d5d0c6;font-size:12px;font-weight:700}
+.trust-item span{color:var(--gold);margin-right:7px}
+.faq{max-width:850px;margin:0 auto}
+.faq-item{padding:21px 0;border-bottom:1px solid #302d27}
+.faq-item h3{font-size:15px;margin-bottom:7px;color:var(--gold-light)}
+.faq-item p{font-size:13px;color:var(--muted)}
+.disclaimer{
+  text-align:center;color:#77736c;font-size:11px;
+  margin-top:35px;max-width:850px;margin-left:auto;margin-right:auto;
 }
-
-.paypal-container {
-    margin-top: 20px;
+footer{
+  border-top:1px solid var(--line);background:#080808;
+  padding:45px 25px 22px;
 }
-
-.disclaimer {
-    text-align: center;
-
-    color: #64748b;
-
-    font-size: 13px;
-
-    margin-top: 30px;
+.footer-inner{
+  max-width:1200px;margin:auto;display:flex;
+  justify-content:space-between;gap:30px;flex-wrap:wrap;
 }
-
-/* =========================
-   PAYMENT MODAL
-========================= */
-
-#paymentModal {
-    display: none;
-
-    position: fixed;
-
-    inset: 0;
-
-    background: rgba(0,0,0,0.70);
-
-    justify-content: center;
-
-    align-items: center;
-
-    z-index: 9999;
-
-    padding: 20px;
+footer h3{color:var(--gold-light);margin-bottom:10px}
+footer p,footer a{color:#99948a;font-size:12px}
+.footer-links{display:flex;gap:17px;flex-wrap:wrap}
+.copyright{
+  max-width:1200px;margin:30px auto 0;padding-top:18px;
+  border-top:1px solid #292722;color:#77736c;font-size:11px;
 }
-
-.payment-box {
-    background: white;
-
-    color: #172033;
-
-    width: 100%;
-
-    max-width: 430px;
-
-    padding: 35px;
-
-    border-radius: 16px;
-
-    text-align: center;
-
-    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+.modal{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.83);padding:20px;
+  align-items:center;justify-content:center;
 }
-
-.payment-box h2 {
-    color: #0b2545;
-
-    margin-bottom: 15px;
+.modal.show{display:flex}
+.modal-box{
+  width:100%;max-width:440px;background:#151515;
+  border:1px solid var(--gold);border-radius:10px;
+  padding:32px;box-shadow:0 20px 70px #000;
 }
-
-.registration-code {
-    font-size: 28px;
-
-    font-weight: 800;
-
-    color: #1261a0;
-
-    margin: 15px 0;
+.modal-box h2{
+  font-family:Georgia,serif;font-size:27px;
+  color:var(--gold-light);margin-bottom:8px;
 }
-
-.continue-btn {
-    background: #1261a0;
-
-    color: white;
-
-    border: none;
-
-    padding: 13px 25px;
-
-    border-radius: 8px;
-
-    font-weight: bold;
-
-    cursor: pointer;
-
-    margin-top: 15px;
+.modal-box p{color:var(--muted);font-size:13px;margin-bottom:20px}
+.modal-box label{display:block;font-size:12px;color:#ddd;margin-bottom:8px}
+.modal-box input{
+  width:100%;padding:14px;background:#090909;
+  color:white;border:1px solid #49443a;border-radius:5px;
+  outline:none;margin-bottom:16px;
 }
-
-.continue-btn:hover {
-    background: #0b4f88;
+.modal-box input:focus{border-color:var(--gold)}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1}
+.cancel-btn{
+  background:transparent;border:1px solid #555;
+  color:#ccc;border-radius:5px;padding:13px;cursor:pointer;
 }
-
-/* =========================
-   FOOTER
-========================= */
-
-footer {
-    background: #0b2545;
-
-    color: #dbe5ef;
-
-    margin-top: 40px;
+.status{
+  display:none;margin-top:15px;font-size:12px;
+  color:var(--gold-light);overflow-wrap:anywhere;
 }
-
-.footer-container {
-    max-width: 1200px;
-
-    margin: auto;
-
-    padding: 40px 25px;
-
-    display: flex;
-
-    justify-content: space-between;
-
-    gap: 30px;
-
-    flex-wrap: wrap;
+.status.error{color:#ff9a9a}
+button:disabled{opacity:.55;cursor:wait}
+@media(max-width:850px){
+  .plans{grid-template-columns:1fr;max-width:520px;margin:auto}
+  .plan-card.featured{margin-top:12px}
+  .navbar{flex-direction:column}
+  nav{justify-content:center}
 }
-
-.footer-container h3 {
-    color: white;
-
-    margin-bottom: 10px;
-}
-
-.footer-container a {
-    color: #dbeafe;
-
-    text-decoration: none;
-}
-
-.footer-container a:hover {
-    text-decoration: underline;
-}
-
-.copyright {
-    width: 100%;
-
-    border-top: 1px solid rgba(255,255,255,0.15);
-
-    padding-top: 20px;
-
-    color: #94a3b8;
-
-    font-size: 14px;
-}
-
-/* =========================
-   MOBILE
-========================= */
-
-@media (max-width: 850px) {
-
-    .navbar {
-        flex-direction: column;
-    }
-
-    nav {
-        justify-content: center;
-    }
-
-    .plans {
-        grid-template-columns: 1fr;
-    }
-
-    .popular {
-        transform: none;
-    }
-
-    .popular:hover {
-        transform: translateY(-7px);
-    }
-
-    .page-hero h1 {
-        font-size: 38px;
-    }
+@media(max-width:480px){
+  .navbar{padding:14px}
+  nav{gap:2px}
+  nav a{padding:8px;font-size:11px}
+  .section{padding:55px 17px}
+  .plan-card{padding:29px 23px}
+  .trust-inner{gap:15px;flex-direction:column;align-items:center}
+  .modal-box{padding:25px}
 }
 </style>
 </head>
-
 <body>
 
-<!-- =========================
-     HEADER / NAVIGATION
-========================= -->
-
 <header>
-
-<div class="navbar">
-
-<a href="index.html" class="logo-container">
-
-<svg class="logo"
-     xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 100 115">
-
-    <path
-        d="M50 4L91 18V52C91 79 75 99 50 111C25 99 9 79 9 52V18L50 4Z"
-        fill="#1261a0"/>
-
-    <path
-        d="M50 12L82 23V52C82 73 71 90 50 101C29 90 18 73 18 52V23L50 12Z"
-        fill="white"/>
-
-    <path
-        d="M50 25C40 34 32 38 25 40V52C25 67 33 79 50 89C67 79 75 67 75 52V40C68 38 60 34 50 25Z"
-        fill="#0b2545"/>
-
-    <text
-        x="50"
-        y="66"
-        text-anchor="middle"
-        font-family="Arial"
-        font-size="24"
-        font-weight="800"
-        fill="white">
-        PS
-    </text>
-
-</svg>
-
-PrimeShield
-
-</a>
-
-
-<nav>
-
-<a href="index.html">
-Home
-</a>
-
-<a href="plans.html" class="active">
-Plans
-</a>
-
-<a href="testimonials.html">
-Reviews
-</a>
-
-<a href="about.html">
-About
-</a>
-
-<a href="terms.html">
-Terms
-</a>
-
-<a href="contact.html">
-Contact
-</a>
-
-<a href="login.html" class="login-btn">
-Customer Login
-</a>
-
-</nav>
-
-</div>
-
+  <div class="navbar">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">PS</span>
+      <span>PRIMESHIELD</span>
+    </a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="plans.html" class="active">Plans</a>
+      <a href="testimonials.html">Reviews</a>
+      <a href="about.html">About</a>
+      <a href="terms.html">Terms</a>
+      <a href="contact.html">Contact</a>
+      <a href="login.html" class="login">Customer Login</a>
+    </nav>
+  </div>
 </header>
 
-
-<!-- =========================
-     PAGE TITLE
-========================= -->
-
-<section class="page-hero">
-
-<h1>
-Coverage Plans
-</h1>
-
-<p>
-Choose the protection level that fits your vehicle.
-</p>
-
+<section class="hero">
+  <div class="eyebrow">PrimeShield Vehicle Protection</div>
+  <h1>Protection That Goes<br><span>Beyond the Road.</span></h1>
+  <p>Explore our vehicle protection options and choose the monthly plan that best fits your needs.</p>
 </section>
-
-
-<!-- =========================
-     PLANS
-========================= -->
 
 <section class="section">
+  <div class="section-heading">
+    <div class="eyebrow">Choose Your Coverage</div>
+    <h2>Our Protection Plans</h2>
+    <p>Simple monthly pricing. Choose the level of protection you want.</p>
+  </div>
 
-<div class="notice">
-Limited Time Offer – Prices may increase soon
-</div>
+  <div class="plans">
+    <article class="plan-card">
+      <div class="plan-label">Essential Protection</div>
+      <h3>Basic</h3>
+      <p class="plan-description">A starting point for essential vehicle protection.</p>
+      <div class="price">$250<small>/mo</small></div>
+      <div class="billing">Billed monthly</div>
+      <ul class="features">
+        <li>Engine protection</li>
+        <li>Transmission protection</li>
+        <li>Nationwide coverage</li>
+        <li>Customer support</li>
+      </ul>
+      <button class="select-btn" data-plan="BASIC" data-name="Basic" data-price="250">Choose Basic</button>
+    </article>
 
+    <article class="plan-card featured">
+      <div class="popular">MOST POPULAR</div>
+      <div class="plan-label">Enhanced Protection</div>
+      <h3>Standard</h3>
+      <p class="plan-description">Additional support and benefits for everyday drivers.</p>
+      <div class="price">$350<small>/mo</small></div>
+      <div class="billing">Billed monthly</div>
+      <ul class="features">
+        <li>Everything in Basic</li>
+        <li>Roadside assistance</li>
+        <li>Priority claims support</li>
+        <li>Additional covered components</li>
+      </ul>
+      <button class="select-btn" data-plan="STANDARD" data-name="Standard" data-price="350">Choose Standard</button>
+    </article>
 
-<div class="plans">
+    <article class="plan-card">
+      <div class="plan-label">Premium Protection</div>
+      <h3>Premium</h3>
+      <p class="plan-description">Our highest tier for drivers seeking more coverage options.</p>
+      <div class="price">$599<small>/mo</small></div>
+      <div class="billing">Billed monthly</div>
+      <ul class="features">
+        <li>Everything in Standard</li>
+        <li>Expanded protection options</li>
+        <li>24/7 support</li>
+        <li>Priority service assistance</li>
+      </ul>
+      <button class="select-btn" data-plan="PREMIUM" data-name="Premium" data-price="599">Choose Premium</button>
+    </article>
+  </div>
 
-
-<!-- BASIC -->
-
-<div class="plan-card">
-
-<h2>
-Basic
-</h2>
-
-<div class="price">
-$299
-<span>/ plan</span>
-</div>
-
-<ul>
-
-<li>
-Engine Protection
-</li>
-
-<li>
-Transmission
-</li>
-
-<li>
-Nationwide Coverage
-</li>
-
-</ul>
-
-<div
-id="paypal-basic"
-class="paypal-container">
-</div>
-
-</div>
-
-
-<!-- STANDARD -->
-
-<div class="plan-card popular">
-
-<div class="popular-label">
-MOST POPULAR
-</div>
-
-<h2>
-Standard
-</h2>
-
-<div class="price">
-$499
-<span>/ plan</span>
-</div>
-
-<ul>
-
-<li>
-Everything in Basic
-</li>
-
-<li>
-Roadside Assistance
-</li>
-
-<li>
-Priority Claims
-</li>
-
-</ul>
-
-<div
-id="paypal-standard"
-class="paypal-container">
-</div>
-
-</div>
-
-
-<!-- PREMIUM -->
-
-<div class="plan-card best-value">
-
-<h2>
-Premium
-</h2>
-
-<div class="price">
-$799
-<span>/ plan</span>
-</div>
-
-<ul>
-
-<li>
-Full Coverage
-</li>
-
-<li>
-24/7 Support
-</li>
-
-<li>
-Fast Claims
-</li>
-
-</ul>
-
-<div
-id="paypal-premium"
-class="paypal-container">
-</div>
-
-</div>
-
-</div>
-
-
-<p class="disclaimer">
-*Coverage begins after 30 days. Terms apply.
-Please review the full coverage terms before purchasing.
-</p>
-
+  <p class="disclaimer">
+    Plan features and eligibility are subject to the applicable vehicle service contract,
+    exclusions, limitations, waiting periods, and terms. Review the contract before purchasing.
+    Monthly prices are subject to confirmation in the checkout process.
+  </p>
 </section>
 
+<section class="trust">
+  <div class="trust-inner">
+    <div class="trust-item"><span>◆</span> Clear Monthly Pricing</div>
+    <div class="trust-item"><span>◆</span> Secure PayPal Checkout</div>
+    <div class="trust-item"><span>◆</span> Customer Support</div>
+  </div>
+</section>
 
-<!-- =========================
-     PAYMENT SUCCESS MODAL
-========================= -->
-
-<div id="paymentModal">
-
-<div class="payment-box">
-
-<h2>
-Payment Successful
-</h2>
-
-<p>
-Your Registration Code:
-</p>
-
-<div
-id="regCodeDisplay"
-class="registration-code">
-</div>
-
-<p>
-Keep this code secure.
-</p>
-
-<button
-class="continue-btn"
-onclick="goToRegister()">
-
-Continue
-
-</button>
-
-</div>
-
-</div>
-
-
-<!-- =========================
-     FOOTER
-========================= -->
+<section class="section">
+  <div class="section-heading">
+    <div class="eyebrow">Need More Information?</div>
+    <h2>Frequently Asked Questions</h2>
+  </div>
+  <div class="faq">
+    <div class="faq-item">
+      <h3>How do I purchase a plan?</h3>
+      <p>Select a plan, enter your email address, and continue to PayPal to review and approve the subscription.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Are these monthly subscriptions?</h3>
+      <p>Yes. The plans shown here are configured as monthly subscriptions. Review the amount and billing terms in PayPal before approving.</p>
+    </div>
+    <div class="faq-item">
+      <h3>When will I receive my registration details?</h3>
+      <p>Registration details are provided after the payment is confirmed by PrimeShield's payment system.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Where can I review the terms?</h3>
+      <p>Please review the applicable terms and contract documents before purchasing. You can also contact our support team with questions.</p>
+    </div>
+  </div>
+</section>
 
 <footer>
-
-<div class="footer-container">
-
-
-<div>
-
-<h3>
-PrimeShield
-</h3>
-
-<p>
-Vehicle protection and warranty services.
-</p>
-
-</div>
-
-
-<div>
-
-<h3>
-Contact
-</h3>
-
-<p>
-
-<a href="mailto:ccsolutions133@gmail.com">
-ccsolutions133@gmail.com
-</a>
-
-<br><br>
-
-<a href="tel:+50557738419">
-+505 57738419
-</a>
-
-</p>
-
-</div>
-
-
-<div>
-
-<h3>
-Customer
-</h3>
-
-<p>
-
-<a href="login.html">
-Customer Login
-</a>
-
-<br>
-
-<a href="testimonials.html">
-Reviews
-</a>
-
-<br>
-
-<a href="terms.html">
-Terms & Conditions
-</a>
-
-</p>
-
-</div>
-
-
-<div class="copyright">
-
-© 2026 PrimeShield. All rights reserved.
-
-</div>
-
-</div>
-
+  <div class="footer-inner">
+    <div>
+      <h3>PRIMESHIELD</h3>
+      <p>Vehicle protection and service contract solutions.</p>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <p><a href="mailto:ccsolutions133@gmail.com">ccsolutions133@gmail.com</a></p>
+    </div>
+    <div>
+      <h3>Explore</h3>
+      <div class="footer-links">
+        <a href="plans.html">Plans</a>
+        <a href="login.html">Customer Login</a>
+        <a href="terms.html">Terms & Conditions</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </div>
+  <div class="copyright">© 2026 PrimeShield. All rights reserved.</div>
 </footer>
 
-
-<!-- =========================
-     PAYPAL
-========================= -->
-
-<script src="https://www.paypal.com/sdk/js?client-id=AXFqBK64y2OBooWtHh5OdUn6PQi6GVneyALC_YhR7cC3aiHsWvQo6tOE3rh_e5TA9qzdv7lPXqcUPKOb&currency=USD&enable-funding=card">
-</script>
-
+<div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="modal-box">
+    <h2 id="checkoutTitle">Continue to Checkout</h2>
+    <p id="selectedPlanText">You selected a PrimeShield plan.</p>
+    <label for="customerEmail">Email address</label>
+    <input type="email" id="customerEmail" placeholder="you@example.com" autocomplete="email" required>
+    <div class="modal-actions">
+      <button class="cancel-btn" id="cancelCheckout" type="button">Cancel</button>
+      <button class="select-btn" id="continueCheckout" type="button">Continue to PayPal</button>
+    </div>
+    <div class="status" id="checkoutStatus" role="status"></div>
+  </div>
+</div>
 
 <script>
+const API_BASE = "https://primeshield-backend-mupe.onrender.com";
 
-const planPrices = {
+const modal = document.getElementById("checkoutModal");
+const emailInput = document.getElementById("customerEmail");
+const statusBox = document.getElementById("checkoutStatus");
+const continueButton = document.getElementById("continueCheckout");
 
-    basic: 299,
+let selectedPlan = null;
 
-    standard: 499,
+document.querySelectorAll("[data-plan]").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedPlan = {
+      code: button.dataset.plan,
+      name: button.dataset.name,
+      price: button.dataset.price
+    };
 
-    premium: 799
+    document.getElementById("selectedPlanText").textContent =
+      `${selectedPlan.name} Protection — $${selectedPlan.price} per month.`;
 
-};
+    statusBox.style.display = "none";
+    statusBox.textContent = "";
+    statusBox.classList.remove("error");
+    continueButton.disabled = false;
+    continueButton.textContent = "Continue to PayPal";
+    modal.classList.add("show");
+    emailInput.focus();
+  });
+});
 
+document.getElementById("cancelCheckout").addEventListener("click", () => {
+  modal.classList.remove("show");
+});
 
-const planCodes = {
+modal.addEventListener("click", event => {
+  if (event.target === modal) modal.classList.remove("show");
+});
 
-    basic: "PRIME123",
+continueButton.addEventListener("click", async () => {
+  const email = emailInput.value.trim();
 
-    standard: "PRIME456",
+  if (!selectedPlan) return;
 
-    premium: "PRIME789"
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    statusBox.textContent = "Please enter a valid email address.";
+    statusBox.classList.add("error");
+    statusBox.style.display = "block";
+    emailInput.focus();
+    return;
+  }
 
-};
+  continueButton.disabled = true;
+  continueButton.textContent = "Connecting...";
+  statusBox.classList.remove("error");
+  statusBox.textContent = "Creating your secure subscription checkout...";
+  statusBox.style.display = "block";
 
+  try {
+    const response = await fetch(`${API_BASE}/api/payments/subscriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        planCode: selectedPlan.code
+      })
+    });
 
-let selectedCode = "";
+    const result = await response.json();
 
+    if (!response.ok || !result.approvalUrl) {
+      throw new Error(result.message || result.error || "Unable to start checkout. Please try again.");
+    }
 
-for (const plan of Object.keys(planPrices)) {
-
-    paypal.Buttons({
-
-        createOrder: function(data, actions) {
-
-            return actions.order.create({
-
-                purchase_units: [
-
-                    {
-
-                        description:
-                            "PrimeShield " +
-                            plan.charAt(0).toUpperCase() +
-                            plan.slice(1) +
-                            " Vehicle Protection Plan",
-
-                        amount: {
-
-                            value:
-                                planPrices[plan].toString()
-
-                        }
-
-                    }
-
-                ]
-
-            });
-
-        },
-
-
-        onApprove: function(data, actions) {
-
-            return actions.order.capture()
-
-                .then(function(details) {
-
-                    selectedCode =
-                        planCodes[plan];
-
-
-                    document.getElementById(
-                        "regCodeDisplay"
-                    ).innerText =
-                        selectedCode;
-
-
-                    document.getElementById(
-                        "paymentModal"
-                    ).style.display =
-                        "flex";
-
-                });
-
-        },
-
-
-        onError: function(err) {
-
-            console.error(
-                "PayPal Error:",
-                err
-            );
-
-            alert(
-                "There was a problem processing the payment. Please try again."
-            );
-
-        }
-
-    }).render(
-        "#paypal-" + plan
-    );
-
-}
-
-
-/* =========================
-   REGISTER REDIRECT
-========================= */
-
-function goToRegister() {
-
-    window.location.href =
-        "register.html?code=" +
-        encodeURIComponent(selectedCode);
-
-}
-
+    window.location.href = result.approvalUrl;
+  } catch (error) {
+    statusBox.textContent = error.message;
+    statusBox.classList.add("error");
+    statusBox.style.display = "block";
+    continueButton.disabled = false;
+    continueButton.textContent = "Try Again";
+  }
+});
 </script>
-
 </body>
 </html>

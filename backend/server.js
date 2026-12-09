@@ -28,14 +28,13 @@ app.use(cors({
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-
     return callback(new Error("Origin not allowed by CORS"));
   }
 }));
 
 app.use(express.json({ limit: "100kb" }));
 
-// Load Firebase credentials from Render Secret Files.
+// Firebase Admin initialization.
 const credentialsPath =
   process.env.FIREBASE_SERVICE_ACCOUNT_FILE ||
   "/etc/secrets/primeshield-firebase-admin.json";
@@ -54,17 +53,85 @@ admin.initializeApp({
 
 const db = admin.firestore();
 const firebaseAuth = admin.auth();
+const FieldValue = admin.firestore.FieldValue;
 
-// Health check.
-app.get("/api/health", (req, res) => {
-  res.json({
-    success: true,
-    service: "PrimeShield Backend",
-    status: "running"
-  });
-});
+// -----------------------------------------------------------------------------
+// GENERAL HELPERS
+// -----------------------------------------------------------------------------
 
-// Verify Firebase customer authentication.
+function normalizeCode(value) {
+  if (typeof value !== "string") return "";
+  return value.trim().toUpperCase();
+}
+
+function safeNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function timestampToISO(value) {
+  if (!value) return null;
+
+  if (typeof value.toDate === "function") {
+    return value.toDate().toISOString();
+  }
+
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  return null;
+}
+
+function serializeDocument(snapshot) {
+  const data = snapshot.data() || {};
+  const result = { id: snapshot.id };
+
+  for (const [key, value] of Object.entries(data)) {
+    if (value && typeof value.toDate === "function") {
+      result[key] = timestampToISO(value);
+    } else if (
+      value === null ||
+      ["string", "number", "boolean"].includes(typeof value)
+    ) {
+      result[key] = value;
+    } else if (Array.isArray(value)) {
+      result[key] = value;
+    } else {
+      result[key] = null;
+    }
+  }
+
+  return result;
+}
+
+async function getCollectionDocuments(collectionName, limit = 5000) {
+  const snapshot = await db
+    .collection(collectionName)
+    .limit(limit)
+    .get();
+
+  return snapshot.docs.map(serializeDocument);
+}
+
+async function writeAdminActivity(req, action, details = {}) {
+  try {
+    await db.collection("adminActivity").add({
+      action,
+      adminUid: req.customer.uid,
+      adminEmail: req.customer.email || null,
+      details,
+      createdAt: FieldValue.serverTimestamp()
+    });
+  } catch (error) {
+    console.error("Admin activity log error:", error.message);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// AUTHENTICATION AND ADMIN AUTHORIZATION
+// -----------------------------------------------------------------------------
+
 async function authenticateCustomer(req, res, next) {
   try {
     const authorization = req.headers.authorization || "";
@@ -91,15 +158,430 @@ async function authenticateCustomer(req, res, next) {
   }
 }
 
-// Normalize registration codes.
-function normalizeCode(value) {
-  if (typeof value !== "string") return "";
+function requireAdmin(req, res, next) {
+  if (req.customer?.admin !== true) {
+    return res.status(403).json({
+      success: false,
+      message: "Administrator access denied."
+    });
+  }
 
-  return value.trim().toUpperCase();
+  next();
 }
 
-// Check whether a registration code exists, is unused,
-// and has not expired.
+const adminOnly = [
+  authenticateCustomer,
+  requireAdmin
+];
+
+// -----------------------------------------------------------------------------
+// HEALTH AND ADMIN IDENTITY
+// -----------------------------------------------------------------------------
+
+app.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    service: "PrimeShield Backend",
+    status: "running"
+  });
+});
+
+app.get(
+  "/api/admin/me",
+  ...adminOnly,
+  (req, res) => {
+    res.json({
+      success: true,
+      message: "Administrator access verified.",
+      admin: {
+        uid: req.customer.uid,
+        email: req.customer.email || null
+      }
+    });
+  }
+);
+
+// -----------------------------------------------------------------------------
+// ADMIN OVERVIEW
+// -----------------------------------------------------------------------------
+
+app.get(
+  "/api/admin/overview",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const [
+        users,
+        pendingPayments,
+        registrationCodes,
+        transactions
+      ] = await Promise.all([
+        getCollectionDocuments("users"),
+        getCollectionDocuments("pendingPayments"),
+        getCollectionDocuments("registrationCodes"),
+        getCollectionDocuments("paymentTransactions")
+      ]);
+
+      const now = new Date();
+      const monthStart = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        1
+      );
+
+      const newCustomers = users.filter((user) => {
+        return user.createdAt && new Date(user.createdAt) >= monthStart;
+      }).length;
+
+      const activeCustomers = users.filter(
+        (user) => user.status === "active" && user.blocked !== true
+      ).length;
+
+      const waitingCustomers = users.filter(
+        (user) => user.status === "waiting"
+      ).length;
+
+      const restrictedCustomers = users.filter(
+        (user) => user.blocked === true
+      ).length;
+
+      const paidPayments = pendingPayments.filter(
+        (payment) => payment.status === "paid"
+      ).length;
+
+      const openPayments = pendingPayments.filter(
+        (payment) => [
+          "created",
+          "approval_pending"
+        ].includes(payment.status)
+      ).length;
+
+      const monthlyTransactions = transactions.filter((transaction) => {
+        return (
+          transaction.createdAt &&
+          new Date(transaction.createdAt) >= monthStart
+        );
+      });
+
+      const monthlyRevenue = monthlyTransactions.reduce(
+        (total, transaction) => total + (safeNumber(transaction.amount) || 0),
+        0
+      );
+
+      const totalRevenue = transactions.reduce(
+        (total, transaction) => total + (safeNumber(transaction.amount) || 0),
+        0
+      );
+
+      const knownRevenueRecords = transactions.filter(
+        (transaction) => safeNumber(transaction.amount) !== null
+      ).length;
+
+      return res.json({
+        success: true,
+        generatedAt: new Date().toISOString(),
+        data: {
+          customers: {
+            total: users.length,
+            active: activeCustomers,
+            waiting: waitingCustomers,
+            restricted: restrictedCustomers,
+            newThisMonth: newCustomers
+          },
+          payments: {
+            pending: openPayments,
+            paidCheckouts: paidPayments,
+            transactionCount: transactions.length
+          },
+          revenue: {
+            total: Number(totalRevenue.toFixed(2)),
+            thisMonth: Number(monthlyRevenue.toFixed(2)),
+            currency: "USD",
+            recordsWithKnownAmount: knownRevenueRecords,
+            historicalDataComplete: false
+          },
+          registrationCodes: {
+            total: registrationCodes.length,
+            unused: registrationCodes.filter(
+              (code) => code.status === "unused"
+            ).length,
+            used: registrationCodes.filter(
+              (code) => code.status === "used"
+            ).length
+          },
+          claims: {
+            available: false,
+            message: "Claims database has not been integrated."
+          }
+        }
+      });
+    } catch (error) {
+      console.error("Admin overview error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load administrator overview."
+      });
+    }
+  }
+);
+
+// -----------------------------------------------------------------------------
+// ADMIN CUSTOMER MANAGEMENT
+// -----------------------------------------------------------------------------
+
+app.get(
+  "/api/admin/customers",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const search = String(req.query.search || "")
+        .trim()
+        .toLowerCase();
+
+      const status = String(req.query.status || "")
+        .trim()
+        .toLowerCase();
+
+      const users = await getCollectionDocuments("users");
+
+      let filtered = users.filter((user) => {
+        const matchesSearch =
+          !search ||
+          String(user.email || "").toLowerCase().includes(search) ||
+          String(user.id || "").toLowerCase().includes(search);
+
+        const effectiveStatus = user.blocked === true
+          ? "restricted"
+          : String(user.status || "waiting").toLowerCase();
+
+        const matchesStatus =
+          !status ||
+          status === "all" ||
+          effectiveStatus === status;
+
+        return matchesSearch && matchesStatus;
+      });
+
+      filtered.sort((a, b) => {
+        return String(b.createdAt || "").localeCompare(
+          String(a.createdAt || "")
+        );
+      });
+
+      const total = filtered.length;
+      const limit = Math.min(
+        Math.max(Number.parseInt(req.query.limit, 10) || 100, 1),
+        500
+      );
+      const offset = Math.max(
+        Number.parseInt(req.query.offset, 10) || 0,
+        0
+      );
+
+      filtered = filtered.slice(offset, offset + limit);
+
+      return res.json({
+        success: true,
+        total,
+        limit,
+        offset,
+        customers: filtered
+      });
+    } catch (error) {
+      console.error("Admin customer list error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load customers."
+      });
+    }
+  }
+);
+
+app.get(
+  "/api/admin/customers/:uid",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const snapshot = await db
+        .collection("users")
+        .doc(req.params.uid)
+        .get();
+
+      if (!snapshot.exists) {
+        return res.status(404).json({
+          success: false,
+          message: "Customer not found."
+        });
+      }
+
+      return res.json({
+        success: true,
+        customer: serializeDocument(snapshot)
+      });
+    } catch (error) {
+      console.error("Admin customer detail error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load customer details."
+      });
+    }
+  }
+);
+
+// Restrict or restore a customer account.
+app.patch(
+  "/api/admin/customers/:uid/status",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const blocked = req.body?.blocked;
+
+      if (typeof blocked !== "boolean") {
+        return res.status(400).json({
+          success: false,
+          message: "A boolean blocked value is required."
+        });
+      }
+
+      const userRef = db.collection("users").doc(req.params.uid);
+      const snapshot = await userRef.get();
+
+      if (!snapshot.exists) {
+        return res.status(404).json({
+          success: false,
+          message: "Customer not found."
+        });
+      }
+
+      await userRef.update({
+        blocked,
+        updatedAt: FieldValue.serverTimestamp()
+      });
+
+      await writeAdminActivity(
+        req,
+        blocked ? "CUSTOMER_RESTRICTED" : "CUSTOMER_RESTORED",
+        { customerUid: req.params.uid }
+      );
+
+      return res.json({
+        success: true,
+        message: blocked
+          ? "Customer account restricted."
+          : "Customer account restored."
+      });
+    } catch (error) {
+      console.error("Customer status update error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to update customer status."
+      });
+    }
+  }
+);
+
+// -----------------------------------------------------------------------------
+// ADMIN PAYMENT AND REGISTRATION MONITORING
+// -----------------------------------------------------------------------------
+
+app.get(
+  "/api/admin/payments",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const [pendingPayments, transactions] = await Promise.all([
+        getCollectionDocuments("pendingPayments"),
+        getCollectionDocuments("paymentTransactions")
+      ]);
+
+      return res.json({
+        success: true,
+        pendingPayments,
+        transactions
+      });
+    } catch (error) {
+      console.error("Admin payments error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load payment records."
+      });
+    }
+  }
+);
+
+app.get(
+  "/api/admin/registration-codes",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const codes = await getCollectionDocuments("registrationCodes");
+
+      codes.sort((a, b) => {
+        return String(b.createdAt || "").localeCompare(
+          String(a.createdAt || "")
+        );
+      });
+
+      return res.json({
+        success: true,
+        total: codes.length,
+        codes
+      });
+    } catch (error) {
+      console.error("Registration code admin error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load registration codes."
+      });
+    }
+  }
+);
+
+// -----------------------------------------------------------------------------
+// ADMIN ACTIVITY LOG
+// -----------------------------------------------------------------------------
+
+app.get(
+  "/api/admin/activity",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const limit = Math.min(
+        Math.max(Number.parseInt(req.query.limit, 10) || 100, 1),
+        500
+      );
+
+      const snapshot = await db
+        .collection("adminActivity")
+        .orderBy("createdAt", "desc")
+        .limit(limit)
+        .get();
+
+      return res.json({
+        success: true,
+        activities: snapshot.docs.map(serializeDocument)
+      });
+    } catch (error) {
+      console.error("Admin activity error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load activity history."
+      });
+    }
+  }
+);
+
+// -----------------------------------------------------------------------------
+// REGISTRATION CODE VALIDATION
+// -----------------------------------------------------------------------------
+
 async function checkRegistrationCode(code) {
   const codeRef = db.collection("registrationCodes").doc(code);
   const snapshot = await codeRef.get();
@@ -131,7 +613,7 @@ async function checkRegistrationCode(code) {
     };
   }
 
-  if (!data.planCode || !data.planName || !data.planPrice) {
+  if (!data.planCode || !data.planName || data.planPrice == null) {
     return {
       valid: false,
       message: "This registration code is not configured correctly. Contact support."
@@ -146,7 +628,6 @@ async function checkRegistrationCode(code) {
   };
 }
 
-// Endpoint 1: Validate a registration code before account creation.
 app.post("/api/registration/validate", async (req, res) => {
   try {
     const code = normalizeCode(req.body?.registrationCode);
@@ -186,7 +667,10 @@ app.post("/api/registration/validate", async (req, res) => {
   }
 });
 
-// Endpoint 2: Create a customer profile and consume the code.
+// -----------------------------------------------------------------------------
+// CUSTOMER REGISTRATION
+// -----------------------------------------------------------------------------
+
 app.post("/api/register", authenticateCustomer, async (req, res) => {
   try {
     const code = normalizeCode(req.body?.registrationCode);
@@ -248,7 +732,7 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
       if (
         !codeData.planCode ||
         !codeData.planName ||
-        !codeData.planPrice
+        codeData.planPrice == null
       ) {
         return {
           success: false,
@@ -257,12 +741,11 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
         };
       }
 
-      // Consume the code and create the profile atomically.
       transaction.update(codeRef, {
         status: "used",
         usedBy: uid,
         usedByEmail: email,
-        usedAt: admin.firestore.FieldValue.serverTimestamp()
+        usedAt: FieldValue.serverTimestamp()
       });
 
       transaction.set(userRef, {
@@ -273,8 +756,8 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
         registrationCode: code,
         status: "waiting",
         blocked: false,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
       });
 
       return {
@@ -305,7 +788,10 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
   }
 });
 
-// Get authenticated customer's profile.
+// -----------------------------------------------------------------------------
+// CUSTOMER PROFILE
+// -----------------------------------------------------------------------------
+
 app.get("/api/me", authenticateCustomer, async (req, res) => {
   try {
     const snapshot = await db
@@ -350,7 +836,10 @@ app.get("/api/me", authenticateCustomer, async (req, res) => {
   }
 });
 
- // Create a PayPal monthly subscription.
+// -----------------------------------------------------------------------------
+// PAYPAL SUBSCRIPTION CHECKOUT
+// -----------------------------------------------------------------------------
+
 app.post("/api/payments/subscriptions", async (req, res) => {
   try {
     const email = String(req.body?.email || "").trim().toLowerCase();
@@ -372,7 +861,6 @@ app.post("/api/payments/subscriptions", async (req, res) => {
       });
     }
 
-    // Retrieve the PayPal plan IDs saved during setup.
     const configSnapshot = await db
       .collection("system")
       .doc("paypal")
@@ -396,18 +884,14 @@ app.post("/api/payments/subscriptions", async (req, res) => {
     }
 
     const customId = randomUUID();
+    const pendingRef = db.collection("pendingPayments").doc(customId);
 
-    const pendingRef = db
-      .collection("pendingPayments")
-      .doc(customId);
-
-    // Record the pending checkout before contacting PayPal.
     await pendingRef.set({
       customId,
       email,
       planCode,
       status: "created",
-      createdAt: admin.firestore.FieldValue.serverTimestamp()
+      createdAt: FieldValue.serverTimestamp()
     });
 
     const subscription = await paypalRequest(
@@ -442,7 +926,7 @@ app.post("/api/payments/subscriptions", async (req, res) => {
       subscriptionId: subscription.id,
       approvalUrl: approvalLink,
       status: "approval_pending",
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      updatedAt: FieldValue.serverTimestamp()
     });
 
     return res.status(201).json({
@@ -460,12 +944,77 @@ app.post("/api/payments/subscriptions", async (req, res) => {
   }
 });
 
-// Verify and process PayPal subscription payment webhooks.
+// -----------------------------------------------------------------------------
+// PAYPAL WEBHOOK HELPERS
+// -----------------------------------------------------------------------------
+
+function getPayPalSubscriptionId(event) {
+  const resource = event?.resource || {};
+
+  return (
+    resource.billing_agreement_id ||
+    resource.subscription_id ||
+    (String(event?.event_type || "").startsWith("BILLING.SUBSCRIPTION.")
+      ? resource.id
+      : null)
+  );
+}
+
+function getPayPalPaymentAmount(resource) {
+  const amountObject = resource?.amount || {};
+  const rawAmount = amountObject.value ?? amountObject.total ?? null;
+  const rawCurrency =
+    amountObject.currency_code ?? amountObject.currency ?? null;
+
+  return {
+    amount: safeNumber(rawAmount),
+    currency: rawCurrency ? String(rawCurrency).toUpperCase() : null
+  };
+}
+
+async function findPendingPaymentForSubscription(subscriptionId, customId) {
+  if (customId) {
+    const direct = await db.collection("pendingPayments").doc(customId).get();
+    if (direct.exists) return direct;
+  }
+
+  const matches = await db.collection("pendingPayments")
+    .where("subscriptionId", "==", subscriptionId)
+    .limit(1)
+    .get();
+
+  return matches.empty ? null : matches.docs[0];
+}
+
+async function findCustomerForSubscription(subscriptionId, email) {
+  let snapshot = await db.collection("users")
+    .where("subscriptionId", "==", subscriptionId)
+    .limit(1)
+    .get();
+
+  if (!snapshot.empty) return snapshot.docs[0].ref;
+
+  if (email) {
+    snapshot = await db.collection("users")
+      .where("email", "==", email)
+      .limit(1)
+      .get();
+
+    if (!snapshot.empty) return snapshot.docs[0].ref;
+  }
+
+  return null;
+}
+
+// -----------------------------------------------------------------------------
+// PAYPAL WEBHOOK
+// -----------------------------------------------------------------------------
+
 app.post("/api/paypal/webhook", async (req, res) => {
   try {
     const event = req.body;
 
-    if (!event?.id || !event?.event_type) {
+    if (!event?.id || !event?.event_type || !event?.resource) {
       return res.status(400).json({
         success: false,
         message: "Invalid webhook event."
@@ -483,141 +1032,315 @@ app.post("/api/paypal/webhook", async (req, res) => {
       });
     }
 
-    // We only issue registration codes after a completed payment.
-    if (event.event_type !== "PAYMENT.SALE.COMPLETED") {
-      return res.status(200).json({
-        success: true,
-        message: "Webhook received; no registration action required."
-      });
-    }
-
-    const subscriptionId = event.resource?.billing_agreement_id;
-
-    if (!subscriptionId) {
-      console.error("Completed payment webhook has no subscription ID.");
-
-      return res.status(200).json({
-        success: true,
-        message: "Payment event received without a subscription reference."
-      });
-    }
-
-    // Retrieve the subscription directly from PayPal.
-    const subscription = await paypalRequest(
-      `/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`
-    );
-
-    if (subscription.status !== "ACTIVE") {
-      return res.status(200).json({
-        success: true,
-        message: "Subscription is not active."
-      });
-    }
-
-    const customId = subscription.custom_id;
-
-    if (!customId) {
-      console.error("PayPal subscription has no matching custom ID.");
-
-      return res.status(200).json({
-        success: true,
-        message: "Subscription reference is missing."
-      });
-    }
-
-    const pendingRef = db.collection("pendingPayments").doc(customId);
+    const eventType = event.event_type;
+    const resource = event.resource;
     const eventRef = db.collection("processedPayPalEvents").doc(event.id);
 
-    const pendingSnapshot = await pendingRef.get();
+    // Subscription lifecycle events.
+    const lifecycleStatuses = {
+      "BILLING.SUBSCRIPTION.ACTIVATED": "active",
+      "BILLING.SUBSCRIPTION.CANCELLED": "cancelled",
+      "BILLING.SUBSCRIPTION.SUSPENDED": "suspended",
+      "BILLING.SUBSCRIPTION.PAYMENT.FAILED": "past_due"
+    };
 
-    if (!pendingSnapshot.exists) {
-      console.error("No pending payment found for:", customId);
+    if (Object.prototype.hasOwnProperty.call(lifecycleStatuses, eventType)) {
+      const subscriptionId = getPayPalSubscriptionId(event);
 
-      return res.status(200).json({
-        success: true,
-        message: "No matching pending checkout was found."
-      });
-    }
+      if (!subscriptionId) {
+        console.error("PayPal subscription event has no subscription ID:", eventType);
 
-    const pending = pendingSnapshot.data();
-    const plan = PLAN_CONFIG[pending.planCode];
-
-    if (
-      !plan ||
-      pending.subscriptionId !== subscriptionId ||
-      !pending.email
-    ) {
-      console.error("Pending payment details do not match.");
-
-      return res.status(200).json({
-        success: true,
-        message: "Pending payment details could not be verified."
-      });
-    }
-
-    const registrationCode = `PS-${randomBytes(6).toString("hex").toUpperCase()}`;
-    const codeRef = db.collection("registrationCodes").doc(registrationCode);
-
-    await db.runTransaction(async (transaction) => {
-      const existingEvent = await transaction.get(eventRef);
-      const currentPending = await transaction.get(pendingRef);
-      const existingCode = await transaction.get(codeRef);
-
-      if (existingEvent.exists) return;
-
-      if (!currentPending.exists || existingCode.exists) {
-        throw new Error("Payment state changed or registration code collision.");
+        return res.status(200).json({
+          success: true,
+          message: "Subscription event received without a subscription ID."
+        });
       }
 
-      const currentData = currentPending.data();
+      let subscriptionDetails = null;
+
+      try {
+        subscriptionDetails = await paypalRequest(
+          `/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`
+        );
+      } catch (lookupError) {
+        console.error("Unable to retrieve PayPal subscription:", lookupError.message);
+
+        return res.status(500).json({
+          success: false,
+          message: "Unable to verify subscription details."
+        });
+      }
+
+      const customId = subscriptionDetails.custom_id || resource.custom_id || null;
+
+      const pendingSnapshot = await findPendingPaymentForSubscription(
+        subscriptionId,
+        customId
+      );
+
+      const pendingRef = pendingSnapshot?.ref || null;
+
+      const pendingData = pendingSnapshot?.exists
+        ? pendingSnapshot.data()
+        : null;
+
+      const customerRef = await findCustomerForSubscription(
+        subscriptionId,
+        pendingData?.email ||
+          subscriptionDetails.subscriber?.email_address ||
+          null
+      );
+
+      const newStatus = lifecycleStatuses[eventType];
+
+      await db.runTransaction(async (transaction) => {
+        const existingEvent = await transaction.get(eventRef);
+
+        if (existingEvent.exists) return;
+
+        let currentPending = null;
+        let currentCustomer = null;
+
+        if (pendingRef) {
+          currentPending = await transaction.get(pendingRef);
+        }
+
+        if (customerRef) {
+          currentCustomer = await transaction.get(customerRef);
+        }
+
+        if (pendingRef && currentPending?.exists) {
+          transaction.update(pendingRef, {
+            subscriptionStatus: newStatus,
+            subscriptionEventType: eventType,
+            subscriptionStatusUpdatedAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp()
+          });
+        }
+
+        if (customerRef && currentCustomer?.exists) {
+          transaction.update(customerRef, {
+            subscriptionId,
+            subscriptionStatus: newStatus,
+            subscriptionEventType: eventType,
+            subscriptionStatusUpdatedAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp()
+          });
+        }
+
+        transaction.create(eventRef, {
+          eventType,
+          subscriptionId,
+          customId,
+          status: "processed",
+          receivedAt: FieldValue.serverTimestamp()
+        });
+      });
+
+      console.log("PayPal subscription event processed:", eventType, subscriptionId);
+
+      return res.status(200).json({
+        success: true,
+        message: "Subscription event processed."
+      });
+    }
+
+    // Initial payment and recurring renewal payments.
+    if (eventType === "PAYMENT.SALE.COMPLETED") {
+      const subscriptionId = getPayPalSubscriptionId(event);
+
+      if (!subscriptionId) {
+        console.error("Completed payment webhook has no subscription ID.");
+
+        return res.status(200).json({
+          success: true,
+          message: "Payment event received without a subscription reference."
+        });
+      }
+
+      const subscription = await paypalRequest(
+        `/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`
+      );
+
+      const customId = subscription.custom_id;
+
+      if (!customId) {
+        return res.status(200).json({
+          success: true,
+          message: "Subscription reference is missing."
+        });
+      }
+
+      const pendingSnapshot = await findPendingPaymentForSubscription(
+        subscriptionId,
+        customId
+      );
+
+      if (!pendingSnapshot?.exists) {
+        console.error("No pending payment found for subscription:", subscriptionId);
+
+        return res.status(200).json({
+          success: true,
+          message: "No matching pending checkout was found."
+        });
+      }
+
+      const pending = pendingSnapshot.data();
+      const pendingRef = pendingSnapshot.ref;
+      const plan = PLAN_CONFIG[pending.planCode];
 
       if (
-        currentData.status === "paid" ||
-        currentData.subscriptionId !== subscriptionId
+        !plan ||
+        pending.subscriptionId !== subscriptionId ||
+        !pending.email
       ) {
-        transaction.create(eventRef, {
-          eventType: event.event_type,
-          subscriptionId,
-          receivedAt: admin.firestore.FieldValue.serverTimestamp(),
-          status: "already_processed"
-        });
+        console.error("Pending payment details do not match.");
 
-        return;
+        return res.status(200).json({
+          success: true,
+          message: "Pending payment details could not be verified."
+        });
       }
 
-      transaction.create(codeRef, {
-        status: "unused",
-        planCode: pending.planCode,
-        planName: plan.name,
-        planPrice: Number(plan.price),
-        email: pending.email,
+      const { amount: paymentAmount, currency } =
+        getPayPalPaymentAmount(resource);
+
+      if (paymentAmount === null || currency !== "USD") {
+        console.error("PayPal payment amount or currency is invalid:", event.id);
+
+        return res.status(200).json({
+          success: true,
+          message: "Payment amount or currency could not be verified."
+        });
+      }
+
+      const transactionRef = db.collection("paymentTransactions").doc(event.id);
+
+      const registrationCode =
+        `PS-${randomBytes(6).toString("hex").toUpperCase()}`;
+
+      const codeRef = db.collection("registrationCodes").doc(registrationCode);
+
+      const customerRef = await findCustomerForSubscription(
         subscriptionId,
-        paymentEventId: event.id,
-        createdAt: admin.firestore.FieldValue.serverTimestamp()
+        pending.email
+      );
+
+      await db.runTransaction(async (transaction) => {
+        const existingEvent = await transaction.get(eventRef);
+        const currentPending = await transaction.get(pendingRef);
+        const existingTransaction = await transaction.get(transactionRef);
+        const existingCode = await transaction.get(codeRef);
+
+        const customerSnapshot = customerRef
+          ? await transaction.get(customerRef)
+          : null;
+
+        if (existingEvent.exists) return;
+
+        if (!currentPending.exists) {
+          throw new Error("Pending payment no longer exists.");
+        }
+
+        if (existingTransaction.exists) {
+          transaction.create(eventRef, {
+            eventType,
+            subscriptionId,
+            status: "duplicate_transaction",
+            receivedAt: FieldValue.serverTimestamp()
+          });
+
+          return;
+        }
+
+        const currentData = currentPending.data();
+        const isInitialPayment = currentData.status !== "paid";
+
+        if (currentData.subscriptionId !== subscriptionId) {
+          throw new Error("Subscription ID does not match the pending checkout.");
+        }
+
+        if (isInitialPayment && existingCode.exists) {
+          throw new Error("Registration code collision. Retry the webhook.");
+        }
+
+        if (isInitialPayment) {
+          transaction.create(codeRef, {
+            status: "unused",
+            planCode: pending.planCode,
+            planName: plan.name,
+            planPrice: Number(plan.price),
+            email: pending.email,
+            subscriptionId,
+            paymentEventId: event.id,
+            createdAt: FieldValue.serverTimestamp()
+          });
+
+          transaction.update(pendingRef, {
+            status: "paid",
+            paymentEventId: event.id,
+            registrationCode,
+            paidAt: FieldValue.serverTimestamp(),
+            subscriptionStatus: subscription.status || "ACTIVE",
+            updatedAt: FieldValue.serverTimestamp()
+          });
+        } else {
+          transaction.update(pendingRef, {
+            lastPaymentEventId: event.id,
+            lastPaymentAt: FieldValue.serverTimestamp(),
+            subscriptionStatus: subscription.status || "ACTIVE",
+            updatedAt: FieldValue.serverTimestamp()
+          });
+        }
+
+        transaction.create(transactionRef, {
+          paypalEventId: event.id,
+          paypalPaymentId: resource.id || null,
+          subscriptionId,
+          customId,
+          email: pending.email,
+          planCode: pending.planCode,
+          planName: plan.name,
+          amount: paymentAmount,
+          currency,
+          paymentStatus: "completed",
+          paymentType: isInitialPayment ? "initial" : "renewal",
+          createdAt: FieldValue.serverTimestamp()
+        });
+
+        transaction.create(eventRef, {
+          eventType,
+          subscriptionId,
+          registrationCode: isInitialPayment ? registrationCode : null,
+          paymentType: isInitialPayment ? "initial" : "renewal",
+          receivedAt: FieldValue.serverTimestamp(),
+          status: "processed"
+        });
+
+        if (customerRef && customerSnapshot?.exists) {
+          transaction.update(customerRef, {
+            subscriptionId,
+            subscriptionStatus: subscription.status || "ACTIVE",
+            lastPaymentAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp()
+          });
+        }
       });
 
-      transaction.update(pendingRef, {
-        status: "paid",
-        paymentEventId: event.id,
-        registrationCode,
-        paidAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
-      });
+      console.log("PayPal completed-payment webhook processed:", event.id);
 
-      transaction.create(eventRef, {
-        eventType: event.event_type,
-        subscriptionId,
-        registrationCode,
-        receivedAt: admin.firestore.FieldValue.serverTimestamp(),
-        status: "processed"
+      return res.status(200).json({
+        success: true,
+        message: "Payment event processed."
       });
-    });
+    }
 
-    console.log("PayPal completed-payment webhook processed:", event.id);
+    // Acknowledge other signed event types without changing account data.
+    console.log("PayPal webhook acknowledged without action:", eventType);
 
     return res.status(200).json({
       success: true,
-      message: "Webhook processed."
+      message: "Webhook received; no action is configured for this event type."
     });
   } catch (error) {
     console.error("PayPal webhook processing error:", error.message);
@@ -629,7 +1352,10 @@ app.post("/api/paypal/webhook", async (req, res) => {
   }
 });
 
-// API fallback.
+// -----------------------------------------------------------------------------
+// API FALLBACK
+// -----------------------------------------------------------------------------
+
 app.use("/api", (req, res) => {
   res.status(404).json({
     success: false,

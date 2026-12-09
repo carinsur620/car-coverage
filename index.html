@@ -1,728 +1,508 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>PrimeShield | Vehicle Protection</title>
+<meta name="theme-color" content="#090909">
+<meta name="description" content="Discover PrimeShield vehicle protection options and explore coverage designed for greater confidence on the road.">
+<title>PrimeShield | Premium Vehicle Protection</title>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, Helvetica, sans-serif;
+:root{
+  --black:#090909;
+  --panel:#121212;
+  --gold:#d5ad55;
+  --gold-light:#f2d58b;
+  --white:#f8f6f0;
+  --muted:#aaa69d;
+  --line:rgba(213,173,85,.22);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.6;
+}
+a{text-decoration:none;color:inherit}
+header{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(9,9,9,.96);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px);
+}
+.navbar{
+  max-width:1250px;margin:auto;padding:16px 25px;
+  display:flex;align-items:center;justify-content:space-between;gap:25px;
+}
+.logo-container{
+  display:flex;align-items:center;gap:12px;
+  color:var(--gold-light);font-size:22px;
+  font-weight:800;letter-spacing:1.5px;
+}
+.logo{
+  width:43px;height:48px;
+}
+nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+nav a{
+  color:#c7c2b8;font-size:12px;font-weight:700;
+  padding:10px 12px;transition:.2s;
+}
+nav a:hover,nav a.active{color:var(--gold-light)}
+.login-btn{
+  border:1px solid var(--gold);
+  color:var(--gold-light)!important;
+  border-radius:4px;
+}
+.login-btn:hover{background:var(--gold);color:#111!important}
+
+/* HERO */
+.hero{
+  min-height:680px;
+  position:relative;
+  display:flex;align-items:center;
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.68) 45%,rgba(0,0,0,.15) 100%),
+    url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2000&q=90");
+  background-size:cover;
+  background-position:center;
+}
+.hero-content{
+  width:100%;max-width:1250px;
+  margin:auto;padding:100px 25px;
+}
+.eyebrow{
+  color:var(--gold);
+  font-size:11px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;
+  margin-bottom:20px;
+}
+.hero h1{
+  font-family:Georgia,serif;
+  font-size:clamp(48px,7vw,82px);
+  font-weight:400;line-height:1.08;
+  max-width:780px;margin-bottom:24px;
+}
+.hero h1 span{color:var(--gold-light)}
+.hero p{
+  color:#d0ccc3;font-size:17px;
+  max-width:570px;line-height:1.9;
+}
+.hero-actions{
+  display:flex;gap:14px;flex-wrap:wrap;margin-top:34px;
+}
+.btn{
+  display:inline-block;padding:14px 24px;
+  font-size:12px;font-weight:800;
+  letter-spacing:1px;text-transform:uppercase;
+  border-radius:4px;transition:.25s;
+}
+.primary-btn{background:var(--gold);color:#15110a}
+.primary-btn:hover{background:var(--gold-light);transform:translateY(-2px)}
+.outline-btn{
+  border:1px solid rgba(255,255,255,.65);
+  color:white;
+}
+.outline-btn:hover{border-color:var(--gold);color:var(--gold-light)}
+
+/* TRUST STRIP */
+.trust-strip{
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  background:#10100f;
+}
+.trust-inner{
+  max-width:1150px;margin:auto;padding:24px;
+  display:flex;justify-content:space-around;
+  align-items:center;gap:25px;flex-wrap:wrap;
+}
+.trust-item{
+  color:#d6d0c5;font-size:11px;
+  font-weight:800;letter-spacing:1px;
+}
+.trust-item span{color:var(--gold);margin-right:8px}
+
+/* GENERAL SECTIONS */
+.section{
+  max-width:1250px;margin:auto;
+  padding:90px 25px;
+}
+.section-heading{text-align:center;margin-bottom:48px}
+.section-heading h2{
+  font-family:Georgia,serif;
+  font-size:clamp(30px,4vw,43px);
+  font-weight:400;margin-bottom:12px;
+}
+.section-heading p{
+  color:var(--muted);font-size:14px;
+  max-width:650px;margin:auto;
+}
+.section-heading .eyebrow{margin-bottom:12px}
+
+/* VEHICLE SHOWCASE */
+.showcase{
+  background:linear-gradient(180deg,#10100f,#090909);
+}
+.slider{
+  position:relative;overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#111;
+}
+.slides{
+  display:flex;transition:transform .8s ease;
+}
+.slide{
+  min-width:100%;height:460px;position:relative;
+}
+.slide img{
+  width:100%;height:100%;object-fit:cover;
+  display:block;filter:brightness(.72);
+}
+.slide-caption{
+  position:absolute;left:45px;bottom:40px;
+  max-width:520px;
+}
+.slide-caption span{
+  color:var(--gold-light);font-size:10px;
+  letter-spacing:2px;font-weight:800;
+}
+.slide-caption h3{
+  font-family:Georgia,serif;
+  font-size:34px;font-weight:400;margin-top:7px;
+}
+.slider-controls{
+  position:absolute;right:25px;bottom:30px;
+  display:flex;gap:10px;
+}
+.slider-controls button{
+  width:42px;height:42px;border:1px solid var(--gold);
+  background:rgba(0,0,0,.6);color:var(--gold-light);
+  border-radius:50%;cursor:pointer;font-size:18px;
+}
+.slider-controls button:hover{background:var(--gold);color:#111}
+.slider-dots{
+  display:flex;justify-content:center;gap:9px;padding:20px;
+}
+.slider-dots button{
+  width:8px;height:8px;border:0;border-radius:50%;
+  background:#5d574b;cursor:pointer;
+}
+.slider-dots button.active{background:var(--gold);width:24px;border-radius:10px}
+
+/* FEATURES */
+.features{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:22px;
+}
+.feature-card{
+  padding:35px 29px;
+  background:linear-gradient(145deg,#191919,#101010);
+  border:1px solid #34302a;
+  border-radius:8px;transition:.25s;
+}
+.feature-card:hover{
+  border-color:var(--gold);
+  transform:translateY(-5px);
+}
+.feature-icon{
+  width:45px;height:45px;
+  border:1px solid var(--gold);
+  color:var(--gold-light);
+  display:grid;place-items:center;
+  font-size:20px;margin-bottom:24px;
+  border-radius:50%;
+}
+.feature-card h3{
+  font-family:Georgia,serif;
+  font-size:22px;font-weight:400;
+  margin-bottom:12px;color:var(--gold-light);
+}
+.feature-card p{color:var(--muted);font-size:13px;line-height:1.9}
+
+/* CTA */
+.cta{
+  margin:10px 25px 90px;
+  padding:75px 25px;text-align:center;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(ellipse at center,rgba(213,173,85,.13),transparent 65%),
+    #111;
+}
+.cta h2{
+  font-family:Georgia,serif;
+  font-size:clamp(30px,4vw,43px);
+  font-weight:400;margin-bottom:13px;
+}
+.cta p{color:var(--muted);font-size:14px;margin-bottom:25px}
+
+/* FOOTER */
+footer{
+  background:#080808;
+  border-top:1px solid var(--line);
+}
+.footer-container{
+  max-width:1250px;margin:auto;
+  padding:48px 25px 30px;
+  display:grid;grid-template-columns:2fr 1fr 1fr;
+  gap:45px;
+}
+.footer-container h3{
+  color:var(--gold-light);font-size:14px;
+  letter-spacing:1px;margin-bottom:15px;
+}
+.footer-container p,.footer-container a{
+  color:#99948a;font-size:12px;
+}
+.footer-container a:hover{color:var(--gold-light)}
+.footer-links{display:flex;flex-direction:column;gap:9px}
+.footer-description{max-width:350px;line-height:1.9}
+.copyright{
+  max-width:1250px;margin:auto;
+  border-top:1px solid #292722;
+  padding:20px 25px;color:#77736c;font-size:11px;
 }
 
-html {
-    scroll-behavior: smooth;
+/* MOBILE */
+@media(max-width:850px){
+  .navbar{flex-direction:column}
+  nav{justify-content:center}
+  .hero{min-height:590px;background-position:60% center}
+  .hero-content{padding:85px 25px}
+  .features{grid-template-columns:1fr}
+  .footer-container{grid-template-columns:1fr 1fr}
+  .slide{height:350px}
 }
-
-body {
-    background: #f5f7fa;
-    color: #172033;
-}
-
-/* =========================
-   HEADER / NAVIGATION
-========================= */
-
-header {
-    background: #ffffff;
-    border-bottom: 1px solid #e5e7eb;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-}
-
-.navbar {
-    max-width: 1200px;
-    margin: auto;
-    padding: 14px 25px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-}
-
-/* LOGO */
-
-.logo-container {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    text-decoration: none;
-    color: #0b2545;
-    font-size: 22px;
-    font-weight: bold;
-}
-
-.logo {
-    width: 45px;
-    height: 50px;
-}
-
-/* NAV LINKS */
-
-nav {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px;
-}
-
-nav a {
-    text-decoration: none;
-    color: #334155;
-    font-weight: 600;
-    padding: 10px 13px;
-    border-radius: 8px;
-    transition: 0.2s;
-}
-
-nav a:hover {
-    background: #eaf3fb;
-    color: #1261a0;
-}
-
-.login-btn {
-    background: #1261a0;
-    color: white !important;
-}
-
-.login-btn:hover {
-    background: #0b4f88 !important;
-}
-
-/* =========================
-   HERO
-========================= */
-
-.hero {
-    min-height: 600px;
-
-    background:
-        linear-gradient(
-            rgba(5, 25, 45, 0.65),
-            rgba(5, 25, 45, 0.65)
-        ),
-        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85");
-
-    background-size: cover;
-    background-position: center;
-
-    display: flex;
-    align-items: center;
-}
-
-.hero-content {
-    max-width: 1200px;
-    width: 100%;
-    margin: auto;
-
-    padding: 80px 25px;
-
-    color: white;
-}
-
-.hero-badge {
-    display: inline-block;
-
-    background: rgba(255,255,255,0.15);
-    border: 1px solid rgba(255,255,255,0.3);
-
-    padding: 8px 15px;
-    border-radius: 50px;
-
-    font-weight: bold;
-
-    margin-bottom: 20px;
-}
-
-.hero h1 {
-    font-size: clamp(45px, 7vw, 75px);
-    line-height: 1;
-
-    margin-bottom: 20px;
-}
-
-.hero p {
-    font-size: 20px;
-    max-width: 650px;
-
-    color: #e5edf5;
-
-    line-height: 1.7;
-}
-
-/* BUTTONS */
-
-.btn {
-    display: inline-block;
-
-    padding: 14px 23px;
-
-    border-radius: 9px;
-
-    text-decoration: none;
-
-    font-weight: bold;
-
-    margin-top: 28px;
-
-    transition: 0.2s;
-}
-
-.primary-btn {
-    background: #1261a0;
-    color: white;
-}
-
-.primary-btn:hover {
-    background: #0b4f88;
-}
-
-.light-btn {
-    background: white;
-    color: #0b2545;
-
-    margin-left: 8px;
-}
-
-.light-btn:hover {
-    background: #e9eef4;
-}
-
-/* =========================
-   MAIN SECTION
-========================= */
-
-.section {
-    max-width: 1200px;
-    margin: auto;
-
-    padding: 80px 25px;
-}
-
-.section-title {
-    text-align: center;
-
-    margin-bottom: 40px;
-}
-
-.section-title h2 {
-    font-size: 36px;
-    color: #0b2545;
-
-    margin-bottom: 10px;
-}
-
-.section-title p {
-    color: #64748b;
-}
-
-/* =========================
-   SLIDER
-========================= */
-
-.slider {
-    max-width: 1000px;
-
-    margin: auto;
-
-    overflow: hidden;
-
-    border-radius: 18px;
-
-    box-shadow:
-        0 15px 40px rgba(15,35,60,0.12);
-}
-
-.slides {
-    display: flex;
-
-    transition: transform 1s ease;
-}
-
-.slides img {
-    min-width: 100%;
-
-    height: 350px;
-
-    object-fit: cover;
-}
-
-/* =========================
-   FEATURE CARDS
-========================= */
-
-.features {
-    display: grid;
-
-    grid-template-columns:
-        repeat(3, 1fr);
-
-    gap: 25px;
-
-    margin-top: 45px;
-}
-
-.feature-card {
-    background: white;
-
-    padding: 30px;
-
-    border-radius: 15px;
-
-    border: 1px solid #e2e8f0;
-
-    box-shadow:
-        0 10px 30px rgba(15,35,60,0.08);
-
-    text-align: center;
-}
-
-.feature-card h3 {
-    color: #0b2545;
-
-    margin-bottom: 10px;
-}
-
-.feature-card p {
-    color: #64748b;
-}
-
-/* =========================
-   FOOTER
-========================= */
-
-footer {
-    background: #0b2545;
-
-    color: #dbe5ef;
-
-    margin-top: 40px;
-}
-
-.footer-container {
-    max-width: 1200px;
-
-    margin: auto;
-
-    padding: 40px 25px;
-
-    display: flex;
-
-    justify-content: space-between;
-
-    gap: 30px;
-
-    flex-wrap: wrap;
-}
-
-.footer-container h3 {
-    color: white;
-
-    margin-bottom: 10px;
-}
-
-.footer-container a {
-    color: #dbeafe;
-
-    text-decoration: none;
-}
-
-.footer-container a:hover {
-    text-decoration: underline;
-}
-
-.copyright {
-    width: 100%;
-
-    border-top: 1px solid rgba(255,255,255,0.15);
-
-    padding-top: 20px;
-
-    color: #94a3b8;
-
-    font-size: 14px;
-}
-
-/* =========================
-   MOBILE
-========================= */
-
-@media (max-width: 850px) {
-
-    .navbar {
-        flex-direction: column;
-    }
-
-    nav {
-        justify-content: center;
-    }
-
-    .hero {
-        min-height: 520px;
-    }
-
-    .hero-content {
-        padding-top: 70px;
-    }
-
-    .light-btn {
-        margin-left: 0;
-    }
-
-    .features {
-        grid-template-columns: 1fr;
-    }
-
-    .slides img {
-        height: 250px;
-    }
+@media(max-width:520px){
+  nav{gap:2px}
+  nav a{font-size:10px;padding:8px}
+  .hero h1{font-size:49px}
+  .hero p{font-size:14px}
+  .hero-actions{flex-direction:column;align-items:flex-start}
+  .trust-inner{flex-direction:column;align-items:flex-start;gap:15px}
+  .section{padding:65px 18px}
+  .slide{height:290px}
+  .slide-caption{left:20px;bottom:25px}
+  .slide-caption h3{font-size:25px}
+  .slider-controls{right:15px;bottom:15px}
+  .footer-container{grid-template-columns:1fr}
+  .cta{margin:0 15px 60px;padding:55px 20px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- =========================
-     NAVIGATION
-========================= -->
-
 <header>
+  <div class="navbar">
+    <a href="index.html" class="logo-container">
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 115">
+        <path d="M50 4L91 18V52C91 79 75 99 50 111C25 99 9 79 9 52V18L50 4Z" fill="#d5ad55"/>
+        <path d="M50 12L82 23V52C82 73 71 90 50 101C29 90 18 73 18 52V23L50 12Z" fill="#111"/>
+        <text x="50" y="66" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#f2d58b">PS</text>
+      </svg>
+      PRIMESHIELD
+    </a>
 
-<div class="navbar">
-
-<a href="index.html" class="logo-container">
-
-<!-- PrimeShield Logo -->
-<svg class="logo"
-     xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 100 115">
-
-    <path
-        d="M50 4L91 18V52C91 79 75 99 50 111C25 99 9 79 9 52V18L50 4Z"
-        fill="#1261a0"/>
-
-    <path
-        d="M50 12L82 23V52C82 73 71 90 50 101C29 90 18 73 18 52V23L50 12Z"
-        fill="white"/>
-
-    <path
-        d="M50 25C40 34 32 38 25 40V52C25 67 33 79 50 89C67 79 75 67 75 52V40C68 38 60 34 50 25Z"
-        fill="#0b2545"/>
-
-    <text
-        x="50"
-        y="66"
-        text-anchor="middle"
-        font-family="Arial"
-        font-size="24"
-        font-weight="800"
-        fill="white">
-        PS
-    </text>
-
-</svg>
-
-PrimeShield
-
-</a>
-
-
-<nav>
-
-<a href="index.html">Home</a>
-
-<a href="plans.html">Plans</a>
-
-<a href="testimonials.html">Reviews</a>
-
-<a href="about.html">About</a>
-
-<a href="terms.html">Terms</a>
-
-<a href="contact.html">Contact</a>
-
-<a href="login.html" class="login-btn">
-Customer Login
-</a>
-
-</nav>
-
-</div>
-
+    <nav>
+      <a href="index.html" class="active">Home</a>
+      <a href="plans.html">Plans</a>
+      <a href="testimonials.html">Reviews</a>
+      <a href="about.html">About</a>
+      <a href="terms.html">Terms</a>
+      <a href="contact.html">Contact</a>
+      <a href="login.html" class="login-btn">Customer Login</a>
+    </nav>
+  </div>
 </header>
 
-
-<!-- =========================
-     HERO
-========================= -->
-
+<main>
 <section class="hero">
-
-<div class="hero-content">
-
-<span class="hero-badge">
-Trusted Vehicle Protection
-</span>
-
-<h1>
-PrimeShield
-</h1>
-
-<p>
-Protect your vehicle with coverage designed to help
-you handle unexpected repair costs with confidence.
-</p>
-
-<a href="plans.html"
-   class="btn primary-btn">
-
-View Coverage Plans
-
-</a>
-
-<a href="about.html"
-   class="btn light-btn">
-
-Learn More
-
-</a>
-
-</div>
-
+  <div class="hero-content">
+    <div class="eyebrow">Premium Vehicle Protection</div>
+    <h1>Confidence in Every <span>Mile.</span></h1>
+    <p>
+      Discover vehicle protection options designed to help you prepare
+      for unexpected repair expenses and enjoy greater confidence on the road.
+    </p>
+    <div class="hero-actions">
+      <a href="plans.html" class="btn primary-btn">Explore Protection Plans</a>
+      <a href="about.html" class="btn outline-btn">Discover PrimeShield</a>
+    </div>
+  </div>
 </section>
 
+<section class="trust-strip">
+  <div class="trust-inner">
+    <div class="trust-item"><span>◆</span> VEHICLE PROTECTION OPTIONS</div>
+    <div class="trust-item"><span>◆</span> CUSTOMER ACCOUNT ACCESS</div>
+    <div class="trust-item"><span>◆</span> DEDICATED SUPPORT</div>
+  </div>
+</section>
 
-<!-- =========================
-     VEHICLE SLIDER
-========================= -->
+<section class="showcase">
+  <div class="section">
+    <div class="section-heading">
+      <div class="eyebrow">The PrimeShield Experience</div>
+      <h2>Made for the Road Ahead</h2>
+      <p>Explore our vehicle protection experience and discover the resources available to customers.</p>
+    </div>
+
+    <div class="slider" aria-label="PrimeShield vehicle showcase">
+      <div class="slides" id="slides">
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85" alt="Luxury sports car">
+          <div class="slide-caption">
+            <span>PRIMESHIELD</span>
+            <h3>Protection for Your Journey</h3>
+          </div>
+        </div>
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=1800&q=85" alt="Premium vehicle">
+          <div class="slide-caption">
+            <span>DRIVE WITH CONFIDENCE</span>
+            <h3>Plan for the Unexpected</h3>
+          </div>
+        </div>
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1800&q=85" alt="Luxury car on the road">
+          <div class="slide-caption">
+            <span>YOUR VEHICLE. YOUR CHOICE.</span>
+            <h3>Explore Your Protection Options</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="slider-controls">
+        <button type="button" id="previousSlide" aria-label="Previous slide">‹</button>
+        <button type="button" id="nextSlide" aria-label="Next slide">›</button>
+      </div>
+    </div>
+    <div class="slider-dots" id="sliderDots" aria-label="Choose showcase slide">
+      <button type="button" class="active" aria-label="Slide 1"></button>
+      <button type="button" aria-label="Slide 2"></button>
+      <button type="button" aria-label="Slide 3"></button>
+    </div>
+  </div>
+</section>
 
 <section class="section">
+  <div class="section-heading">
+    <div class="eyebrow">Why PrimeShield</div>
+    <h2>A More Considered Approach</h2>
+    <p>Explore the services and customer resources available through PrimeShield.</p>
+  </div>
 
-<div class="section-title">
+  <div class="features">
+    <article class="feature-card">
+      <div class="feature-icon">◇</div>
+      <h3>Vehicle Protection</h3>
+      <p>Explore multiple vehicle protection options and review the plan details before making your selection.</p>
+    </article>
 
-<h2>
-Drive With Confidence
-</h2>
+    <article class="feature-card">
+      <div class="feature-icon">✧</div>
+      <h3>Customer Resources</h3>
+      <p>Access your customer account and find information about your plan and available services.</p>
+    </article>
 
-<p>
-Explore PrimeShield vehicle protection and customer resources.
-</p>
-
-</div>
-
-
-<div class="slider">
-
-<div class="slides">
-
-<img
-src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=85"
-alt="Vehicle">
-
-<img
-src="https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=1600&q=85"
-alt="Vehicle on road">
-
-<img
-src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1600&q=85"
-alt="Luxury vehicle">
-
-</div>
-
-</div>
-
+    <article class="feature-card">
+      <div class="feature-icon">◆</div>
+      <h3>Customer Support</h3>
+      <p>Reach our support team with questions about coverage options, registration, and customer services.</p>
+    </article>
+  </div>
 </section>
 
-
-<!-- =========================
-     FEATURES
-========================= -->
-
-<section class="section">
-
-<div class="section-title">
-
-<h2>
-Why PrimeShield?
-</h2>
-
-<p>
-Simple access to your vehicle protection resources.
-</p>
-
-</div>
-
-
-<div class="features">
-
-<div class="feature-card">
-
-<h3>
-Vehicle Protection
-</h3>
-
-<p>
-Choose from multiple coverage options designed
-for different levels of vehicle protection.
-</p>
-
-</div>
-
-
-<div class="feature-card">
-
-<h3>
-Claims Support
-</h3>
-
-<p>
-Customers can access their account and submit
-claims through the customer dashboard.
-</p>
-
-</div>
-
-
-<div class="feature-card">
-
-<h3>
-Customer Support
-</h3>
-
-<p>
-Our team is available to help customers with
-questions about their plans and services.
-</p>
-
-</div>
-
-</div>
-
+<section class="cta">
+  <div class="eyebrow">Your Next Step</div>
+  <h2>Explore Your Protection Options</h2>
+  <p>Find the PrimeShield plan that matches your vehicle protection needs.</p>
+  <a href="plans.html" class="btn primary-btn">View All Plans</a>
 </section>
-
-
-<!-- =========================
-     FOOTER
-========================= -->
+</main>
 
 <footer>
+  <div class="footer-container">
+    <div>
+      <h3>PRIMESHIELD</h3>
+      <p class="footer-description">
+        Vehicle protection and service contract options.
+        Explore our plans and customer resources.
+      </p>
+    </div>
 
-<div class="footer-container">
+    <div>
+      <h3>CONTACT</h3>
+      <div class="footer-links">
+        <a href="mailto:ccsolutions133@gmail.com">ccsolutions133@gmail.com</a>
+        <a href="tel:+50557738419">+505 57738419</a>
+      </div>
+    </div>
 
-<div>
+    <div>
+      <h3>QUICK LINKS</h3>
+      <div class="footer-links">
+        <a href="plans.html">Coverage Plans</a>
+        <a href="about.html">About PrimeShield</a>
+        <a href="login.html">Customer Login</a>
+        <a href="terms.html">Terms & Conditions</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </div>
 
-<h3>
-PrimeShield
-</h3>
-
-<p>
-Vehicle protection and warranty services.
-</p>
-
-</div>
-
-
-<div>
-
-<h3>
-Contact
-</h3>
-
-<p>
-
-Email:
-<br>
-
-<a href="mailto:ccsolutions133@gmail.com">
-ccsolutions133@gmail.com
-</a>
-
-<br><br>
-
-Phone:
-<br>
-
-<a href="tel:+50557738419">
-+505 57738419
-</a>
-
-</p>
-
-</div>
-
-
-<div>
-
-<h3>
-Customer
-</h3>
-
-<p>
-
-<a href="plans.html">
-Coverage Plans
-</a>
-
-<br>
-
-<a href="login.html">
-Customer Login
-</a>
-
-<br>
-
-<a href="terms.html">
-Terms & Conditions
-</a>
-
-</p>
-
-</div>
-
-
-<div class="copyright">
-
-© 2026 PrimeShield. All rights reserved.
-
-</div>
-
-</div>
-
+  <div class="copyright">
+    © 2026 PrimeShield. All rights reserved.
+  </div>
 </footer>
 
-
-<!-- =========================
-     SLIDER SCRIPT
-========================= -->
-
 <script>
+(() => {
+  const slides = document.getElementById("slides");
+  const dots = Array.from(document.querySelectorAll("#sliderDots button"));
+  const totalSlides = dots.length;
+  let currentSlide = 0;
+  let autoPlay;
 
-let slideIndex = 0;
+  function showSlide(index) {
+    currentSlide = (index + totalSlides) % totalSlides;
+    slides.style.transform = `translateX(-${currentSlide * 100}%)`;
 
-const slides = document.querySelector(".slides");
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", i === currentSlide);
+      dot.setAttribute("aria-current", i === currentSlide ? "true" : "false");
+    });
+  }
 
-setInterval(function() {
+  function startAutoPlay() {
+    clearInterval(autoPlay);
+    autoPlay = setInterval(() => showSlide(currentSlide + 1), 5000);
+  }
 
-    slideIndex++;
+  document.getElementById("previousSlide").addEventListener("click", () => {
+    showSlide(currentSlide - 1);
+    startAutoPlay();
+  });
 
-    if (slideIndex >= 3) {
-        slideIndex = 0;
-    }
+  document.getElementById("nextSlide").addEventListener("click", () => {
+    showSlide(currentSlide + 1);
+    startAutoPlay();
+  });
 
-    slides.style.transform =
-        "translateX(-" + (slideIndex * 100) + "%)";
+  dots.forEach((dot, index) => {
+    dot.addEventListener("click", () => {
+      showSlide(index);
+      startAutoPlay();
+    });
+  });
 
-}, 4000);
-
+  showSlide(0);
+  startAutoPlay();
+})();
 </script>
-
 
 </body>
 </html>

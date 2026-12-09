@@ -1,12 +1,25 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
   <title>Customer Login | PrimeShield</title>
 
   <style>
-    * {'
+    :root {
+      --black: #090909;
+      --dark: #111111;
+      --dark-card: #171717;
+      --gold: #d5ad55;
+      --gold-light: #f0d58e;
+      --white: #ffffff;
+      --muted: #a5a5a5;
+      --border: rgba(213, 173, 85, 0.22);
+    }
+
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -14,20 +27,22 @@
 
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background: #f5f7fa;
-      color: #1f2937;
+      background: var(--black);
+      color: var(--white);
       min-height: 100vh;
     }
 
     header {
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
+      background: rgba(9, 9, 9, 0.97);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 5;
     }
 
     .navbar {
-      max-width: 1200px;
+      max-width: 1250px;
       margin: auto;
-      padding: 16px 25px;
+      padding: 17px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -37,161 +52,227 @@
     .logo {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       text-decoration: none;
-      color: #111827;
-      font-size: 21px;
+      color: var(--white);
+      font-size: 22px;
       font-weight: 800;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .logo span {
+      color: var(--gold);
     }
 
     .logo svg {
-      width: 42px;
-      height: 42px;
+      width: 43px;
+      height: 43px;
     }
 
     nav {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 24px;
       flex-wrap: wrap;
     }
 
     nav a {
       text-decoration: none;
-      color: #374151;
-      font-size: 14px;
+      color: #d0d0d0;
+      font-size: 13px;
       font-weight: 600;
+      transition: color 0.2s;
     }
 
     nav a:hover,
     nav a.active {
-      color: #1769e0;
+      color: var(--gold);
     }
 
     .login-btn {
-      background: #1769e0;
-      color: #ffffff !important;
+      border: 1px solid var(--gold);
+      color: var(--gold) !important;
       padding: 10px 17px;
-      border-radius: 7px;
+      border-radius: 4px;
     }
 
     .login-btn:hover {
-      background: #0f56bd;
+      background: var(--gold);
+      color: var(--black) !important;
     }
 
     .login-section {
-      min-height: calc(100vh - 75px);
+      min-height: calc(100vh - 78px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 50px 20px;
+      padding: 65px 20px;
+      position: relative;
       background:
-        linear-gradient(rgba(8, 25, 50, 0.70), rgba(8, 25, 50, 0.70)),
+        linear-gradient(
+          110deg,
+          rgba(5, 5, 5, 0.96),
+          rgba(5, 5, 5, 0.78),
+          rgba(5, 5, 5, 0.94)
+        ),
         url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85")
         center/cover no-repeat;
     }
 
     .login-card {
       width: 100%;
-      max-width: 440px;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 40px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.20);
+      max-width: 455px;
+      background: rgba(18, 18, 18, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 43px 40px;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--gold),
+        transparent
+      );
     }
 
     .login-logo {
       text-align: center;
-      margin-bottom: 25px;
+      margin-bottom: 32px;
     }
 
     .login-logo svg {
-      width: 58px;
-      height: 58px;
-      margin-bottom: 10px;
+      width: 67px;
+      height: 67px;
+      margin-bottom: 14px;
     }
 
     .login-logo h1 {
-      font-size: 28px;
-      color: #111827;
-      margin-bottom: 6px;
+      font-size: 29px;
+      color: var(--white);
+      margin-bottom: 9px;
+      letter-spacing: 0.3px;
+    }
+
+    .login-logo h1 span {
+      color: var(--gold);
     }
 
     .login-logo p {
-      color: #6b7280;
+      color: var(--muted);
       font-size: 14px;
+      line-height: 1.6;
     }
 
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 21px;
     }
 
     label {
       display: block;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
-      color: #374151;
-      margin-bottom: 7px;
+      color: #e5e5e5;
+      margin-bottom: 9px;
     }
 
     input {
       width: 100%;
-      padding: 13px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 15px;
+      padding: 15px;
+      background: #0c0c0c;
+      border: 1px solid #383838;
+      border-radius: 5px;
+      color: var(--white);
+      font-size: 14px;
       outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder {
+      color: #777777;
     }
 
     input:focus {
-      border-color: #1769e0;
-      box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.10);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(213, 173, 85, 0.10);
+    }
+
+    .forgot-password {
+      display: block;
+      text-align: right;
+      margin-top: -10px;
+      margin-bottom: 22px;
+      color: var(--gold);
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .forgot-password:hover {
+      color: var(--gold-light);
+      text-decoration: underline;
     }
 
     button {
       width: 100%;
-      border: none;
-      background: #1769e0;
-      color: #ffffff;
-      padding: 14px;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 700;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, #e4c477, #bd913a);
+      color: #111111;
+      padding: 15px;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
       cursor: pointer;
       transition: 0.2s;
       margin-top: 5px;
     }
 
     button:hover {
-      background: #0f56bd;
+      background: linear-gradient(135deg, #f1d994, #d5ad55);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(213, 173, 85, 0.17);
     }
 
     button:disabled {
-      opacity: 0.7;
+      opacity: 0.65;
       cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
     }
 
     .error-message {
       display: none;
-      margin-top: 15px;
-      padding: 12px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      border-radius: 8px;
-      font-size: 14px;
+      margin-top: 17px;
+      padding: 13px;
+      background: rgba(185, 28, 28, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #ff9999;
+      border-radius: 5px;
+      font-size: 13px;
+      line-height: 1.5;
       text-align: center;
     }
 
     .register-link {
       text-align: center;
-      margin-top: 22px;
-      color: #6b7280;
-      font-size: 14px;
+      margin-top: 27px;
+      color: var(--muted);
+      font-size: 13px;
     }
 
     .register-link a {
-      color: #1769e0;
+      color: var(--gold);
       text-decoration: none;
       font-weight: 700;
     }
@@ -200,30 +281,72 @@
       text-decoration: underline;
     }
 
+    .security-note {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 26px;
+      padding-top: 19px;
+      border-top: 1px solid #303030;
+      color: #929292;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .security-note span {
+      color: var(--gold);
+      font-size: 15px;
+    }
+
     .back-home {
       display: block;
       text-align: center;
-      margin-top: 15px;
-      color: #6b7280;
+      margin-top: 22px;
+      color: #999999;
       text-decoration: none;
-      font-size: 13px;
+      font-size: 12px;
+      transition: color 0.2s;
     }
 
     .back-home:hover {
-      color: #1769e0;
+      color: var(--gold);
     }
 
-    @media (max-width: 800px) {
+    @media (max-width: 850px) {
       .navbar {
         flex-direction: column;
       }
 
       nav {
         justify-content: center;
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .navbar {
+        padding: 15px;
+      }
+
+      nav {
+        gap: 13px;
+      }
+
+      nav a {
+        font-size: 12px;
+      }
+
+      .login-section {
+        padding: 40px 15px;
       }
 
       .login-card {
-        padding: 30px 22px;
+        padding: 35px 23px;
+      }
+
+      .login-logo h1 {
+        font-size: 25px;
       }
     }
   </style>
@@ -235,28 +358,15 @@
     <div class="navbar">
 
       <a href="index.html" class="logo">
-
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
-            fill="#1769e0"
-          />
-          <path
-            d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
-            fill="#ffffff"
-          />
-          <text
-            x="50"
-            y="58"
-            text-anchor="middle"
-            font-size="25"
-            font-weight="bold"
-            fill="#1769e0"
-          >PS</text>
+          <path d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
+            fill="#d5ad55"/>
+          <path d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
+            fill="#111111"/>
+          <text x="50" y="58" text-anchor="middle" font-size="25"
+            font-weight="bold" fill="#f0d58e">PS</text>
         </svg>
-
-        PrimeShield
-
+        <div>Prime<span>Shield</span></div>
       </a>
 
       <nav>
@@ -279,26 +389,16 @@
       <div class="login-logo">
 
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
-            fill="#1769e0"
-          />
-          <path
-            d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
-            fill="#ffffff"
-          />
-          <text
-            x="50"
-            y="58"
-            text-anchor="middle"
-            font-size="25"
-            font-weight="bold"
-            fill="#1769e0"
-          >PS</text>
+          <path d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
+            fill="#d5ad55"/>
+          <path d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
+            fill="#111111"/>
+          <text x="50" y="58" text-anchor="middle" font-size="25"
+            font-weight="bold" fill="#f0d58e">PS</text>
         </svg>
 
-        <h1>Customer Login</h1>
-        <p>Access your PrimeShield account</p>
+        <h1>Welcome <span>Back</span></h1>
+        <p>Sign in to access your PrimeShield customer account.</p>
 
       </div>
 
@@ -306,37 +406,46 @@
 
         <div class="form-group">
           <label for="email">Email Address</label>
-
           <input
             type="email"
             id="email"
             placeholder="you@example.com"
+            autocomplete="email"
             required
           >
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
-
           <input
             type="password"
             id="password"
             placeholder="Enter your password"
+            autocomplete="current-password"
             required
           >
         </div>
 
+        <a href="contact.html" class="forgot-password">
+          Need help accessing your account?
+        </a>
+
         <button type="submit" id="loginButton">
-          Sign In
+          SIGN IN TO YOUR ACCOUNT
         </button>
 
-        <div class="error-message" id="errorMessage"></div>
+        <div class="error-message" id="errorMessage" role="alert"></div>
 
       </form>
 
       <div class="register-link">
         Don't have an account?
         <a href="register.html">Create an account</a>
+      </div>
+
+      <div class="security-note">
+        <span>◆</span>
+        Secure customer account access
       </div>
 
       <a href="index.html" class="back-home">
@@ -347,12 +456,9 @@
 
   </main>
 
-  <!-- NEW FIREBASE PROJECT -->
-
+  
 <script type="module">
-  import {
-    initializeApp
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
   import {
     getAuth,
@@ -369,9 +475,7 @@
     appId: "1:181837106063:web:9357e10fb6738a07a4d9fa",
     measurementId: "G-0X0VX4Q76R"
   };
-
-  const BACKEND_URL =
-    "https://primeshield-backend-mupe.onrender.com";
+  const BACKEND_URL = "http://localhost:4000";
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
@@ -388,63 +492,96 @@
 
     errorMessage.style.display = "none";
     loginButton.disabled = true;
-    loginButton.textContent = "Verifying Account...";
+    loginButton.textContent = "VERIFYING ACCOUNT...";
 
     try {
-      // Step 1: Authenticate customer with Firebase.
       const credential = await signInWithEmailAndPassword(
         auth,
         email,
         password
       );
 
-      // Step 2: Obtain Firebase authentication token.
-      const idToken = await credential.user.getIdToken();
+      // Force-refresh the token to include newly granted admin claims.
+      const idToken = await credential.user.getIdToken(true);
 
-      // Step 3: Ask PrimeShield backend to verify the customer.
-      const response = await fetch(`${BACKEND_URL}/api/me`, {
+      // Check administrator permission first.
+      const adminResponse = await fetch(`${BACKEND_URL}/api/admin/me`, {
         method: "GET",
         headers: {
-          "Authorization": `Bearer ${idToken}`,
-          "Content-Type": "application/json"
+          Authorization: `Bearer ${idToken}`
         }
       });
 
-      const result = await response.json();
+      if (adminResponse.ok) {
+        const adminResult = await adminResponse.json();
 
-      if (!response.ok) {
-        await signOut(auth);
-
-        if (response.status === 403) {
-          throw new Error("Your account has been restricted. Please contact support.");
+        if (adminResult.success === true) {
+          window.location.href = "admin.html";
+          return;
         }
 
-        if (response.status === 404) {
-          throw new Error("Your customer profile could not be found. Please contact support.");
+        throw new Error("Unable to verify administrator access.");
+      }
+
+      if (adminResponse.status === 401) {
+        throw new Error("Your session could not be verified. Please sign in again.");
+      }
+
+      if (adminResponse.status !== 403) {
+        throw new Error("Unable to verify account permissions. Please try again.");
+      }
+
+      // Not an administrator: verify the normal customer profile.
+      const customerResponse = await fetch(`${BACKEND_URL}/api/me`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${idToken}`
+        }
+      });
+
+      const customerResult = await customerResponse.json();
+
+      if (!customerResponse.ok) {
+        if (customerResponse.status === 403) {
+          throw new Error(
+            "Your account has been restricted. Please contact support."
+          );
         }
 
-        if (response.status === 401) {
-          throw new Error("Your session could not be verified. Please sign in again.");
+        if (customerResponse.status === 404) {
+          throw new Error(
+            "Your customer profile could not be found. Please contact support."
+          );
+        }
+
+        if (customerResponse.status === 401) {
+          throw new Error(
+            "Your session could not be verified. Please sign in again."
+          );
         }
 
         throw new Error(
-          result.message || "Unable to verify your customer account."
+          customerResult.message || "Unable to verify your customer account."
         );
       }
 
-      // Step 4: Customer is authenticated and profile is verified.
       window.location.href = "dashboard.html";
 
     } catch (error) {
       console.error("Login error:", error);
 
-      let message =
-        "Unable to sign in. Please check your email and password.";
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
+
+      let message = "Unable to sign in. Please check your email and password.";
 
       if (error.code === "auth/invalid-credential") {
         message = "Invalid email or password.";
       } else if (error.code === "auth/too-many-requests") {
         message = "Too many unsuccessful attempts. Please try again later.";
+      } else if (error.message && error.message.includes("Failed to fetch")) {
+        message = "Unable to connect to PrimeShield. Please try again shortly.";
       } else if (error.message) {
         message = error.message;
       }
@@ -453,7 +590,7 @@
       errorMessage.style.display = "block";
 
       loginButton.disabled = false;
-      loginButton.textContent = "Sign In";
+      loginButton.textContent = "SIGN IN TO YOUR ACCOUNT";
     }
   });
 </script>

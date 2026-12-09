@@ -1,351 +1,680 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080a0e">
   <title>Customer Dashboard | PrimeShield</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root {
+      --bg: #080a0e;
+      --panel: #11151c;
+      --panel-light: #171d26;
+      --gold: #d8b46a;
+      --gold-light: #f0d79e;
+      --white: #f5f5f2;
+      --muted: #9ba3af;
+      --border: rgba(216,180,106,.18);
+      --green: #67d6a0;
+      --red: #f08b8b;
+      --sidebar-width: 260px;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: #f5f7fa;
-      color: #1f2937;
       min-height: 100vh;
+      background: var(--bg);
+      color: var(--white);
+      font-family: "DM Sans", Arial, sans-serif;
     }
 
-    .dashboard {
-      display: flex;
-      min-height: 100vh;
+    button, a { font: inherit; }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--gold-light);
+      outline-offset: 3px;
     }
+
+    .dashboard { min-height: 100vh; }
 
     /* SIDEBAR */
 
     .sidebar {
-      width: 250px;
-      background: #111827;
-      color: white;
-      padding: 25px 18px;
+      width: var(--sidebar-width);
       position: fixed;
-      left: 0;
-      top: 0;
-      bottom: 0;
+      inset: 0 auto 0 0;
+      z-index: 1000;
       display: flex;
       flex-direction: column;
-      z-index: 1000;
+      padding: 27px 18px 20px;
+      background: #0d1117;
+      border-right: 1px solid var(--border);
+      transition: transform .25s ease;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      color: white;
+      gap: 12px;
+      padding: 0 10px 25px;
+      color: var(--white);
       text-decoration: none;
-      font-size: 20px;
+      font-family: Manrope, sans-serif;
+      font-size: 19px;
       font-weight: 800;
-      padding: 0 10px 30px;
-      border-bottom: 1px solid #374151;
+      letter-spacing: -.5px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .brand svg {
-      width: 40px;
-      height: 40px;
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--gold);
+      border-radius: 13px;
+      color: var(--gold-light);
+      font-family: Manrope, sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      transform: rotate(-3deg);
+    }
+
+    .brand-mark span { transform: rotate(3deg); }
+
+    .sidebar-label {
+      margin: 28px 12px 12px;
+      color: #737d8b;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
     }
 
     .sidebar-nav {
-      margin-top: 25px;
       display: flex;
       flex-direction: column;
       gap: 7px;
     }
 
-    .sidebar-nav button {
+    .nav-button {
       width: 100%;
-      border: none;
-      background: transparent;
-      color: #d1d5db;
-      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 13px;
       padding: 13px 14px;
-      border-radius: 8px;
-      font-size: 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: #aab2bd;
+      text-align: left;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      transition: .2s;
     }
 
-    .sidebar-nav button:hover,
-    .sidebar-nav button.active {
-      background: #1d4ed8;
+    .nav-button:hover {
+      background: rgba(255,255,255,.04);
       color: white;
     }
 
-    .sidebar-bottom {
-      margin-top: auto;
+    .nav-button.active {
+      background: linear-gradient(110deg, rgba(216,180,106,.16), rgba(216,180,106,.04));
+      border-color: rgba(216,180,106,.24);
+      color: var(--gold-light);
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .sidebar-bottom { margin-top: auto; }
+
+    .support-mini {
+      margin-bottom: 18px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(216,180,106,.045);
+    }
+
+    .support-mini strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--gold-light);
+      font-size: 12px;
+    }
+
+    .support-mini p {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
     }
 
     .logout-btn {
       width: 100%;
-      border: 1px solid #4b5563;
-      background: transparent;
-      color: #d1d5db;
       padding: 12px;
-      border-radius: 8px;
+      border: 1px solid #333b47;
+      border-radius: 9px;
+      background: transparent;
+      color: #c5cbd3;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
-      font-weight: 600;
+      transition: .2s;
     }
 
     .logout-btn:hover {
-      background: #374151;
-      color: white;
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(240,139,139,.06);
     }
 
-    /* MAIN */
+    /* MAIN AREA */
 
     .main {
-      margin-left: 250px;
-      width: calc(100% - 250px);
       min-height: 100vh;
+      margin-left: var(--sidebar-width);
     }
 
     .topbar {
-      height: 75px;
-      background: white;
-      border-bottom: 1px solid #e5e7eb;
+      height: 76px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 35px;
+      gap: 18px;
+      padding: 0 38px;
+      background: rgba(13,17,23,.94);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
     }
 
     .topbar h1 {
-      font-size: 22px;
-      color: #111827;
+      font-family: Manrope, sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .account-indicator {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--gold-light);
+      background: rgba(216,180,106,.08);
+      font-weight: 800;
+      font-size: 13px;
     }
 
     .user-email {
-      color: #6b7280;
-      font-size: 14px;
+      max-width: 240px;
+      overflow: hidden;
+      color: #aab2bd;
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    /* CONTENT */
+    .mobile-menu {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--panel);
+      color: var(--gold-light);
+      cursor: pointer;
+      font-size: 18px;
+    }
 
     .content {
-      padding: 35px;
-      max-width: 1300px;
+      width: 100%;
+      max-width: 1450px;
+      margin: 0 auto;
+      padding: 35px 38px 55px;
     }
 
-    .section {
-      display: none;
+    .section { display: none; }
+    .section.active { display: block; animation: appear .25s ease; }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .section.active {
-      display: block;
+    .eyebrow {
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
     }
+
+    .section-heading {
+      margin: 9px 0 7px;
+      font-family: Manrope, sans-serif;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -.8px;
+    }
+
+    .section-description {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    /* WELCOME */
 
     .welcome-card {
-      background:
-        linear-gradient(rgba(8, 25, 50, 0.76), rgba(8, 25, 50, 0.76)),
-        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85")
-        center/cover no-repeat;
-      color: white;
-      padding: 40px;
-      border-radius: 14px;
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
       margin-bottom: 25px;
+      padding: 42px;
+      border: 1px solid rgba(216,180,106,.3);
+      border-radius: 17px;
+      background:
+        linear-gradient(90deg, rgba(8,10,14,.97) 0%, rgba(8,10,14,.86) 48%, rgba(8,10,14,.25) 100%),
+        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85") center/cover;
     }
+
+    .welcome-content { max-width: 590px; position: relative; z-index: 1; }
 
     .welcome-card h2 {
-      font-size: 30px;
-      margin-bottom: 8px;
+      margin: 13px 0 12px;
+      font-family: Manrope, sans-serif;
+      font-size: clamp(27px, 4vw, 39px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -1.2px;
     }
+
+    .welcome-card h2 span { color: var(--gold-light); }
 
     .welcome-card p {
-      opacity: 0.9;
+      max-width: 490px;
+      color: #c2c6cd;
+      font-size: 13px;
+      line-height: 1.8;
     }
 
-    /* CARDS */
+    .welcome-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid rgba(216,180,106,.4);
+      border-radius: 30px;
+      background: rgba(216,180,106,.1);
+      color: var(--gold-light);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .welcome-tag::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    /* SUMMARY CARDS */
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 17px;
+      margin-bottom: 25px;
     }
 
     .card {
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 25px;
-      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+      min-width: 0;
+      padding: 23px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #151a22, #10141a);
+      box-shadow: 0 12px 35px rgba(0,0,0,.12);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 21px;
     }
 
     .card h3 {
-      font-size: 17px;
-      color: #111827;
-      margin-bottom: 10px;
-    }
-
-    .card p {
-      color: #6b7280;
-      font-size: 14px;
-    }
-
-    .plan-price {
-      font-size: 30px;
-      font-weight: 800;
-      color: #1769e0;
-      margin: 10px 0;
-    }
-
-    .status {
-      display: inline-block;
-      background: #dcfce7;
-      color: #166534;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
+      color: #b9c0c9;
+      font-size: 12px;
       font-weight: 700;
     }
 
-    /* PLAN */
+    .card-icon {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(216,180,106,.08);
+      color: var(--gold-light);
+      font-size: 16px;
+    }
+
+    .card-value {
+      overflow-wrap: anywhere;
+      color: var(--gold-light);
+      font-family: Manrope, sans-serif;
+      font-size: clamp(19px, 2.2vw, 25px);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .card-note {
+      margin-top: 8px;
+      color: #828c99;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid rgba(103,214,160,.25);
+      border-radius: 30px;
+      background: rgba(103,214,160,.08);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status.pending {
+      border-color: rgba(216,180,106,.25);
+      background: rgba(216,180,106,.08);
+      color: var(--gold-light);
+    }
+
+    .status.inactive {
+      border-color: rgba(240,139,139,.25);
+      background: rgba(240,139,139,.08);
+      color: var(--red);
+    }
+
+    /* LOWER HOME PANELS */
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 17px;
+    }
+
+    .panel {
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .panel h3 {
+      margin-bottom: 8px;
+      font-family: Manrope, sans-serif;
+      font-size: 15px;
+    }
+
+    .panel-intro {
+      margin-bottom: 20px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .feature-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 13px 0;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+
+    .feature-symbol {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: rgba(216,180,106,.1);
+      color: var(--gold-light);
+    }
+
+    .feature-row strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .feature-row p {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .support-button, .review-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      padding: 11px 16px;
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      background: var(--gold);
+      color: #15120b;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 800;
+      transition: .2s;
+    }
+
+    .support-button:hover, .review-link:hover {
+      background: var(--gold-light);
+      border-color: var(--gold-light);
+    }
+
+    /* PLAN DETAILS */
 
     .plan-details {
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
+      margin-top: 25px;
       padding: 30px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--panel);
     }
 
     .plan-details h2 {
-      color: #111827;
-      margin-bottom: 20px;
+      margin-bottom: 8px;
+      font-family: Manrope, sans-serif;
+      font-size: 20px;
+    }
+
+    .plan-details > p {
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 12px;
     }
 
     .detail-row {
       display: flex;
       justify-content: space-between;
       gap: 20px;
-      padding: 15px 0;
-      border-bottom: 1px solid #e5e7eb;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,.07);
     }
 
-    .detail-row:last-child {
-      border-bottom: none;
-    }
+    .detail-row:last-child { border-bottom: none; }
 
     .detail-label {
-      color: #6b7280;
+      color: #929ba7;
+      font-size: 12px;
     }
 
     .detail-value {
-      color: #111827;
+      max-width: 65%;
+      color: #f0f1f2;
+      font-size: 12px;
       font-weight: 700;
       text-align: right;
+      overflow-wrap: anywhere;
     }
 
     /* CLAIMS */
 
-    .claims-card {
-      background: white;
-      border-radius: 14px;
-      padding: 30px;
-      border: 1px solid #e5e7eb;
+    .claims-card, .review-card, .settings-card {
+      margin-top: 25px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--panel);
     }
 
-    .claims-card h2 {
-      margin-bottom: 8px;
-      color: #111827;
+    .claims-card h2, .review-card h2, .settings-card h2 {
+      margin-bottom: 9px;
+      font-family: Manrope, sans-serif;
+      font-size: 20px;
     }
 
-    .claims-card p {
-      color: #6b7280;
-      margin-bottom: 25px;
+    .claims-card > p, .review-card > p {
+      margin-bottom: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .claims-notice {
+      margin-bottom: 20px;
+      padding: 13px 15px;
+      border: 1px solid rgba(216,180,106,.2);
+      border-radius: 9px;
+      background: rgba(216,180,106,.06);
+      color: #c8b88f;
+      font-size: 11px;
+      line-height: 1.7;
     }
 
     .jotform-container {
       width: 100%;
       overflow: hidden;
-      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 10px;
+      background: white;
     }
 
     .jotform-container iframe {
+      display: block;
       width: 100%;
       min-height: 850px;
-      border: none;
+      border: 0;
     }
 
-    /* REVIEWS */
+    .review-card { max-width: 760px; }
 
-    .review-card {
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
-      padding: 30px;
-      max-width: 750px;
-    }
-
-    .review-card h2 {
-      color: #111827;
-      margin-bottom: 10px;
-    }
-
-    .review-card p {
-      color: #6b7280;
-      margin-bottom: 20px;
-    }
-
-    .review-link {
-      display: inline-block;
-      background: #1769e0;
-      color: white;
-      text-decoration: none;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-weight: 700;
-    }
-
-    .review-link:hover {
-      background: #1255b8;
+    .review-highlight {
+      margin: 20px 0;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(216,180,106,.05);
+      color: #c4c9d0;
+      font-size: 12px;
+      line-height: 1.8;
     }
 
     /* SETTINGS */
 
-    .settings-card {
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
-      padding: 30px;
-      max-width: 700px;
-    }
-
-    .settings-card h2 {
-      margin-bottom: 20px;
-      color: #111827;
-    }
+    .settings-card { max-width: 800px; }
 
     .setting-row {
-      padding: 16px 0;
-      border-bottom: 1px solid #e5e7eb;
+      padding: 17px 0;
+      border-bottom: 1px solid rgba(255,255,255,.07);
     }
 
-    .setting-row:last-child {
-      border-bottom: none;
-    }
+    .setting-row:last-child { border-bottom: none; }
 
     .setting-label {
-      color: #6b7280;
-      font-size: 13px;
-      margin-bottom: 4px;
+      margin-bottom: 7px;
+      color: #8993a0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
     }
 
     .setting-value {
-      color: #111827;
+      color: #f0f1f2;
+      font-size: 13px;
       font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    /* FOOTER */
+
+    .dashboard-footer {
+      margin-top: 35px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,.07);
+      color: #68717e;
+      font-size: 10px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .dashboard-footer a {
+      color: var(--gold);
+      text-decoration: none;
     }
 
     /* LOADING */
@@ -353,505 +682,487 @@
     #loadingScreen {
       position: fixed;
       inset: 0;
-      background: #f5f7fa;
+      z-index: 5000;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 5000;
+      background: #080a0e;
     }
 
-    .loading-box {
-      text-align: center;
-    }
+    .loading-box { text-align: center; }
 
     .spinner {
-      width: 42px;
-      height: 42px;
-      border: 4px solid #dbeafe;
-      border-top-color: #1769e0;
+      width: 43px;
+      height: 43px;
+      margin: 0 auto 17px;
+      border: 3px solid rgba(216,180,106,.15);
+      border-top-color: var(--gold);
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 15px;
+      animation: spin .8s linear infinite;
     }
 
     .loading-box p {
-      color: #6b7280;
-      font-size: 14px;
+      color: #aab2bd;
+      font-size: 12px;
     }
 
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* MOBILE */
 
-    .mobile-menu {
+    .sidebar-overlay {
       display: none;
-      border: none;
-      background: #1769e0;
-      color: white;
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 18px;
     }
 
-    @media (max-width: 1000px) {
-
-      .cards {
-        grid-template-columns: 1fr;
-      }
-
+    @media (max-width: 1050px) {
+      .cards { grid-template-columns: 1fr 1fr; }
+      .home-grid { grid-template-columns: 1fr; }
+      .content { padding: 28px 25px 45px; }
+      .topbar { padding: 0 25px; }
     }
 
     @media (max-width: 800px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
 
-      .sidebar {
-        transform: translateX(-100%);
-        transition: 0.25s;
-      }
-
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      .main {
-        margin-left: 0;
-        width: 100%;
-      }
-
-      .mobile-menu {
+      .sidebar-overlay.open {
         display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 900;
+        background: rgba(0,0,0,.65);
       }
 
-      .topbar {
-        padding: 0 20px;
-      }
-
-      .user-email {
-        display: none;
-      }
-
-      .welcome-card {
-        padding: 28px;
-      }
-
-      .welcome-card h2 {
-        font-size: 25px;
-      }
-
-      .detail-row {
-        flex-direction: column;
-        gap: 5px;
-      }
-
-      .detail-value {
-        text-align: left;
-      }
-
+      .main { margin-left: 0; }
+      .mobile-menu { display: block; }
+      .topbar { height: 68px; padding: 0 18px; }
+      .topbar h1 { font-size: 15px; }
+      .user-email { display: none; }
+      .content { padding: 24px 17px 40px; }
+      .welcome-card { min-height: 250px; padding: 27px; }
+      .welcome-card h2 { font-size: 29px; }
+      .section-heading { font-size: 23px; }
     }
+
+    @media (max-width: 560px) {
+      .cards { grid-template-columns: 1fr; }
+      .card { padding: 19px; }
+      .welcome-card { min-height: 260px; }
+      .plan-details, .claims-card, .review-card, .settings-card { padding: 21px 17px; }
+      .detail-row { flex-direction: column; gap: 7px; }
+      .detail-value { max-width: 100%; text-align: left; }
+      .jotform-container iframe { min-height: 900px; }
+    }
+
+    /* CUSTOMER DASHBOARD ADDITIONS */
+    .info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .info-card { min-width:0; padding:18px; border:1px solid var(--border); border-radius:11px; background:var(--panel-light); }
+    .info-card span { display:block; margin-bottom:8px; color:var(--muted); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; }
+    .info-card strong { display:block; color:var(--white); font-size:13px; overflow-wrap:anywhere; }
+    .notice-box { margin-top:17px; padding:15px 17px; border:1px solid rgba(216,180,106,.2); border-radius:10px; background:rgba(216,180,106,.055); color:#c1c7d0; font-size:11px; line-height:1.8; }
+    .notice-box strong { color:var(--gold-light); }
+    .action-link { color:var(--gold-light); text-decoration:none; font-weight:700; }
+    .action-link:hover { text-decoration:underline; }
+    .muted-value { color:var(--muted)!important; }
+    .document-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .document-card { padding:19px; border:1px solid var(--border); border-radius:11px; background:var(--panel-light); }
+    .document-card h3 { margin-bottom:7px; color:var(--gold-light); font-size:13px; }
+    .document-card p { color:var(--muted); font-size:11px; line-height:1.7; }
+    .document-card a { display:inline-block; margin-top:10px; color:var(--gold-light); font-size:11px; font-weight:700; text-decoration:none; }
+    @media(max-width:760px) { .info-grid,.document-list { grid-template-columns:1fr; } }
   </style>
 </head>
 
 <body>
 
-  <!-- LOADING -->
   <div id="loadingScreen">
     <div class="loading-box">
       <div class="spinner"></div>
-      <p>Loading your account...</p>
+      <p>Securely loading your PrimeShield account...</p>
     </div>
   </div>
 
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
   <div class="dashboard">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-
       <a href="index.html" class="brand">
-
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-
-          <path
-            d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
-            fill="#1769e0"
-          />
-
-          <path
-            d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
-            fill="#ffffff"
-          />
-
-          <text
-            x="50"
-            y="58"
-            text-anchor="middle"
-            font-size="25"
-            font-weight="bold"
-            fill="#1769e0"
-          >PS</text>
-
-        </svg>
-
-        PrimeShield
-
+        <span class="brand-mark"><span>PS</span></span>
+        <span>PrimeShield</span>
       </a>
 
+      <div class="sidebar-label">Customer Portal</div>
 
-      <div class="sidebar-nav">
-
+      <nav class="sidebar-nav" aria-label="Dashboard navigation">
         <button class="nav-button active" data-section="home">
-          🏠 Home
+          <span class="nav-icon">⌂</span> Overview
         </button>
-
         <button class="nav-button" data-section="plan">
-          📋 My Plan
+          <span class="nav-icon">◇</span> My Protection Plan
         </button>
-
+        <button class="nav-button" data-section="vehicle">
+          <span class="nav-icon">▣</span> My Vehicle
+        </button>
         <button class="nav-button" data-section="claims">
-          🛠️ Claims
+          <span class="nav-icon">▤</span> Claims Center
         </button>
-
+        <button class="nav-button" data-section="payments">
+          <span class="nav-icon">$</span> Payments
+        </button>
+        <button class="nav-button" data-section="documents">
+          <span class="nav-icon">▧</span> Documents
+        </button>
+        <button class="nav-button" data-section="support">
+          <span class="nav-icon">✉</span> Support
+        </button>
         <button class="nav-button" data-section="reviews">
-          ⭐ Reviews
+          <span class="nav-icon">☆</span> Reviews
         </button>
-
         <button class="nav-button" data-section="settings">
-          ⚙️ Settings
+          <span class="nav-icon">⚙</span> Account Settings
         </button>
-
-      </div>
-
+      </nav>
 
       <div class="sidebar-bottom">
-
-        <button class="logout-btn" id="logoutButton">
-          Sign Out
-        </button>
-
-      </div>
-
-    </aside>
-
-
-    <!-- MAIN -->
-    <main class="main">
-
-      <div class="topbar">
-
-        <button class="mobile-menu" id="mobileMenu">
-          ☰
-        </button>
-
-        <h1 id="pageTitle">
-          Customer Dashboard
-        </h1>
-
-        <div class="user-email" id="userEmail">
-          Loading...
+        <div class="support-mini">
+          <strong>Need assistance?</strong>
+          <p>Our team is here to help with your account and protection plan questions.</p>
+          <a class="support-button" href="contact.html">Contact Support</a>
         </div>
 
+        <button class="logout-btn" id="logoutButton">↗ &nbsp; Sign Out</button>
       </div>
+    </aside>
 
+    <main class="main">
+
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+          <h1 id="pageTitle">Customer Overview</h1>
+        </div>
+
+        <div class="topbar-right">
+          <div class="account-indicator">PS</div>
+          <div class="user-email" id="userEmail">Loading account...</div>
+        </div>
+      </header>
 
       <div class="content">
 
-
-        <!-- HOME -->
+        <!-- OVERVIEW -->
         <section class="section active" id="home">
 
           <div class="welcome-card">
-
-            <h2>Welcome to PrimeShield</h2>
-
-            <p>
-              Manage your vehicle protection plan, submit claims,
-              and review your account information.
-            </p>
-
+            <div class="welcome-content">
+              <span class="welcome-tag">Your customer portal</span>
+              <h2>Welcome to <span>PrimeShield.</span></h2>
+              <p>
+                Your vehicle protection information, account details, and
+                claims resources are all in one secure place.
+              </p>
+            </div>
           </div>
 
+          <div class="eyebrow">Account snapshot</div>
+          <h2 class="section-heading">Your protection at a glance</h2>
+          <p class="section-description">
+            Review the information currently associated with your account.
+          </p>
 
           <div class="cards">
-
             <div class="card">
-
-              <h3>Current Plan</h3>
-
-              <div
-                class="plan-price"
-                id="homePlan"
-              >
-                —
+              <div class="card-top">
+                <h3>Current Protection Plan</h3>
+                <span class="card-icon">◇</span>
               </div>
-
-              <p>
-                Your active PrimeShield protection plan.
-              </p>
-
+              <div class="card-value" id="homePlan">—</div>
+              <p class="card-note">Your registered PrimeShield plan.</p>
             </div>
 
-
             <div class="card">
-
-              <h3>Coverage Status</h3>
-
-              <div style="margin: 12px 0;">
-
-                <span class="status" id="coverageStatus">
-                  Checking...
-                </span>
-
+              <div class="card-top">
+                <h3>Coverage Status</h3>
+                <span class="card-icon">✓</span>
               </div>
-
-              <p>
-                Current status of your account coverage.
-              </p>
-
+              <div style="margin: 8px 0 13px;">
+                <span class="status pending" id="coverageStatus">Checking...</span>
+              </div>
+              <p class="card-note">Status shown from the account information currently available.</p>
             </div>
 
-
             <div class="card">
-
-              <h3>Registration Code</h3>
-
-              <div
-                class="plan-price"
-                id="homeCode"
-                style="font-size: 21px;"
-              >
-                —
+              <div class="card-top">
+                <h3>Registration Code</h3>
+                <span class="card-icon">▤</span>
               </div>
-
-              <p>
-                Your PrimeShield registration code.
-              </p>
-
+              <div class="card-value" id="homeCode">—</div>
+              <p class="card-note">Your account's registration reference.</p>
             </div>
-
           </div>
 
+          <div class="home-grid">
+            <div class="panel">
+              <h3>Your PrimeShield Portal</h3>
+              <p class="panel-intro">
+                Use these sections to access the main features available in your customer account.
+              </p>
+
+              <div class="feature-row">
+                <span class="feature-symbol">◇</span>
+                <div>
+                  <strong>Protection plan details</strong>
+                  <p>Review your plan name, registration code, and account information.</p>
+                </div>
+              </div>
+
+              <div class="feature-row">
+                <span class="feature-symbol">▤</span>
+                <div>
+                  <strong>Claims center</strong>
+                  <p>Access the claims form and provide the information requested for review.</p>
+                </div>
+              </div>
+
+              <div class="feature-row">
+                <span class="feature-symbol">⚙</span>
+                <div>
+                  <strong>Account information</strong>
+                  <p>View the email and account status associated with your login.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>Customer Support</h3>
+              <p class="panel-intro">
+                Have a question about your account or need assistance?
+                Contact the PrimeShield team.
+              </p>
+
+              <div class="feature-row">
+                <span class="feature-symbol">✉</span>
+                <div>
+                  <strong>Contact our team</strong>
+                  <p>Send an inquiry through the contact page.</p>
+                </div>
+              </div>
+
+              <a href="contact.html" class="support-button">Visit Contact Page →</a>
+            </div>
+          </div>
         </section>
 
-
-        <!-- MY PLAN -->
+        <!-- PLAN -->
         <section class="section" id="plan">
+          <div class="eyebrow">Your coverage information</div>
+          <h2 class="section-heading">My Protection Plan</h2>
+          <p class="section-description">
+            Review the plan and registration information linked to your account.
+          </p>
 
           <div class="plan-details">
-
-            <h2>My Protection Plan</h2>
-
-
-            <div class="detail-row">
-
-              <span class="detail-label">
-                Plan
-              </span>
-
-              <span
-                class="detail-value"
-                id="planName"
-              >
-                —
-              </span>
-
-            </div>
-
+            <h2>Plan Details</h2>
+            <p>Your account information as currently recorded by PrimeShield.</p>
 
             <div class="detail-row">
-
-              <span class="detail-label">
-                Registration Code
-              </span>
-
-              <span
-                class="detail-value"
-                id="planCode"
-              >
-                —
-              </span>
-
+              <span class="detail-label">Plan</span>
+              <span class="detail-value" id="planName">—</span>
             </div>
-
 
             <div class="detail-row">
-
-              <span class="detail-label">
-                Account Email
-              </span>
-
-              <span
-                class="detail-value"
-                id="planEmail"
-              >
-                —
-              </span>
-
+              <span class="detail-label">Plan Price</span>
+              <span class="detail-value" id="planPrice">—</span>
             </div>
-
 
             <div class="detail-row">
-
-              <span class="detail-label">
-                Account Created
-              </span>
-
-              <span
-                class="detail-value"
-                id="createdDate"
-              >
-                —
-              </span>
-
+              <span class="detail-label">Registration Code</span>
+              <span class="detail-value" id="planCode">—</span>
             </div>
-
 
             <div class="detail-row">
-
-              <span class="detail-label">
-                Coverage Status
-              </span>
-
-              <span
-                class="detail-value"
-                id="planStatus"
-              >
-                —
-              </span>
-
+              <span class="detail-label">Account Email</span>
+              <span class="detail-value" id="planEmail">—</span>
             </div>
 
+            <div class="detail-row">
+              <span class="detail-label">Account Created</span>
+              <span class="detail-value" id="createdDate">—</span>
+            </div>
+
+            <div class="detail-row">
+              <span class="detail-label">Coverage Status</span>
+              <span class="detail-value" id="planStatus">—</span>
+            </div>
           </div>
-
         </section>
-
 
         <!-- CLAIMS -->
         <section class="section" id="claims">
+          <div class="eyebrow">Customer assistance</div>
+          <h2 class="section-heading">Claims Center</h2>
+          <p class="section-description">
+            Access the claims form for your vehicle protection inquiry.
+          </p>
 
           <div class="claims-card">
-
             <h2>Submit a Claim</h2>
-
             <p>
               Use the form below to submit your vehicle protection claim.
               Provide accurate information to help with the review process.
             </p>
 
-            <div class="jotform-container">
+            <div class="claims-notice">
+              Please review your protection contract for applicable coverage,
+              exclusions, claim procedures, and any required authorization
+              before proceeding with repairs.
+            </div>
 
+            <div class="jotform-container">
               <iframe
                 src="https://form.jotform.com/260765348355061"
                 title="PrimeShield Claims Form"
+                loading="lazy"
                 allow="geolocation; microphone; camera"
               ></iframe>
-
             </div>
-
           </div>
-
         </section>
 
+        <!-- MY VEHICLE -->
+        <section class="section" id="vehicle">
+          <div class="eyebrow">Vehicle information</div>
+          <h2 class="section-heading">My Vehicle</h2>
+          <p class="section-description">Review the vehicle details currently associated with your customer account.</p>
+          <div class="plan-details">
+            <h2>Registered Vehicle</h2>
+            <p>Vehicle details appear here when they have been provided and saved to your customer record.</p>
+            <div class="info-grid">
+              <div class="info-card"><span>Year</span><strong id="vehicleYear">Not provided</strong></div>
+              <div class="info-card"><span>Make</span><strong id="vehicleMake">Not provided</strong></div>
+              <div class="info-card"><span>Model</span><strong id="vehicleModel">Not provided</strong></div>
+              <div class="info-card"><span>VIN</span><strong id="vehicleVin">Not provided</strong></div>
+              <div class="info-card"><span>Current Mileage</span><strong id="vehicleMileage">Not provided</strong></div>
+            </div>
+            <div class="notice-box">Need to add or correct vehicle details? <a class="action-link" href="contact.html">Contact PrimeShield support</a>. Changes are not submitted from this display.</div>
+          </div>
+        </section>
+
+        <!-- PAYMENTS -->
+        <section class="section" id="payments">
+          <div class="eyebrow">Billing information</div>
+          <h2 class="section-heading">Payments</h2>
+          <p class="section-description">Review the payment information currently available in your customer account.</p>
+          <div class="plan-details">
+            <h2>Payment Overview</h2>
+            <div class="info-grid">
+              <div class="info-card"><span>Plan Price</span><strong id="customerPaymentPlanPrice">Not available</strong></div>
+              <div class="info-card"><span>Payment Record</span><strong id="customerPaymentStatus">No verified payment record found</strong></div>
+            </div>
+            <div class="notice-box"><strong>Payment history is not yet connected to this customer dashboard.</strong><br>This page does not display a live transaction ledger, receipts, refunds, or billing history. Contact support if you need help confirming a payment.</div>
+            <p style="margin-top:15px"><a class="action-link" href="contact.html">Contact billing support →</a></p>
+          </div>
+        </section>
+
+        <!-- DOCUMENTS -->
+        <section class="section" id="documents">
+          <div class="eyebrow">Customer resources</div>
+          <h2 class="section-heading">Documents</h2>
+          <p class="section-description">Access general PrimeShield information and review your contract documentation.</p>
+          <div class="document-list">
+            <div class="document-card"><h3>Terms & Conditions</h3><p>Review the general terms and conditions published by PrimeShield.</p><a href="terms.html">View Terms & Conditions →</a></div>
+            <div class="document-card"><h3>Contract Information</h3><p>Review the available contract information. This is not a personalized downloadable contract.</p><a href="contract.html">View Contract Information →</a></div>
+          </div>
+          <div class="notice-box">A personalized contract download will appear here only after an individual contract document has been generated and securely linked to your account.</div>
+        </section>
+
+        <!-- SUPPORT -->
+        <section class="section" id="support">
+          <div class="eyebrow">We're here to help</div>
+          <h2 class="section-heading">Customer Support</h2>
+          <p class="section-description">Contact PrimeShield for help with your account, plan, billing questions, or vehicle information.</p>
+          <div class="plan-details">
+            <h2>How can we help?</h2>
+            <p>Use the contact page to send an inquiry to the PrimeShield team.</p>
+            <div class="notice-box">For claims, review your contract and use the Claims Center. Submitting a claim does not mean it has been approved.</div>
+            <p style="margin-top:18px"><a class="support-button" href="contact.html">Contact PrimeShield →</a></p>
+          </div>
+        </section>
 
         <!-- REVIEWS -->
         <section class="section" id="reviews">
+          <div class="eyebrow">Customer experience</div>
+          <h2 class="section-heading">Share Your Experience</h2>
+          <p class="section-description">
+            Your feedback helps our team understand your experience.
+          </p>
 
           <div class="review-card">
-
             <h2>PrimeShield Reviews</h2>
-
             <p>
-              Have you used PrimeShield? Share your experience
-              with our team.
+              We welcome feedback from customers about their experience
+              with PrimeShield.
             </p>
 
-            <a
-              href="testimonials.html"
-              class="review-link"
-            >
-              Leave a Review
-            </a>
+            <div class="review-highlight">
+              Have feedback to share? Visit our reviews page to submit your
+              comments for the team.
+            </div>
 
+            <a href="testimonials.html" class="review-link">Leave a Review →</a>
           </div>
-
         </section>
-
 
         <!-- SETTINGS -->
         <section class="section" id="settings">
+          <div class="eyebrow">Personal information</div>
+          <h2 class="section-heading">Account Settings</h2>
+          <p class="section-description">
+            Review the account details associated with your PrimeShield login.
+          </p>
 
           <div class="settings-card">
-
-            <h2>Account Settings</h2>
-
+            <h2>Account Information</h2>
 
             <div class="setting-row">
-
-              <div class="setting-label">
-                Email Address
-              </div>
-
-              <div
-                class="setting-value"
-                id="settingsEmail"
-              >
-                —
-              </div>
-
+              <div class="setting-label">Email Address</div>
+              <div class="setting-value" id="settingsEmail">—</div>
             </div>
-
 
             <div class="setting-row">
-
-              <div class="setting-label">
-                Registration Code
-              </div>
-
-              <div
-                class="setting-value"
-                id="settingsCode"
-              >
-                —
-              </div>
-
+              <div class="setting-label">Registration Code</div>
+              <div class="setting-value" id="settingsCode">—</div>
             </div>
-
 
             <div class="setting-row">
-
-              <div class="setting-label">
-                Account Status
-              </div>
-
-              <div
-                class="setting-value"
-                id="settingsStatus"
-              >
-                —
-              </div>
-
+              <div class="setting-label">Account Status</div>
+              <div class="setting-value" id="settingsStatus">—</div>
             </div>
 
+            <div class="setting-row">
+              <div class="setting-label">Support</div>
+              <div class="setting-value">
+                <a href="contact.html" style="color:var(--gold-light);text-decoration:none;">Contact PrimeShield Support →</a>
+              </div>
+            </div>
           </div>
-
         </section>
 
+        <footer class="dashboard-footer">
+          © <span id="currentYear"></span> PrimeShield. All rights reserved.
+          <br>
+          <a href="terms.html">Terms & Conditions</a>
+          &nbsp;·&nbsp;
+          <a href="contact.html">Contact Support</a>
+        </footer>
+
       </div>
-
     </main>
-
   </div>
 
-
-  <!-- FIREBASE -->
   <script type="module">
-
-    import {
-      initializeApp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
     import {
       getAuth,
@@ -865,9 +1176,6 @@
       getDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-
-    /* NEW FIREBASE PROJECT */
-
     const firebaseConfig = {
       apiKey: "AIzaSyB1Xsl0TEikQROPX-rueVtQCFwvdx9FxNY",
       authDomain: "carinsurance-784eb.firebaseapp.com",
@@ -878,434 +1186,347 @@
       measurementId: "G-0X0VX4Q76R"
     };
 
-
     const app = initializeApp(firebaseConfig);
-
     const auth = getAuth(app);
-
     const db = getFirestore(app);
 
+    const loadingScreen = document.getElementById("loadingScreen");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    document.getElementById("currentYear").textContent =
+      new Date().getFullYear();
 
     /*
-      PLAN NAMES
-    */
+      PLAN DISPLAY
 
+      Supports current plan codes and legacy codes.
+      Saved Firestore planName and planPrice take priority.
+    */
     const planNames = {
+      BASIC: "Basic Protection",
+      STANDARD: "Standard Protection",
+      PREMIUM: "Premium Protection",
       PRIME123: "Basic Plan",
       PRIME456: "Standard Plan",
       PRIME789: "Premium Plan"
     };
 
-
-    /*
-      PLAN PRICES
-    */
-
     const planPrices = {
+      BASIC: "$250/month",
+      STANDARD: "$350/month",
+      PREMIUM: "$599/month",
       PRIME123: "$299",
       PRIME456: "$499",
       PRIME789: "$799"
     };
 
+    function hideLoading() {
+      loadingScreen.style.display = "none";
+    }
+
+    function setStatus(element, text, type) {
+      element.textContent = text;
+      element.className = "status";
+
+      if (type === "pending") {
+        element.classList.add("pending");
+      } else if (type === "inactive") {
+        element.classList.add("inactive");
+      }
+    }
+
+    function formatDate(value) {
+      if (!value) return "—";
+
+      let date;
+
+      if (typeof value.toDate === "function") {
+        date = value.toDate();
+      } else if (typeof value === "number") {
+        date = new Date(value);
+      } else {
+        date = new Date(value);
+      }
+
+      if (Number.isNaN(date.getTime())) return "—";
+
+      return date.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    }
+
+    function getCreatedTime(value) {
+      if (!value) return null;
+
+      let date;
+
+      if (typeof value.toDate === "function") {
+        date = value.toDate();
+      } else {
+        date = new Date(value);
+      }
+
+      const time = date.getTime();
+
+      return Number.isNaN(time) ? null : time;
+    }
 
     /*
       NAVIGATION
     */
+    const navButtons = document.querySelectorAll(".nav-button");
+    const sections = document.querySelectorAll(".section");
+    const pageTitle = document.getElementById("pageTitle");
 
-    const navButtons =
-      document.querySelectorAll(".nav-button");
+    const titles = {
+      home: "Customer Overview",
+      plan: "My Protection Plan",
+      vehicle: "My Vehicle",
+      claims: "Claims Center",
+      payments: "Payments",
+      documents: "Documents",
+      support: "Customer Support",
+      reviews: "Customer Reviews",
+      settings: "Account Settings"
+    };
 
-    const sections =
-      document.querySelectorAll(".section");
-
-    const pageTitle =
-      document.getElementById("pageTitle");
-
+    function closeMobileMenu() {
+      sidebar.classList.remove("open");
+      sidebarOverlay.classList.remove("open");
+    }
 
     navButtons.forEach(button => {
-
       button.addEventListener("click", () => {
+        const sectionName = button.dataset.section;
 
-        const sectionName =
-          button.dataset.section;
-
-
-        navButtons.forEach(btn =>
-          btn.classList.remove("active")
-        );
-
-
+        navButtons.forEach(btn => btn.classList.remove("active"));
         button.classList.add("active");
 
+        sections.forEach(section => section.classList.remove("active"));
 
-        sections.forEach(section =>
-          section.classList.remove("active")
-        );
+        const selectedSection = document.getElementById(sectionName);
 
+        if (selectedSection) {
+          selectedSection.classList.add("active");
+        }
 
-        document
-          .getElementById(sectionName)
-          .classList.add("active");
+        pageTitle.textContent = titles[sectionName] || "Customer Portal";
 
-
-        const titles = {
-          home: "Customer Dashboard",
-          plan: "My Plan",
-          claims: "Claims",
-          reviews: "Reviews",
-          settings: "Account Settings"
-        };
-
-
-        pageTitle.textContent =
-          titles[sectionName];
-
-
-        document
-          .getElementById("sidebar")
-          .classList.remove("open");
-
+        closeMobileMenu();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
-
     });
-
 
     /*
       MOBILE MENU
     */
+    document.getElementById("mobileMenu").addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+      sidebarOverlay.classList.toggle("open");
+    });
 
-    document
-      .getElementById("mobileMenu")
-      .addEventListener("click", () => {
-
-        document
-          .getElementById("sidebar")
-          .classList.toggle("open");
-
-      });
-
+    sidebarOverlay.addEventListener("click", closeMobileMenu);
 
     /*
       LOGOUT
     */
-
-    document
-      .getElementById("logoutButton")
-      .addEventListener("click", async () => {
-
-        try {
-
-          await signOut(auth);
-
-          window.location.href = "login.html";
-
-        } catch (error) {
-
-          console.error("Logout error:", error);
-
-        }
-
-      });
-
-
-    /*
-      AUTHENTICATION
-    */
-
-    onAuthStateChanged(auth, async (user) => {
-
-      if (!user) {
-
-        window.location.href = "login.html";
-
-        return;
-
-      }
-
-
-      document.getElementById("userEmail").textContent =
-        user.email || "";
-
-
-      document.getElementById("planEmail").textContent =
-        user.email || "—";
-
-
-      document.getElementById("settingsEmail").textContent =
-        user.email || "—";
-
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      const button = document.getElementById("logoutButton");
+      button.disabled = true;
+      button.textContent = "Signing out...";
 
       try {
+        await signOut(auth);
+        window.location.href = "login.html";
+      } catch (error) {
+        console.error("Logout error:", error);
+        button.disabled = false;
+        button.textContent = "↗  Sign Out";
+        alert("We could not sign you out. Please try again.");
+      }
+    });
 
-        const userRef =
-          doc(db, "users", user.uid);
+    /*
+      AUTHENTICATION AND ACCOUNT DATA
+    */
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
 
+      const email = user.email || "—";
 
-        const userSnapshot =
-          await getDoc(userRef);
+      document.getElementById("userEmail").textContent = email;
+      document.getElementById("planEmail").textContent = email;
+      document.getElementById("settingsEmail").textContent = email;
 
-
-        /*
-          NO FIRESTORE PROFILE
-        */
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const userSnapshot = await getDoc(userRef);
 
         if (!userSnapshot.exists()) {
+          document.getElementById("homePlan").textContent = "No plan found";
+          document.getElementById("homeCode").textContent = "—";
 
-          document.getElementById("homePlan").textContent =
-            "No plan found";
+          setStatus(
+            document.getElementById("coverageStatus"),
+            "Pending",
+            "pending"
+          );
 
+          document.getElementById("planName").textContent = "No plan found";
+          document.getElementById("planCode").textContent = "—";
+          document.getElementById("planPrice").textContent = "—";
+          document.getElementById("planStatus").textContent = "Pending";
+          document.getElementById("settingsStatus").textContent = "Account active";
 
-          document.getElementById("homeCode").textContent =
-            "—";
-
-
-          document.getElementById("coverageStatus").textContent =
-            "Pending";
-
-
-          document.getElementById("planName").textContent =
-            "No plan found";
-
-
-          document.getElementById("planCode").textContent =
-            "—";
-
-
-          document.getElementById("planStatus").textContent =
-            "Pending";
-
-
-          document.getElementById("settingsStatus").textContent =
-            "Account active";
-
-
-          document.getElementById("loadingScreen").style.display =
-            "none";
-
-
+          hideLoading();
           return;
-
         }
 
-
-        const data =
-          userSnapshot.data();
-
+        const data = userSnapshot.data();
 
         /*
           BLOCKED ACCOUNT CHECK
         */
-
         if (data.blocked === true) {
-
           alert(
             "Your account has been restricted. Please contact PrimeShield support."
           );
 
-
           await signOut(auth);
-
-
-          window.location.href =
-            "login.html";
-
-
+          window.location.href = "login.html";
           return;
-
         }
 
-
         /*
-          REGISTRATION CODE
-          
-          Supports both:
-          registrationCode
-          and planCode
+          REGISTRATION AND PLAN INFORMATION
         */
-
-        const registrationCode =
-          data.registrationCode
-            ? String(data.registrationCode).toUpperCase()
-            : (
-                data.planCode
-                  ? String(data.planCode).toUpperCase()
-                  : ""
-              );
-
+        const registrationCode = data.registrationCode
+          ? String(data.registrationCode).toUpperCase()
+          : data.planCode
+            ? String(data.planCode).toUpperCase()
+            : "";
 
         const planName =
+          data.planName ||
           planNames[registrationCode] ||
           "PrimeShield Plan";
 
-
         const planPrice =
-          planPrices[registrationCode] ||
-          "";
+          data.planPrice !== undefined && data.planPrice !== null
+            ? String(data.planPrice)
+            : planPrices[registrationCode] || "—";
 
-
-        /*
-          CREATED DATE
-        */
-
-        let createdDate = "—";
-
-
-        if (data.createdAt) {
-
-          if (
-            typeof data.createdAt.toDate === "function"
-          ) {
-
-            createdDate =
-              data.createdAt
-                .toDate()
-                .toLocaleDateString();
-
-          } else {
-
-            const date =
-              new Date(data.createdAt);
-
-
-            if (!isNaN(date.getTime())) {
-
-              createdDate =
-                date.toLocaleDateString();
-
-            }
-
-          }
-
-        }
-
+        const planDisplay = planPrice && planPrice !== "—"
+          ? `${planName} — ${planPrice}`
+          : planName;
 
         /*
-          30-DAY WAITING PERIOD
+          ACCOUNT CREATED DATE
         */
-
-        let coverageActive = true;
-
-
-        if (data.createdAt) {
-
-          let createdTime = null;
-
-
-          if (
-            typeof data.createdAt.toDate === "function"
-          ) {
-
-            createdTime =
-              data.createdAt
-                .toDate()
-                .getTime();
-
-          } else {
-
-            const parsedDate =
-              new Date(data.createdAt);
-
-
-            if (!isNaN(parsedDate.getTime())) {
-
-              createdTime =
-                parsedDate.getTime();
-
-            }
-
-          }
-
-
-          if (createdTime) {
-
-            const daysPassed =
-              (Date.now() - createdTime)
-              / (1000 * 60 * 60 * 24);
-
-
-            coverageActive =
-              daysPassed >= 30;
-
-          }
-
-        }
-
+        const createdDate = formatDate(data.createdAt);
 
         /*
-          DISPLAY PLAN
+          CONSERVATIVE COVERAGE STATUS
+          Account age alone does not activate contractual coverage.
+          A record must explicitly indicate active status and contain a verified payment flag.
         */
+        const rawCoverageStatus = String(
+          data.coverageStatus || data.subscriptionStatus || data.status || ""
+        ).toLowerCase();
 
-        document.getElementById("homePlan").textContent =
-          planPrice
-            ? `${planName} — ${planPrice}`
-            : planName;
+        const paymentVerified =
+          data.paymentVerified === true ||
+          data.paymentStatus === "COMPLETED" ||
+          data.paymentStatus === "completed" ||
+          data.paymentStatus === "paid";
 
+        const explicitlyActive =
+          ["active", "approved", "in_force"].includes(rawCoverageStatus) &&
+          paymentVerified;
 
+        const coverageText = explicitlyActive
+          ? "Active"
+          : rawCoverageStatus.includes("cancel")
+            ? "Cancelled"
+            : rawCoverageStatus.includes("expir")
+              ? "Expired"
+              : "Pending verification";
+        const statusType = explicitlyActive ? "active" : "pending";
+
+        /*
+          DISPLAY ACCOUNT INFORMATION
+        */
+        document.getElementById("homePlan").textContent = planDisplay;
         document.getElementById("homeCode").textContent =
           registrationCode || "—";
 
+        setStatus(
+          document.getElementById("coverageStatus"),
+          coverageText,
+          statusType
+        );
 
-        document.getElementById("planName").textContent =
-          planPrice
-            ? `${planName} — ${planPrice}`
-            : planName;
-
-
+        document.getElementById("planName").textContent = planName;
+        document.getElementById("planPrice").textContent = planPrice;
         document.getElementById("planCode").textContent =
           registrationCode || "—";
-
-
-        document.getElementById("createdDate").textContent =
-          createdDate;
-
-
-        document.getElementById("planStatus").textContent =
-          coverageActive
-            ? "Active"
-            : "Waiting Period";
-
-
-        document.getElementById("coverageStatus").textContent =
-          coverageActive
-            ? "Active"
-            : "Waiting Period";
-
+        document.getElementById("createdDate").textContent = createdDate;
+        document.getElementById("planStatus").textContent = coverageText;
 
         document.getElementById("settingsCode").textContent =
           registrationCode || "—";
-
-
         document.getElementById("settingsStatus").textContent =
-          coverageActive
-            ? "Active"
-            : "Waiting Period";
+          coverageText;
 
+        const showField = (id, value) => {
+          const element = document.getElementById(id);
+          if (element) {
+            element.textContent = value !== undefined && value !== null && String(value).trim()
+              ? String(value)
+              : "Not provided";
+          }
+        };
 
-        /*
-          HIDE LOADING SCREEN
-        */
-
-        document.getElementById("loadingScreen").style.display =
-          "none";
-
-
-      } catch (error) {
-
-        console.error(
-          "Error loading account:",
-          error
+        showField("vehicleYear", data.vehicleYear || data.year);
+        showField("vehicleMake", data.vehicleMake || data.make);
+        showField("vehicleModel", data.vehicleModel || data.model);
+        showField("vehicleVin", data.vin || data.vehicleVin);
+        showField("vehicleMileage", data.mileage || data.vehicleMileage);
+        showField("customerPaymentPlanPrice", planPrice);
+        showField(
+          "customerPaymentStatus",
+          paymentVerified ? "Marked verified in customer record" : "Not verified in customer record"
         );
 
+        hideLoading();
 
-        document.getElementById("loadingScreen").style.display =
-          "none";
+      } catch (error) {
+        console.error("Error loading account:", error);
+        hideLoading();
 
+        document.getElementById("homePlan").textContent =
+          "Unable to load plan";
+
+        setStatus(
+          document.getElementById("coverageStatus"),
+          "Unavailable",
+          "inactive"
+        );
+
+        document.getElementById("planStatus").textContent =
+          "Unable to load account status";
+
+        document.getElementById("settingsStatus").textContent =
+          "Unable to load account status";
       }
-
     });
-
   </script>
 
 </body>
 </html>
-```

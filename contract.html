@@ -1,34 +1,57 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
   <title>Coverage Agreement | PrimeShield</title>
 
   <style>
+    :root {
+      --black: #090909;
+      --dark: #111111;
+      --panel: #171717;
+      --panel-light: #1e1e1e;
+      --gold: #d6ad55;
+      --gold-light: #f0d58e;
+      --white: #ffffff;
+      --muted: #b8b8b8;
+      --border: rgba(214, 173, 85, 0.22);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background: #f5f7fa;
-      color: #1f2937;
+      background: var(--black);
+      color: var(--white);
       line-height: 1.7;
     }
 
+    a {
+      color: inherit;
+    }
+
     header {
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
+      background: rgba(9, 9, 9, 0.97);
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 1000;
+      backdrop-filter: blur(12px);
     }
 
     .navbar {
-      max-width: 1200px;
+      max-width: 1250px;
       margin: auto;
       padding: 16px 25px;
       display: flex;
@@ -40,141 +63,318 @@
     .logo {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       text-decoration: none;
-      color: #111827;
-      font-size: 21px;
+      color: var(--white);
+      font-size: 23px;
       font-weight: 800;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
     }
 
     .logo svg {
-      width: 42px;
-      height: 42px;
+      width: 43px;
+      height: 43px;
+    }
+
+    .logo span {
+      color: var(--gold);
     }
 
     nav {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 21px;
       flex-wrap: wrap;
     }
 
     nav a {
       text-decoration: none;
-      color: #374151;
-      font-size: 14px;
+      color: #d0d0d0;
+      font-size: 13px;
       font-weight: 600;
-      transition: 0.2s;
+      transition: color 0.2s;
     }
 
     nav a:hover,
     nav a.active {
-      color: #1769e0;
+      color: var(--gold);
     }
 
     .login-btn {
-      background: #1769e0;
-      color: white !important;
+      background: var(--gold);
+      color: #111 !important;
       padding: 10px 17px;
-      border-radius: 7px;
+      border-radius: 5px;
+      font-weight: 800;
     }
 
     .login-btn:hover {
-      background: #0f56bd;
+      background: var(--gold-light);
     }
 
     .page-hero {
-      background:
-        linear-gradient(rgba(8, 25, 50, 0.78), rgba(8, 25, 50, 0.78)),
-        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85")
-        center/cover no-repeat;
-      color: white;
+      position: relative;
+      min-height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      padding: 90px 20px;
+      padding: 75px 20px;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.88), rgba(0,0,0,.57)),
+        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85")
+        center 55% / cover no-repeat;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-content {
+      max-width: 800px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 16px;
     }
 
     .page-hero h1 {
-      font-size: 46px;
-      margin-bottom: 12px;
+      font-size: clamp(36px, 5vw, 55px);
+      line-height: 1.15;
+      margin-bottom: 17px;
+      letter-spacing: -1px;
+    }
+
+    .page-hero h1 span {
+      color: var(--gold);
     }
 
     .page-hero p {
-      font-size: 18px;
-      opacity: 0.9;
+      font-size: 17px;
+      color: #dedede;
+      max-width: 650px;
+      margin: auto;
+    }
+
+    .hero-line {
+      width: 65px;
+      height: 3px;
+      background: var(--gold);
+      margin: 25px auto 0;
     }
 
     .contract-container {
-      max-width: 950px;
-      margin: 55px auto;
-      padding: 0 20px;
+      max-width: 1050px;
+      margin: 65px auto;
+      padding: 0 22px;
+    }
+
+    .contract-header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .contract-header h2 {
+      font-size: 29px;
+      margin-bottom: 10px;
+    }
+
+    .contract-header h2 span {
+      color: var(--gold);
+    }
+
+    .contract-header p {
+      color: var(--muted);
+      font-size: 14px;
     }
 
     .contract-card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
+      background: linear-gradient(145deg, #171717, #101010);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 45px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 18px 55px rgba(0,0,0,.3);
     }
 
-    .contract-card h2 {
-      color: #111827;
-      font-size: 24px;
-      margin-bottom: 15px;
+    .notice {
+      background: rgba(214, 173, 85, .08);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 7px;
+      padding: 19px 21px;
+      margin-bottom: 35px;
     }
 
-    .contract-card h3 {
-      color: #1769e0;
-      font-size: 18px;
-      margin-top: 30px;
-      margin-bottom: 8px;
+    .notice strong {
+      display: block;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+      font-size: 15px;
     }
 
-    .contract-card p {
-      color: #4b5563;
-      margin-bottom: 18px;
+    .notice p {
+      color: #d0d0d0;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .contract-section {
+      padding: 25px 0;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+
+    .contract-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 13px;
+    }
+
+    .section-number {
+      width: 35px;
+      height: 35px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .contract-section h3 {
+      color: var(--gold);
+      font-size: 19px;
+    }
+
+    .contract-section p {
+      color: #c5c5c5;
+      font-size: 14px;
+      margin-bottom: 12px;
     }
 
     .coverage-list {
-      margin: 10px 0 20px 25px;
-      color: #4b5563;
+      list-style: none;
+      margin: 15px 0 5px 5px;
+      display: grid;
+      gap: 11px;
     }
 
     .coverage-list li {
-      margin-bottom: 8px;
+      position: relative;
+      padding-left: 27px;
+      color: #dedede;
+      font-size: 14px;
+    }
+
+    .coverage-list li::before {
+      content: "◆";
+      position: absolute;
+      left: 0;
+      top: 1px;
+      color: var(--gold);
+      font-size: 11px;
     }
 
     .agreement-box {
       margin-top: 35px;
-      padding: 25px;
-      background: #f0f6ff;
-      border-left: 4px solid #1769e0;
-      border-radius: 8px;
+      padding: 28px;
+      background: linear-gradient(135deg, rgba(214,173,85,.13), rgba(214,173,85,.035));
+      border: 1px solid var(--border);
+      border-radius: 9px;
     }
 
     .agreement-box strong {
-      color: #111827;
+      display: block;
+      color: var(--gold-light);
+      font-size: 17px;
+      margin-bottom: 9px;
+    }
+
+    .agreement-box p {
+      color: #d1d1d1;
+      font-size: 14px;
     }
 
     .contact-box {
       margin-top: 25px;
-      padding: 20px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
+      padding: 25px;
+      background: var(--panel-light);
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 9px;
+    }
+
+    .contact-box h3 {
+      color: var(--white);
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .contact-box p {
+      color: var(--muted);
+      font-size: 14px;
     }
 
     .contact-box a {
-      color: #1769e0;
+      color: var(--gold);
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
+    }
+
+    .contact-box a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-cta {
+      text-align: center;
+      padding: 48px 20px;
+      background: #111;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-cta h2 {
+      font-size: 25px;
+      margin-bottom: 10px;
+    }
+
+    .footer-cta p {
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-size: 14px;
+    }
+
+    .gold-link {
+      display: inline-block;
+      background: var(--gold);
+      color: #111;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .gold-link:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
     }
 
     footer {
-      background: #111827;
-      color: #d1d5db;
-      margin-top: 70px;
-      padding: 40px 20px;
+      background: #080808;
+      color: #d1d1d1;
+      padding: 42px 22px 20px;
+      border-top: 1px solid rgba(255,255,255,.08);
     }
 
     .footer-container {
@@ -182,59 +382,126 @@
       margin: auto;
       display: flex;
       justify-content: space-between;
-      gap: 30px;
+      gap: 35px;
       flex-wrap: wrap;
     }
 
     .footer-brand h3 {
-      color: white;
-      margin-bottom: 10px;
+      color: var(--gold);
+      font-size: 22px;
+      margin-bottom: 12px;
     }
 
     .footer-brand p {
-      max-width: 400px;
+      max-width: 410px;
       font-size: 14px;
+      color: #a9a9a9;
     }
 
     .footer-contact h4 {
-      color: white;
-      margin-bottom: 10px;
+      color: var(--white);
+      margin-bottom: 12px;
+      font-size: 15px;
     }
 
     .footer-contact p {
       font-size: 14px;
-      margin: 5px 0;
+      margin: 7px 0;
+      color: #bcbcbc;
     }
 
     .footer-contact a {
-      color: #d1d5db;
+      color: #c9c9c9;
       text-decoration: none;
     }
 
-    .copyright {
-      text-align: center;
-      border-top: 1px solid #374151;
-      margin-top: 30px;
-      padding-top: 20px;
-      font-size: 13px;
-      color: #9ca3af;
+    .footer-contact a:hover {
+      color: var(--gold);
     }
 
-    @media (max-width: 800px) {
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: #bcbcbc;
+      font-size: 13px;
+    }
+
+    .footer-links a:hover {
+      color: var(--gold);
+    }
+
+    .copyright {
+      max-width: 1200px;
+      margin: 32px auto 0;
+      text-align: center;
+      border-top: 1px solid #292929;
+      padding-top: 20px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    @media (max-width: 900px) {
       .navbar {
         flex-direction: column;
       }
 
       nav {
         justify-content: center;
+        gap: 14px 19px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .navbar {
+        padding: 15px;
       }
 
-      .page-hero h1 {
-        font-size: 36px;
+      nav {
+        gap: 12px;
+      }
+
+      nav a {
+        font-size: 12px;
+      }
+
+      .page-hero {
+        min-height: 290px;
+        padding: 60px 18px;
+      }
+
+      .page-hero p {
+        font-size: 15px;
+      }
+
+      .contract-container {
+        margin: 40px auto;
+        padding: 0 14px;
       }
 
       .contract-card {
-        padding: 25px;
+        padding: 23px 18px;
+      }
+
+      .contract-header h2 {
+        font-size: 24px;
+      }
+
+      .contract-section h3 {
+        font-size: 17px;
+      }
+
+      .agreement-box,
+      .contact-box {
+        padding: 20px;
+      }
+
+      .footer-container {
+        flex-direction: column;
       }
     }
   </style>
@@ -242,31 +509,19 @@
 
 <body>
 
-  <!-- HEADER -->
   <header>
     <div class="navbar">
 
       <a href="index.html" class="logo">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
-            fill="#1769e0"
-          />
-          <path
-            d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
-            fill="#ffffff"
-          />
-          <text
-            x="50"
-            y="58"
-            text-anchor="middle"
-            font-size="25"
-            font-weight="bold"
-            fill="#1769e0"
-          >PS</text>
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
+                fill="#d6ad55"/>
+          <path d="M50 15 L79 27 V48 C79 66 67 79 50 86 C33 79 21 66 21 48 V27 Z"
+                fill="#111111"/>
+          <text x="50" y="59" text-anchor="middle" font-size="25"
+                font-weight="bold" fill="#f0d58e">PS</text>
         </svg>
-
-        PrimeShield
+        Prime<span>Shield</span>
       </a>
 
       <nav>
@@ -283,134 +538,182 @@
     </div>
   </header>
 
-
-  <!-- HERO -->
   <section class="page-hero">
-    <h1>Coverage Agreement</h1>
-    <p>Important information about your PrimeShield vehicle protection.</p>
+    <div class="hero-content">
+      <span class="eyebrow">PrimeShield Protection</span>
+      <h1>Coverage <span>Agreement</span></h1>
+      <p>Understand the general information, responsibilities, and conditions associated with your vehicle protection plan.</p>
+      <div class="hero-line"></div>
+    </div>
   </section>
 
-
-  <!-- CONTRACT -->
   <main class="contract-container">
+
+    <div class="contract-header">
+      <span class="eyebrow">Important Information</span>
+      <h2>PrimeShield Vehicle <span>Protection</span></h2>
+      <p>Please review the information below before purchasing a plan.</p>
+    </div>
 
     <div class="contract-card">
 
-      <h2>PrimeShield Vehicle Protection Agreement</h2>
-
-      <p>
-        This agreement describes the general coverage terms associated with
-        a PrimeShield vehicle protection plan. Customers should review the
-        applicable plan terms before purchasing coverage.
-      </p>
-
-
-      <h3>Covered Components</h3>
-
-      <p>
-        Subject to the selected plan and applicable terms, coverage may
-        include failures of covered vehicle components caused by qualifying
-        mechanical or electrical defects.
-      </p>
-
-      <ul class="coverage-list">
-        <li>Engine components</li>
-        <li>Transmission components</li>
-        <li>Factory-installed electrical components</li>
-      </ul>
-
-
-      <h3>Exclusions</h3>
-
-      <p>
-        Coverage does not apply to conditions or damage resulting from
-        accidents, misuse, neglect, or normal wear and tear, subject to
-        the applicable terms of the selected plan.
-      </p>
-
-
-      <h3>Claims</h3>
-
-      <p>
-        All claims are subject to review and approval. Customers may be
-        required to provide information about the vehicle, the issue being
-        reported, and any applicable repair documentation.
-      </p>
-
-
-      <h3>Customer Responsibilities</h3>
-
-      <p>
-        Customers are responsible for maintaining their vehicle according
-        to the manufacturer's recommended maintenance requirements and for
-        providing accurate information when purchasing coverage or submitting
-        a claim.
-      </p>
-
-
-      <div class="agreement-box">
-        <strong>Customer Agreement</strong>
-
-        <p style="margin-top: 10px; margin-bottom: 0;">
-          By purchasing a PrimeShield plan, the customer acknowledges that
-          they have reviewed and agreed to the applicable coverage terms,
-          conditions, limitations, and exclusions.
+      <div class="notice">
+        <strong>Important coverage notice</strong>
+        <p>
+          This page provides a general overview only. It is not a substitute
+          for the actual vehicle service contract or coverage documents.
+          The specific contract issued to the customer controls coverage,
+          limitations, exclusions, and claim decisions.
         </p>
       </div>
 
+      <section class="contract-section">
+        <div class="section-heading">
+          <span class="section-number">01</span>
+          <h3>PrimeShield Vehicle Protection Agreement</h3>
+        </div>
+        <p>
+          This page describes general information associated with PrimeShield
+          vehicle protection plans. Customers should carefully review the
+          applicable plan documents and contract terms before purchasing
+          coverage.
+        </p>
+      </section>
+
+      <section class="contract-section">
+        <div class="section-heading">
+          <span class="section-number">02</span>
+          <h3>Covered Components</h3>
+        </div>
+        <p>
+          Subject to the selected plan and its applicable contract terms,
+          coverage may include qualifying mechanical or electrical failures
+          involving covered vehicle components.
+        </p>
+        <ul class="coverage-list">
+          <li>Eligible engine components</li>
+          <li>Eligible transmission components</li>
+          <li>Eligible factory-installed electrical components</li>
+        </ul>
+        <p>
+          The actual components, coverage limits, conditions, and eligibility
+          requirements depend on the specific contract purchased.
+        </p>
+      </section>
+
+      <section class="contract-section">
+        <div class="section-heading">
+          <span class="section-number">03</span>
+          <h3>Exclusions and Limitations</h3>
+        </div>
+        <p>
+          Coverage may not apply to certain conditions or damage, including
+          accidents, misuse, neglect, or normal wear and tear, depending on
+          the applicable contract.
+        </p>
+        <p>
+          Customers should consult their issued contract for the complete
+          list of exclusions, limitations, waiting periods, and conditions.
+        </p>
+      </section>
+
+      <section class="contract-section">
+        <div class="section-heading">
+          <span class="section-number">04</span>
+          <h3>Claims and Repair Authorization</h3>
+        </div>
+        <p>
+          All claims are subject to review under the applicable contract.
+          Customers may be required to provide vehicle information, details
+          about the reported issue, maintenance records, and repair
+          documentation.
+        </p>
+        <p>
+          Customers should follow the claims procedure in their contract
+          before authorizing repairs. Submitting a claim does not guarantee
+          approval or payment.
+        </p>
+      </section>
+
+      <section class="contract-section">
+        <div class="section-heading">
+          <span class="section-number">05</span>
+          <h3>Customer Responsibilities</h3>
+        </div>
+        <p>
+          Customers are responsible for maintaining their vehicles according
+          to manufacturer recommendations, providing accurate information
+          when purchasing coverage, and following the requirements described
+          in their applicable contract.
+        </p>
+      </section>
+
+      <div class="agreement-box">
+        <strong>Customer Acknowledgment</strong>
+        <p>
+          Purchasing a PrimeShield plan is subject to the terms and conditions
+          of the specific contract issued to the customer. Customers should
+          review all applicable coverage terms, conditions, limitations,
+          exclusions, and responsibilities before completing a purchase.
+        </p>
+      </div>
 
       <div class="contact-box">
-        <strong>Questions about your agreement?</strong>
-
-        <p style="margin-top: 8px; margin-bottom: 0;">
+        <h3>Questions about your agreement?</h3>
+        <p>
+          Our team can help direct you to the appropriate information.
+          Contact us through the details below.
+        </p>
+        <p style="margin-top: 12px;">
           Email:
-          <a href="mailto:ccsolutions133@gmail.com">
-            ccsolutions133@gmail.com
-          </a>
-          <br>
-
+          <a href="mailto:ccsolutions133@gmail.com">ccsolutions133@gmail.com</a>
+        </p>
+        <p>
           Phone:
-          <a href="tel:+50557738419">
-            +505 57738419
-          </a>
+          <a href="tel:+50557738419">+505 57738419</a>
         </p>
       </div>
 
     </div>
-
   </main>
 
+  <section class="footer-cta">
+    <h2>Explore Your Protection Options</h2>
+    <p>Review the available PrimeShield plans and their applicable details.</p>
+    <a href="plans.html" class="gold-link">View Protection Plans</a>
+  </section>
 
-  <!-- FOOTER -->
   <footer>
-
     <div class="footer-container">
 
       <div class="footer-brand">
         <h3>PrimeShield</h3>
-
         <p>
-          Vehicle protection plans designed to help provide coverage
-          and support when you need it.
+          Vehicle protection information and plan options designed to help
+          customers understand their available coverage choices.
         </p>
       </div>
 
       <div class="footer-contact">
-
         <h4>Contact</h4>
-
         <p>
           <a href="mailto:ccsolutions133@gmail.com">
             ccsolutions133@gmail.com
           </a>
         </p>
-
         <p>
           <a href="tel:+50586475926">
             +505 8647 5926
           </a>
         </p>
+      </div>
 
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="plans.html">Protection Plans</a>
+        <a href="contract.html">Coverage Agreement</a>
+        <a href="terms.html">Terms & Conditions</a>
+        <a href="contact.html">Contact Us</a>
       </div>
 
     </div>
@@ -418,7 +721,6 @@
     <div class="copyright">
       © 2026 PrimeShield. All rights reserved.
     </div>
-
   </footer>
 
 </body>

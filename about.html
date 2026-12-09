@@ -1,12 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>About Us | PrimeShield</title>
+<meta name="description" content="Learn about PrimeShield, our commitment to vehicle protection, transparency, and customer service.">
 
 <style>
+:root {
+    --black: #080a0d;
+    --dark: #101318;
+    --dark-card: #151a20;
+    --gold: #c9a45c;
+    --gold-light: #e5c783;
+    --white: #ffffff;
+    --muted: #aab0ba;
+    --border: rgba(201,164,92,.22);
+}
 
 * {
     margin: 0;
@@ -15,188 +26,217 @@
     font-family: Arial, Helvetica, sans-serif;
 }
 
-body {
-    background: #f5f7fa;
-    color: #172033;
-    line-height: 1.6;
+html {
+    scroll-behavior: smooth;
 }
 
-/* =========================
-   HEADER
-========================= */
+body {
+    background: var(--black);
+    color: var(--white);
+    line-height: 1.7;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* HEADER */
 
 header {
-    background: #ffffff;
-
-    border-bottom: 1px solid #e5e7eb;
-
+    background: rgba(8,10,13,.97);
+    border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
-
     z-index: 1000;
+    backdrop-filter: blur(12px);
 }
 
 .navbar {
-    max-width: 1200px;
-
+    max-width: 1250px;
     margin: auto;
-
-    padding: 14px 25px;
-
+    padding: 15px 25px;
     display: flex;
-
-    align-items: center;
-
     justify-content: space-between;
-
-    gap: 20px;
+    align-items: center;
+    gap: 25px;
 }
-
-/* =========================
-   LOGO
-========================= */
 
 .logo-container {
     display: flex;
-
     align-items: center;
-
-    gap: 10px;
-
-    text-decoration: none;
-
-    color: #0b2545;
-
-    font-size: 22px;
-
-    font-weight: bold;
+    gap: 11px;
+    color: var(--white);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: .5px;
 }
 
 .logo {
-    width: 45px;
-    height: 50px;
+    width: 43px;
+    height: 49px;
 }
 
-/* =========================
-   NAVIGATION
-========================= */
+.logo-container span {
+    color: var(--gold-light);
+}
 
 nav {
     display: flex;
-
     align-items: center;
-
     flex-wrap: wrap;
-
-    gap: 5px;
+    gap: 7px;
 }
 
 nav a {
-    text-decoration: none;
-
-    color: #334155;
-
+    color: #d0d2d6;
+    font-size: 14px;
     font-weight: 600;
-
     padding: 10px 13px;
-
-    border-radius: 8px;
-
-    transition: 0.2s;
+    border-radius: 5px;
+    transition: .25s;
 }
 
 nav a:hover,
 nav a.active {
-    background: #eaf3fb;
-
-    color: #1261a0;
+    color: var(--gold-light);
+    background: rgba(201,164,92,.09);
 }
 
 .login-btn {
-    background: #1261a0;
-
-    color: white !important;
+    border: 1px solid var(--gold);
+    color: var(--gold-light) !important;
+    padding: 10px 17px;
 }
 
 .login-btn:hover {
-    background: #0b4f88 !important;
+    background: var(--gold) !important;
+    color: var(--black) !important;
 }
 
-/* =========================
-   PAGE HERO
-========================= */
+/* HERO */
 
 .page-hero {
-    background:
-        linear-gradient(
-            135deg,
-            #0b2545,
-            #1261a0
-        );
-
-    color: white;
-
+    position: relative;
+    overflow: hidden;
     text-align: center;
+    padding: 105px 20px 100px;
+    background:
+        radial-gradient(ellipse at 50% 100%, rgba(201,164,92,.16), transparent 55%),
+        linear-gradient(135deg, #11151b, #080a0d 70%);
+    border-bottom: 1px solid var(--border);
+}
 
-    padding: 75px 20px;
+.page-hero::before {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgba(201,164,92,.12);
+    border-radius: 50%;
+    top: -180px;
+    left: calc(50% - 150px);
+}
+
+.hero-label {
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
 }
 
 .page-hero h1 {
-    font-size: 46px;
+    font-size: clamp(38px, 6vw, 60px);
+    line-height: 1.15;
+    margin-bottom: 20px;
+}
 
-    margin-bottom: 10px;
+.page-hero h1 span {
+    color: var(--gold-light);
 }
 
 .page-hero p {
-    color: #dbeafe;
-
-    font-size: 18px;
+    color: var(--muted);
+    max-width: 650px;
+    margin: auto;
+    font-size: 17px;
 }
 
-/* =========================
-   CONTENT
-========================= */
+/* MAIN CONTENT */
 
 .section {
     max-width: 1200px;
-
     margin: auto;
-
-    padding: 75px 25px;
+    padding: 85px 25px;
 }
 
-.about-content {
-    max-width: 900px;
+.section-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
 
+.section-heading .eyebrow {
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.section-heading h2 {
+    font-size: clamp(28px, 4vw, 40px);
+}
+
+.section-heading h2 span {
+    color: var(--gold-light);
+}
+
+.section-heading p {
+    color: var(--muted);
+    margin: 12px auto 0;
+    max-width: 650px;
+}
+
+/* STORY CARDS */
+
+.about-content {
+    max-width: 1000px;
     margin: auto;
 }
 
 .about-card {
-    background: white;
-
-    padding: 40px;
-
-    border-radius: 17px;
-
-    border: 1px solid #e2e8f0;
-
-    box-shadow:
-        0 12px 35px rgba(15,35,60,0.08);
-
+    background: linear-gradient(145deg, #171c23, #101318);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 42px;
     margin-bottom: 25px;
+    transition: .3s;
+}
+
+.about-card:hover {
+    border-color: rgba(201,164,92,.55);
+    transform: translateY(-3px);
+}
+
+.card-label {
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 12px;
 }
 
 .about-card h2 {
-    color: #0b2545;
-
     font-size: 28px;
-
-    margin-bottom: 15px;
+    margin-bottom: 18px;
+    color: var(--white);
 }
 
 .about-card p {
-    color: #475569;
-
+    color: var(--muted);
     margin-bottom: 15px;
 }
 
@@ -204,576 +244,384 @@ nav a.active {
     margin-bottom: 0;
 }
 
-/* =========================
-   VALUES
-========================= */
+/* VALUES */
 
 .values {
     display: grid;
-
-    grid-template-columns:
-        repeat(3, 1fr);
-
-    gap: 25px;
-
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
     margin-top: 25px;
 }
 
 .value-card {
-    background: white;
-
-    border: 1px solid #e2e8f0;
-
-    border-radius: 15px;
-
-    padding: 30px;
-
+    background: var(--dark-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 35px 27px;
     text-align: center;
+    transition: .3s;
+}
 
-    box-shadow:
-        0 10px 30px rgba(15,35,60,0.07);
+.value-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+    background: #191e25;
 }
 
 .value-icon {
-    width: 55px;
-
-    height: 55px;
-
-    margin: 0 auto 15px;
-
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 20px;
+    border: 1px solid var(--gold);
     border-radius: 50%;
-
-    background: #eaf3fb;
-
-    color: #1261a0;
-
+    color: var(--gold-light);
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
     font-size: 25px;
-
-    font-weight: bold;
 }
 
 .value-card h3 {
-    color: #0b2545;
-
-    margin-bottom: 10px;
+    color: var(--gold-light);
+    font-size: 19px;
+    margin-bottom: 12px;
 }
 
 .value-card p {
-    color: #64748b;
-
-    font-size: 15px;
+    color: var(--muted);
+    font-size: 14px;
 }
 
-/* =========================
-   CONTACT BOX
-========================= */
+/* CONTACT SECTION */
 
 .contact-box {
-    background:
-        linear-gradient(
-            135deg,
-            #0b2545,
-            #1261a0
-        );
-
-    color: white;
-
-    padding: 40px;
-
-    border-radius: 17px;
-
+    max-width: 1000px;
+    margin: 75px auto 0;
+    padding: 55px 35px;
     text-align: center;
+    border: 1px solid var(--gold);
+    border-radius: 13px;
+    background:
+        radial-gradient(ellipse at center, rgba(201,164,92,.12), transparent 70%),
+        #11151b;
+}
 
-    margin-top: 25px;
+.contact-box .eyebrow {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: bold;
+    margin-bottom: 12px;
 }
 
 .contact-box h2 {
-    margin-bottom: 10px;
+    font-size: 32px;
+    margin-bottom: 12px;
 }
 
 .contact-box p {
-    color: #dbeafe;
+    color: var(--muted);
+    margin-bottom: 8px;
 }
 
-.contact-box a {
-    color: white;
-
-    font-weight: bold;
-
-    text-decoration: none;
+.contact-box a:not(.contact-button) {
+    color: var(--gold-light);
+    font-weight: 600;
 }
 
-.contact-box a:hover {
-    text-decoration: underline;
+.contact-button {
+    display: inline-block;
+    margin-top: 23px;
+    padding: 14px 30px;
+    background: var(--gold);
+    color: var(--black);
+    border-radius: 5px;
+    font-weight: 800;
+    transition: .25s;
 }
 
-/* =========================
-   FOOTER
-========================= */
+.contact-button:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+}
+
+/* FOOTER */
 
 footer {
-    background: #0b2545;
-
-    color: #dbe5ef;
-
-    margin-top: 40px;
+    background: #050607;
+    border-top: 1px solid var(--border);
+    margin-top: 35px;
 }
 
 .footer-container {
     max-width: 1200px;
-
     margin: auto;
-
-    padding: 40px 25px;
-
-    display: flex;
-
-    justify-content: space-between;
-
-    gap: 30px;
-
-    flex-wrap: wrap;
+    padding: 55px 25px 30px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
 }
 
 .footer-container h3 {
-    color: white;
-
-    margin-bottom: 10px;
+    color: var(--gold-light);
+    margin-bottom: 15px;
+    font-size: 17px;
 }
 
+.footer-container p,
 .footer-container a {
-    color: #dbeafe;
-
-    text-decoration: none;
-}
-
-.footer-container a:hover {
-    text-decoration: underline;
-}
-
-.copyright {
-    width: 100%;
-
-    border-top: 1px solid rgba(255,255,255,0.15);
-
-    padding-top: 20px;
-
-    color: #94a3b8;
-
+    color: var(--muted);
     font-size: 14px;
 }
 
-/* =========================
-   MOBILE
-========================= */
+.footer-container a:hover {
+    color: var(--gold-light);
+}
+
+.footer-container p a {
+    display: inline-block;
+    margin-bottom: 9px;
+}
+
+.copyright {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgba(255,255,255,.1);
+    padding-top: 22px;
+    color: #777e89;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* MOBILE */
 
 @media (max-width: 850px) {
-
     .navbar {
         flex-direction: column;
+        gap: 15px;
     }
 
     nav {
         justify-content: center;
     }
 
-    .page-hero h1 {
-        font-size: 38px;
-    }
-
-    .about-card {
-        padding: 28px;
+    nav a {
+        font-size: 13px;
+        padding: 8px 10px;
     }
 
     .values {
         grid-template-columns: 1fr;
     }
 
+    .footer-container {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-container > div:first-child {
+        grid-column: 1 / -1;
+    }
 }
 
+@media (max-width: 520px) {
+    .page-hero {
+        padding: 75px 20px;
+    }
+
+    .section {
+        padding: 60px 18px;
+    }
+
+    .about-card {
+        padding: 27px 23px;
+    }
+
+    .contact-box {
+        padding: 38px 20px;
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .footer-container > div:first-child {
+        grid-column: auto;
+    }
+
+    .copyright {
+        grid-column: auto;
+    }
+}
 </style>
 </head>
 
-
 <body>
 
-
-<!-- =========================
-     HEADER / NAVIGATION
-========================= -->
-
 <header>
+    <div class="navbar">
 
-<div class="navbar">
+        <a href="index.html" class="logo-container">
+            <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 115">
+                <path d="M50 4L91 18V52C91 79 75 99 50 111C25 99 9 79 9 52V18L50 4Z" fill="#c9a45c"/>
+                <path d="M50 12L82 23V52C82 73 71 90 50 101C29 90 18 73 18 52V23L50 12Z" fill="#080a0d"/>
+                <path d="M50 25C40 34 32 38 25 40V52C25 67 33 79 50 89C67 79 75 67 75 52V40C68 38 60 34 50 25Z" fill="#c9a45c"/>
+                <text x="50" y="66" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#080a0d">PS</text>
+            </svg>
+            Prime<span>Shield</span>
+        </a>
 
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="plans.html">Plans</a>
+            <a href="testimonials.html">Reviews</a>
+            <a href="about.html" class="active">About</a>
+            <a href="terms.html">Terms</a>
+            <a href="contact.html">Contact</a>
+            <a href="login.html" class="login-btn">Customer Login</a>
+        </nav>
 
-<a href="index.html"
-   class="logo-container">
-
-
-<svg class="logo"
-     xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 100 115">
-
-    <path
-        d="M50 4L91 18V52C91 79 75 99 50 111C25 99 9 79 9 52V18L50 4Z"
-        fill="#1261a0"/>
-
-    <path
-        d="M50 12L82 23V52C82 73 71 90 50 101C29 90 18 73 18 52V23L50 12Z"
-        fill="white"/>
-
-    <path
-        d="M50 25C40 34 32 38 25 40V52C25 67 33 79 50 89C67 79 75 67 75 52V40C68 38 60 34 50 25Z"
-        fill="#0b2545"/>
-
-    <text
-        x="50"
-        y="66"
-        text-anchor="middle"
-        font-family="Arial"
-        font-size="24"
-        font-weight="800"
-        fill="white">
-
-        PS
-
-    </text>
-
-</svg>
-
-
-PrimeShield
-
-</a>
-
-
-<nav>
-
-<a href="index.html">
-Home
-</a>
-
-<a href="plans.html">
-Plans
-</a>
-
-<a href="testimonials.html">
-Reviews
-</a>
-
-<a href="about.html"
-   class="active">
-
-About
-
-</a>
-
-<a href="terms.html">
-Terms
-</a>
-
-<a href="contact.html">
-Contact
-</a>
-
-<a href="login.html"
-   class="login-btn">
-
-Customer Login
-
-</a>
-
-</nav>
-
-</div>
-
+    </div>
 </header>
 
-
-<!-- =========================
-     PAGE HERO
-========================= -->
-
 <section class="page-hero">
-
-<h1>
-About PrimeShield
-</h1>
-
-<p>
-Vehicle protection focused on dependable customer service.
-</p>
-
+    <div class="hero-label">Get to Know Us</div>
+    <h1>About <span>PrimeShield</span></h1>
+    <p>Vehicle protection focused on dependable customer service, transparency, and a straightforward ownership experience.</p>
 </section>
-
-
-<!-- =========================
-     ABOUT
-========================= -->
 
 <section class="section">
 
-<div class="about-content">
+    <div class="section-heading">
+        <div class="eyebrow">Who We Are</div>
+        <h2>Our Mission & <span>Commitment</span></h2>
+        <p>Our focus is to make understanding and managing vehicle protection plans easier for our customers.</p>
+    </div>
 
+    <div class="about-content">
 
-<div class="about-card">
+        <div class="about-card">
+            <div class="card-label">01 / Our Purpose</div>
+            <h2>Our Mission</h2>
+            <p>
+                PrimeShield provides vehicle protection plans intended
+                to help customers manage eligible repair costs and
+                access support when they need it.
+            </p>
+            <p>
+                We focus on clear plan information, accessible customer
+                support, and a straightforward customer experience.
+            </p>
+        </div>
 
-<h2>
-Our Mission
-</h2>
+        <div class="about-card">
+            <div class="card-label">02 / Our Promise</div>
+            <h2>Our Commitment</h2>
+            <p>
+                We believe customers should have a clear understanding
+                of their vehicle protection plan before making a purchase.
+                That's why PrimeShield provides information about
+                available plans, coverage terms, customer support,
+                and account access.
+            </p>
+            <p>
+                Our goal is to make the customer experience simple,
+                organized, and easy to navigate.
+            </p>
+        </div>
 
-<p>
-PrimeShield provides vehicle protection plans intended
-to help customers manage eligible repair costs and
-access support when they need it.
-</p>
+    </div>
 
-<p>
-We focus on clear plan information, accessible customer
-support, and a straightforward customer experience.
-</p>
+    <div class="section-heading" style="margin-top:75px;">
+        <div class="eyebrow">What Matters to Us</div>
+        <h2>The Values Behind <span>PrimeShield</span></h2>
+        <p>Our approach is built around three important principles.</p>
+    </div>
 
-</div>
+    <div class="values">
 
+        <div class="value-card">
+            <div class="value-icon">✓</div>
+            <h3>Transparency</h3>
+            <p>
+                We provide customers with plan information and
+                coverage terms so they can review the details
+                of their protection.
+            </p>
+        </div>
 
-<div class="about-card">
+        <div class="value-card">
+            <div class="value-icon">★</div>
+            <h3>Customer Service</h3>
+            <p>
+                We aim to provide customers with accessible support
+                when they have questions about their plans.
+            </p>
+        </div>
 
-<h2>
-Our Commitment
-</h2>
+        <div class="value-card">
+            <div class="value-icon">◆</div>
+            <h3>Protection</h3>
+            <p>
+                Our plans are designed to provide protection for
+                eligible vehicle repairs according to the applicable
+                plan terms.
+            </p>
+        </div>
 
-<p>
-We believe customers should have a clear understanding
-of their vehicle protection plan before making a purchase.
-That's why PrimeShield provides information about
-available plans, coverage terms, customer support,
-and account access.
-</p>
+    </div>
 
-<p>
-Our goal is to make the customer experience simple,
-organized, and easy to navigate.
-</p>
+    <div class="contact-box">
+        <div class="eyebrow">We're Here to Help</div>
+        <h2>Need Assistance?</h2>
+        <p>Our team is available to help with questions about</p>
+        <p>PrimeShield plans and customer services.</p>
 
-</div>
+        <p style="margin-top:22px;">
+            Email:
+            <a href="mailto:ccsolutions133@gmail.com">ccsolutions133@gmail.com</a>
+        </p>
 
+        <p>
+            Phone:
+            <a href="tel:+50557738419">+505 57738419</a>
+        </p>
 
-<!-- =========================
-     VALUES
-========================= -->
-
-<div class="values">
-
-
-<div class="value-card">
-
-<div class="value-icon">
-✓
-</div>
-
-<h3>
-Transparency
-</h3>
-
-<p>
-We provide customers with plan information and
-coverage terms so they can review the details
-of their protection.
-</p>
-
-</div>
-
-
-<div class="value-card">
-
-<div class="value-icon">
-★
-</div>
-
-<h3>
-Customer Service
-</h3>
-
-<p>
-We aim to provide customers with accessible support
-when they have questions about their plans.
-</p>
-
-</div>
-
-
-<div class="value-card">
-
-<div class="value-icon">
-◆
-</div>
-
-<h3>
-Protection
-</h3>
-
-<p>
-Our plans are designed to provide protection for
-eligible vehicle repairs according to the applicable
-plan terms.
-</p>
-
-</div>
-
-
-</div>
-
-
-<!-- =========================
-     CONTACT
-========================= -->
-
-<div class="contact-box">
-
-<h2>
-Need Assistance?
-</h2>
-
-<p>
-Our team is available to help with questions about
-PrimeShield plans and customer services.
-</p>
-
-<p style="margin-top:15px;">
-
-Email:
-<a href="mailto:ccsolutions133@gmail.com">
-ccsolutions133@gmail.com
-</a>
-
-</p>
-
-<p>
-
-Phone:
-<a href="tel:+50557738419">
-+505 57738419
-</a>
-
-</p>
-
-<a
-href="contact.html"
-style="
-display:inline-block;
-margin-top:20px;
-background:white;
-color:#0b2545;
-padding:12px 22px;
-border-radius:8px;
-font-weight:bold;
-text-decoration:none;
-">
-
-Contact Us
-
-</a>
-
-</div>
-
-
-</div>
+        <a href="contact.html" class="contact-button">Contact Us</a>
+    </div>
 
 </section>
 
-
-<!-- =========================
-     FOOTER
-========================= -->
-
 <footer>
+    <div class="footer-container">
 
-<div class="footer-container">
+        <div>
+            <h3>PrimeShield</h3>
+            <p>Vehicle protection and warranty services.</p>
+        </div>
 
+        <div>
+            <h3>Contact</h3>
+            <p>
+                <a href="mailto:ccsolutions133@gmail.com">ccsolutions133@gmail.com</a><br>
+                <a href="tel:+50557738419">+505 57738419</a>
+            </p>
+        </div>
 
-<div>
+        <div>
+            <h3>Customer</h3>
+            <p>
+                <a href="plans.html">Coverage Plans</a><br>
+                <a href="login.html">Customer Login</a><br>
+                <a href="terms.html">Terms & Conditions</a>
+            </p>
+        </div>
 
-<h3>
-PrimeShield
-</h3>
+        <div class="copyright">
+            © 2026 PrimeShield. All rights reserved.
+        </div>
 
-<p>
-Vehicle protection and warranty services.
-</p>
-
-</div>
-
-
-<div>
-
-<h3>
-Contact
-</h3>
-
-<p>
-
-<a href="mailto:ccsolutions133@gmail.com">
-ccsolutions133@gmail.com
-</a>
-
-<br><br>
-
-<a href="tel:+50557738419">
-+505 57738419
-</a>
-
-</p>
-
-</div>
-
-
-<div>
-
-<h3>
-Customer
-</h3>
-
-<p>
-
-<a href="plans.html">
-Coverage Plans
-</a>
-
-<br>
-
-<a href="login.html">
-Customer Login
-</a>
-
-<br>
-
-<a href="terms.html">
-Terms & Conditions
-</a>
-
-</p>
-
-</div>
-
-
-<div class="copyright">
-
-© 2026 PrimeShield. All rights reserved.
-
-</div>
-
-
-</div>
-
+    </div>
 </footer>
-
 
 </body>
 </html>

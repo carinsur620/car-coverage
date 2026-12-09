@@ -1,12 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Customer Reviews | PrimeShield</title>
+<meta name="description" content="Explore customer feedback and share your experience with PrimeShield vehicle protection.">
 
 <style>
+:root {
+    --black: #080a0d;
+    --dark: #101318;
+    --card: #151a20;
+    --gold: #c9a45c;
+    --gold-light: #e5c783;
+    --white: #fff;
+    --muted: #aab0ba;
+    --border: rgba(201,164,92,.22);
+}
 
 * {
     margin: 0;
@@ -15,863 +26,599 @@
     font-family: Arial, Helvetica, sans-serif;
 }
 
+html { scroll-behavior: smooth; }
+
 body {
-    background: #f5f7fa;
-    color: #172033;
-    line-height: 1.6;
+    background: var(--black);
+    color: var(--white);
+    line-height: 1.7;
 }
 
-/* =========================
-   HEADER
-========================= */
+a { text-decoration: none; }
+
+/* HEADER */
 
 header {
-    background: #ffffff;
-    border-bottom: 1px solid #e5e7eb;
-
+    background: rgba(8,10,13,.97);
+    border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
-
     z-index: 1000;
+    backdrop-filter: blur(12px);
 }
 
 .navbar {
-    max-width: 1200px;
+    max-width: 1250px;
     margin: auto;
-
-    padding: 14px 25px;
-
+    padding: 15px 25px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-
-    gap: 20px;
+    align-items: center;
+    gap: 25px;
 }
-
-/* LOGO */
 
 .logo-container {
     display: flex;
     align-items: center;
-    gap: 10px;
-
-    text-decoration: none;
-
-    color: #0b2545;
-
-    font-size: 22px;
-    font-weight: bold;
+    gap: 11px;
+    color: var(--white);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: .5px;
 }
 
-.logo {
-    width: 45px;
-    height: 50px;
-}
+.logo-container span { color: var(--gold-light); }
 
-/* NAVIGATION */
+.logo { width: 43px; height: 49px; }
 
 nav {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-
-    gap: 5px;
+    gap: 7px;
 }
 
 nav a {
-    text-decoration: none;
-
-    color: #334155;
-
+    color: #d0d2d6;
+    font-size: 14px;
     font-weight: 600;
-
     padding: 10px 13px;
-
-    border-radius: 8px;
-
-    transition: 0.2s;
+    border-radius: 5px;
+    transition: .25s;
 }
 
 nav a:hover,
 nav a.active {
-    background: #eaf3fb;
-    color: #1261a0;
+    color: var(--gold-light);
+    background: rgba(201,164,92,.09);
 }
 
 .login-btn {
-    background: #1261a0;
-    color: white !important;
+    border: 1px solid var(--gold);
+    color: var(--gold-light) !important;
 }
 
-/* =========================
-   PAGE HERO
-========================= */
+.login-btn:hover {
+    background: var(--gold) !important;
+    color: var(--black) !important;
+}
+
+/* HERO */
 
 .page-hero {
-    background:
-        linear-gradient(
-            135deg,
-            #0b2545,
-            #1261a0
-        );
-
-    color: white;
-
+    position: relative;
+    overflow: hidden;
     text-align: center;
+    padding: 100px 20px;
+    background:
+        radial-gradient(ellipse at 50% 100%, rgba(201,164,92,.16), transparent 55%),
+        linear-gradient(135deg, #11151b, #080a0d 70%);
+    border-bottom: 1px solid var(--border);
+}
 
-    padding: 75px 20px;
+.page-hero::before {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgba(201,164,92,.12);
+    border-radius: 50%;
+    top: -180px;
+    left: calc(50% - 150px);
+}
+
+.hero-label {
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
 }
 
 .page-hero h1 {
-    font-size: 46px;
-
-    margin-bottom: 10px;
+    font-size: clamp(38px, 6vw, 58px);
+    line-height: 1.15;
+    margin-bottom: 18px;
 }
+
+.page-hero h1 span { color: var(--gold-light); }
 
 .page-hero p {
-    color: #dbeafe;
-
-    font-size: 18px;
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 650px;
+    margin: auto;
 }
 
-/* =========================
-   MAIN SECTION
-========================= */
+/* GENERAL SECTION */
 
 .section {
     max-width: 1200px;
-
     margin: auto;
-
-    padding: 75px 25px;
+    padding: 80px 25px;
 }
 
 .section-title {
     text-align: center;
+    margin-bottom: 42px;
+}
 
-    margin-bottom: 40px;
+.eyebrow {
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 12px;
 }
 
 .section-title h2 {
-    color: #0b2545;
-
-    font-size: 36px;
-
-    margin-bottom: 10px;
+    font-size: clamp(28px, 4vw, 40px);
+    margin-bottom: 12px;
 }
 
-.section-title p {
-    color: #64748b;
+.section-title h2 span { color: var(--gold-light); }
+
+.section-title p { color: var(--muted); }
+
+/* REVIEW SUMMARY */
+
+.review-summary {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin: 0 auto 45px;
+    padding: 25px;
+    max-width: 600px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
 
-/* =========================
-   REVIEWS
-========================= */
+.summary-score {
+    font-size: 45px;
+    font-weight: 800;
+    color: var(--gold-light);
+    line-height: 1;
+}
+
+.summary-stars {
+    color: var(--gold);
+    font-size: 23px;
+    letter-spacing: 3px;
+}
+
+.summary-label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* REVIEW CARDS */
 
 .reviews {
     display: grid;
-
-    grid-template-columns:
-        repeat(3, 1fr);
-
-    gap: 25px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 23px;
 }
 
 .review-card {
-    background: white;
-
-    border: 1px solid #e2e8f0;
-
-    border-radius: 16px;
-
+    background: linear-gradient(145deg, #171c23, #101318);
+    border: 1px solid var(--border);
+    border-radius: 12px;
     padding: 30px;
-
-    box-shadow:
-        0 12px 35px rgba(15,35,60,0.08);
-
-    min-height: 200px;
-
-    transition: 0.25s;
+    min-height: 230px;
+    transition: .3s;
 }
 
 .review-card:hover {
     transform: translateY(-5px);
+    border-color: rgba(201,164,92,.6);
 }
 
 .stars {
-    color: #f59e0b;
-
+    color: var(--gold-light);
     font-size: 20px;
-
-    letter-spacing: 2px;
-
-    margin-bottom: 15px;
+    letter-spacing: 3px;
+    margin-bottom: 18px;
 }
 
 .review-text {
-    color: #475569;
-
-    font-size: 16px;
-
-    margin-bottom: 20px;
+    color: #d0d3d9;
+    font-size: 15px;
+    margin-bottom: 25px;
 }
 
 .reviewer {
-    color: #0b2545;
-
+    color: var(--gold-light);
     font-weight: bold;
+    font-size: 14px;
 }
 
-/* =========================
-   LEAVE REVIEW
-========================= */
+/* REVIEW FORM */
 
 .leave-review {
-    max-width: 750px;
-
+    max-width: 760px;
     margin: 20px auto 0;
-
-    background: white;
-
-    padding: 35px;
-
-    border-radius: 16px;
-
-    border: 1px solid #e2e8f0;
-
-    box-shadow:
-        0 12px 35px rgba(15,35,60,0.10);
+    background: linear-gradient(145deg, #171c23, #101318);
+    padding: 40px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
 }
 
 .leave-review h2 {
-    color: #0b2545;
-
+    color: var(--white);
+    font-size: 26px;
     margin-bottom: 8px;
 }
 
 .leave-review > p {
-    color: #64748b;
-
-    margin-bottom: 25px;
+    color: var(--muted);
+    margin-bottom: 28px;
 }
 
-.form-group {
-    margin-bottom: 18px;
-}
+.form-group { margin-bottom: 20px; }
 
 .form-group label {
     display: block;
-
-    color: #334155;
-
+    color: var(--gold-light);
     font-weight: bold;
-
-    margin-bottom: 7px;
+    font-size: 14px;
+    margin-bottom: 8px;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
     width: 100%;
-
-    padding: 12px 13px;
-
-    border: 1px solid #cbd5e1;
-
-    border-radius: 8px;
-
+    padding: 14px;
+    background: #0b0e12;
+    color: var(--white);
+    border: 1px solid #343b45;
+    border-radius: 6px;
     font-size: 15px;
-
     outline: none;
-
-    transition: 0.2s;
+    transition: .2s;
 }
 
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-    border-color: #1261a0;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,164,92,.1);
+}
 
-    box-shadow:
-        0 0 0 3px rgba(18,97,160,0.10);
+.form-group select option {
+    background: #101318;
+    color: white;
 }
 
 .form-group textarea {
-    min-height: 140px;
-
+    min-height: 150px;
     resize: vertical;
 }
 
 .submit-btn {
-    background: #1261a0;
-
-    color: white;
-
+    background: var(--gold);
+    color: var(--black);
     border: none;
-
-    padding: 14px 24px;
-
-    border-radius: 8px;
-
+    padding: 15px 28px;
+    border-radius: 5px;
     font-size: 15px;
-
-    font-weight: bold;
-
+    font-weight: 800;
     cursor: pointer;
-
-    transition: 0.2s;
+    transition: .25s;
 }
 
 .submit-btn:hover {
-    background: #0b4f88;
+    background: var(--gold-light);
+    transform: translateY(-2px);
 }
 
 .success-message {
     display: none;
-
-    margin-top: 18px;
-
-    padding: 12px;
-
-    background: #ecfdf5;
-
-    border: 1px solid #a7f3d0;
-
-    color: #166534;
-
-    border-radius: 8px;
-
+    margin-top: 20px;
+    padding: 14px;
+    background: rgba(201,164,92,.1);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    border-radius: 6px;
     font-weight: 600;
 }
 
-/* =========================
-   FOOTER
-========================= */
+/* FOOTER */
 
 footer {
-    background: #0b2545;
-
-    color: #dbe5ef;
-
-    margin-top: 40px;
+    background: #050607;
+    border-top: 1px solid var(--border);
+    margin-top: 35px;
 }
 
 .footer-container {
     max-width: 1200px;
-
     margin: auto;
-
-    padding: 40px 25px;
-
-    display: flex;
-
-    justify-content: space-between;
-
-    gap: 30px;
-
-    flex-wrap: wrap;
+    padding: 55px 25px 30px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
 }
 
 .footer-container h3 {
-    color: white;
-
-    margin-bottom: 10px;
+    color: var(--gold-light);
+    margin-bottom: 15px;
+    font-size: 17px;
 }
 
+.footer-container p,
 .footer-container a {
-    color: #dbeafe;
-
-    text-decoration: none;
-}
-
-.footer-container a:hover {
-    text-decoration: underline;
-}
-
-.copyright {
-    width: 100%;
-
-    border-top: 1px solid rgba(255,255,255,0.15);
-
-    padding-top: 20px;
-
-    color: #94a3b8;
-
+    color: var(--muted);
     font-size: 14px;
 }
 
-/* =========================
-   MOBILE
-========================= */
+.footer-container a:hover { color: var(--gold-light); }
+
+.footer-container p a {
+    display: inline-block;
+    margin-bottom: 9px;
+}
+
+.copyright {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgba(255,255,255,.1);
+    padding-top: 22px;
+    color: #777e89;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* MOBILE */
 
 @media (max-width: 850px) {
-
     .navbar {
         flex-direction: column;
+        gap: 15px;
     }
 
-    nav {
-        justify-content: center;
+    nav { justify-content: center; }
+
+    .reviews { grid-template-columns: 1fr; }
+
+    .leave-review { padding: 28px; }
+
+    .footer-container {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .reviews {
-        grid-template-columns: 1fr;
-    }
-
-    .page-hero h1 {
-        font-size: 38px;
-    }
-
-    .leave-review {
-        padding: 25px;
+    .footer-container > div:first-child {
+        grid-column: 1 / -1;
     }
 }
 
+@media (max-width: 520px) {
+    .page-hero { padding: 75px 20px; }
+
+    .section { padding: 60px 18px; }
+
+    .leave-review { padding: 23px; }
+
+    .review-summary { gap: 15px; }
+
+    .footer-container { grid-template-columns: 1fr; }
+
+    .footer-container > div:first-child,
+    .copyright { grid-column: auto; }
+}
 </style>
 </head>
 
-
 <body>
 
-
-<!-- =========================
-     HEADER / NAVIGATION
-========================= -->
-
 <header>
+    <div class="navbar">
 
-<div class="navbar">
+        <a href="index.html" class="logo-container">
+            <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 115">
+                <path d="M50 4L91 18V52C91 79 75 99 50 111C25 99 9 79 9 52V18L50 4Z" fill="#c9a45c"/>
+                <path d="M50 12L82 23V52C82 73 71 90 50 101C29 90 18 73 18 52V23L50 12Z" fill="#080a0d"/>
+                <path d="M50 25C40 34 32 38 25 40V52C25 67 33 79 50 89C67 79 75 67 75 52V40C68 38 60 34 50 25Z" fill="#c9a45c"/>
+                <text x="50" y="66" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#080a0d">PS</text>
+            </svg>
+            Prime<span>Shield</span>
+        </a>
 
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="plans.html">Plans</a>
+            <a href="testimonials.html" class="active">Reviews</a>
+            <a href="about.html">About</a>
+            <a href="terms.html">Terms</a>
+            <a href="contact.html">Contact</a>
+            <a href="login.html" class="login-btn">Customer Login</a>
+        </nav>
 
-<a href="index.html"
-   class="logo-container">
-
-
-<svg class="logo"
-     xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 100 115">
-
-    <path
-        d="M50 4L91 18V52C91 79 75 99 50 111C25 99 9 79 9 52V18L50 4Z"
-        fill="#1261a0"/>
-
-    <path
-        d="M50 12L82 23V52C82 73 71 90 50 101C29 90 18 73 18 52V23L50 12Z"
-        fill="white"/>
-
-    <path
-        d="M50 25C40 34 32 38 25 40V52C25 67 33 79 50 89C67 79 75 67 75 52V40C68 38 60 34 50 25Z"
-        fill="#0b2545"/>
-
-    <text
-        x="50"
-        y="66"
-        text-anchor="middle"
-        font-family="Arial"
-        font-size="24"
-        font-weight="800"
-        fill="white">
-
-        PS
-
-    </text>
-
-</svg>
-
-
-PrimeShield
-
-</a>
-
-
-<nav>
-
-<a href="index.html">
-Home
-</a>
-
-<a href="plans.html">
-Plans
-</a>
-
-<a href="testimonials.html"
-   class="active">
-
-Reviews
-
-</a>
-
-<a href="about.html">
-About
-</a>
-
-<a href="terms.html">
-Terms
-</a>
-
-<a href="contact.html">
-Contact
-</a>
-
-<a href="login.html"
-   class="login-btn">
-
-Customer Login
-
-</a>
-
-</nav>
-
-</div>
-
+    </div>
 </header>
 
-
-<!-- =========================
-     PAGE HERO
-========================= -->
-
 <section class="page-hero">
-
-<h1>
-Customer Reviews
-</h1>
-
-<p>
-See what customers have shared about their PrimeShield experience.
-</p>
-
+    <div class="hero-label">Customer Experiences</div>
+    <h1>Customer <span>Reviews</span></h1>
+    <p>Explore feedback and share your experience with PrimeShield.</p>
 </section>
-
-
-<!-- =========================
-     REVIEWS
-========================= -->
 
 <section class="section">
 
+    <div class="section-title">
+        <div class="eyebrow">Customer Feedback</div>
+        <h2>What Our Customers <span>Say</span></h2>
+        <p>We value feedback about the PrimeShield customer experience.</p>
+    </div>
 
-<div class="section-title">
+    <div class="review-summary">
+        <div class="summary-score">5.0</div>
+        <div>
+            <div class="summary-stars">★★★★★</div>
+            <div class="summary-label">Displayed sample review rating</div>
+        </div>
+    </div>
 
-<h2>
-What Our Customers Say
-</h2>
+    <div class="reviews">
 
-<p>
-Customer feedback about PrimeShield.
-</p>
+        <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p class="review-text">
+                "PrimeShield covered my engine defect repair quickly.
+                Excellent service!"
+            </p>
+            <p class="reviewer">— Michael R.</p>
+        </div>
 
-</div>
+        <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p class="review-text">
+                "The claim process was easy and fast.
+                Highly recommended."
+            </p>
+            <p class="reviewer">— Sarah L.</p>
+        </div>
 
+        <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p class="review-text">
+                "Very professional warranty coverage company."
+            </p>
+            <p class="reviewer">— David T.</p>
+        </div>
 
-<div class="reviews">
-
-
-<!-- REVIEW 1 -->
-
-<div class="review-card">
-
-<div class="stars">
-★★★★★
-</div>
-
-<p class="review-text">
-"PrimeShield covered my engine defect repair quickly.
-Excellent service!"
-</p>
-
-<p class="reviewer">
-— Michael R.
-</p>
-
-</div>
-
-
-<!-- REVIEW 2 -->
-
-<div class="review-card">
-
-<div class="stars">
-★★★★★
-</div>
-
-<p class="review-text">
-"The claim process was easy and fast.
-Highly recommended."
-</p>
-
-<p class="reviewer">
-— Sarah L.
-</p>
-
-</div>
-
-
-<!-- REVIEW 3 -->
-
-<div class="review-card">
-
-<div class="stars">
-★★★★★
-</div>
-
-<p class="review-text">
-"Very professional warranty coverage company."
-</p>
-
-<p class="reviewer">
-— David T.
-</p>
-
-</div>
-
-
-</div>
+    </div>
 
 </section>
 
+<section class="section" id="leave-review">
 
-<!-- =========================
-     LEAVE A REVIEW
-========================= -->
+    <div class="section-title">
+        <div class="eyebrow">Your Feedback Matters</div>
+        <h2>Share Your <span>Experience</span></h2>
+        <p>Tell us about your experience with PrimeShield.</p>
+    </div>
 
-<section class="section"
-         id="leave-review">
+    <div class="leave-review">
 
+        <h2>Leave a Review</h2>
+        <p>We appreciate you taking the time to share your feedback.</p>
 
-<div class="section-title">
+        <form id="reviewForm">
 
-<h2>
-Leave a Review
-</h2>
+            <div class="form-group">
+                <label for="name">Your Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="John Smith"
+                    maxlength="80"
+                    required>
+            </div>
 
-<p>
-Tell us about your experience with PrimeShield.
-</p>
+            <div class="form-group">
+                <label for="rating">Your Rating</label>
+                <select id="rating" name="rating" required>
+                    <option value="">Select your rating</option>
+                    <option value="5">★★★★★ — 5 Stars</option>
+                    <option value="4">★★★★ — 4 Stars</option>
+                    <option value="3">★★★ — 3 Stars</option>
+                    <option value="2">★★ — 2 Stars</option>
+                    <option value="1">★ — 1 Star</option>
+                </select>
+            </div>
 
-</div>
+            <div class="form-group">
+                <label for="review">Your Review</label>
+                <textarea
+                    id="review"
+                    name="review"
+                    placeholder="Tell us about your experience..."
+                    maxlength="1500"
+                    required></textarea>
+            </div>
 
+            <button type="submit" class="submit-btn">
+                Submit Review
+            </button>
 
-<div class="leave-review">
+            <div id="successMessage" class="success-message" role="status">
+                Thank you for your review!
+            </div>
 
+        </form>
 
-<h2>
-Share Your Experience
-</h2>
-
-<p>
-We appreciate your feedback.
-</p>
-
-
-<form id="reviewForm">
-
-
-<div class="form-group">
-
-<label for="name">
-Your Name
-</label>
-
-<input
-    type="text"
-    id="name"
-    name="name"
-    placeholder="John Smith"
-    required>
-
-</div>
-
-
-<div class="form-group">
-
-<label for="rating">
-Rating
-</label>
-
-<select
-    id="rating"
-    name="rating"
-    required>
-
-<option value="">
-Select your rating
-</option>
-
-<option value="5">
-★★★★★ — 5 Stars
-</option>
-
-<option value="4">
-★★★★ — 4 Stars
-</option>
-
-<option value="3">
-★★★ — 3 Stars
-</option>
-
-<option value="2">
-★★ — 2 Stars
-</option>
-
-<option value="1">
-★ — 1 Star
-</option>
-
-</select>
-
-</div>
-
-
-<div class="form-group">
-
-<label for="review">
-Your Review
-</label>
-
-<textarea
-    id="review"
-    name="review"
-    placeholder="Tell us about your experience..."
-    required>
-</textarea>
-
-</div>
-
-
-<button
-    type="submit"
-    class="submit-btn">
-
-Submit Review
-
-</button>
-
-
-<div
-    id="successMessage"
-    class="success-message">
-
-Thank you for your review!
-
-</div>
-
-
-</form>
-
-</div>
+    </div>
 
 </section>
-
-
-<!-- =========================
-     FOOTER
-========================= -->
 
 <footer>
+    <div class="footer-container">
 
-<div class="footer-container">
+        <div>
+            <h3>PrimeShield</h3>
+            <p>Vehicle protection and warranty services.</p>
+        </div>
 
+        <div>
+            <h3>Contact</h3>
+            <p>
+                <a href="mailto:ccsolutions133@gmail.com">ccsolutions133@gmail.com</a><br>
+                <a href="tel:+50557738419">+505 57738419</a>
+            </p>
+        </div>
 
-<div>
+        <div>
+            <h3>Customer</h3>
+            <p>
+                <a href="plans.html">Coverage Plans</a><br>
+                <a href="login.html">Customer Login</a><br>
+                <a href="terms.html">Terms & Conditions</a>
+            </p>
+        </div>
 
-<h3>
-PrimeShield
-</h3>
+        <div class="copyright">
+            © 2026 PrimeShield. All rights reserved.
+        </div>
 
-<p>
-Vehicle protection and warranty services.
-</p>
-
-</div>
-
-
-<div>
-
-<h3>
-Contact
-</h3>
-
-<p>
-
-<a href="mailto:ccsolutions133@gmail.com">
-ccsolutions133@gmail.com
-</a>
-
-<br><br>
-
-<a href="tel:+50557738419">
-+505 57738419
-</a>
-
-</p>
-
-</div>
-
-
-<div>
-
-<h3>
-Customer
-</h3>
-
-<p>
-
-<a href="plans.html">
-Coverage Plans
-</a>
-
-<br>
-
-<a href="login.html">
-Customer Login
-</a>
-
-<br>
-
-<a href="terms.html">
-Terms & Conditions
-</a>
-
-</p>
-
-</div>
-
-
-<div class="copyright">
-
-© 2026 PrimeShield. All rights reserved.
-
-</div>
-
-
-</div>
-
+    </div>
 </footer>
 
-
-<!-- =========================
-     REVIEW FORM SCRIPT
-========================= -->
-
 <script>
-
-document
-.getElementById("reviewForm")
-.addEventListener("submit", function(event) {
-
+document.getElementById("reviewForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
-    document
-    .getElementById("successMessage")
-    .style.display = "block";
+    document.getElementById("successMessage").style.display = "block";
 
     this.reset();
-
 });
-
 </script>
-
 
 </body>
 </html>

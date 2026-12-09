@@ -1,11 +1,24 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
   <title>Vehicle Registration | PrimeShield</title>
 
   <style>
+    :root {
+      --black: #090909;
+      --dark: #111111;
+      --card: #171717;
+      --gold: #d5ad55;
+      --gold-light: #f0d58e;
+      --white: #ffffff;
+      --muted: #a5a5a5;
+      --border: rgba(213, 173, 85, 0.23);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -14,256 +27,331 @@
 
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background: #f5f7fa;
-      color: #1f2937;
-      line-height: 1.6;
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
     }
 
     header {
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
+      background: #090909;
+      border-bottom: 1px solid var(--border);
     }
 
     .navbar {
-      max-width: 1200px;
+      max-width: 1250px;
       margin: auto;
-      padding: 16px 25px;
+      padding: 17px 28px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 25px;
     }
 
     .logo {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
+      color: var(--white);
       text-decoration: none;
-      color: #111827;
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .logo span {
+      color: var(--gold);
     }
 
     .logo svg {
-      width: 42px;
-      height: 42px;
+      width: 43px;
+      height: 43px;
     }
 
     nav {
       display: flex;
       align-items: center;
-      gap: 22px;
       flex-wrap: wrap;
+      gap: 23px;
     }
 
     nav a {
+      color: #d0d0d0;
       text-decoration: none;
-      color: #374151;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
+      transition: color 0.2s;
     }
 
     nav a:hover,
     nav a.active {
-      color: #1769e0;
+      color: var(--gold);
     }
 
-    .login-btn {
-      background: #1769e0;
-      color: #ffffff !important;
+    .login-link {
+      border: 1px solid var(--gold);
+      color: var(--gold) !important;
       padding: 10px 17px;
-      border-radius: 7px;
+      border-radius: 4px;
     }
 
-    .login-btn:hover {
-      background: #0f56bd;
+    .login-link:hover {
+      background: var(--gold);
+      color: var(--black) !important;
     }
 
-    .page-hero {
-      background:
-        linear-gradient(rgba(8, 25, 50, 0.78), rgba(8, 25, 50, 0.78)),
-        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85")
-        center/cover no-repeat;
-      color: white;
+    .hero {
+      padding: 65px 20px 55px;
       text-align: center;
-      padding: 80px 20px;
+      background:
+        linear-gradient(rgba(5,5,5,.88), rgba(5,5,5,.94)),
+        url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=85")
+        center/cover no-repeat;
+      border-bottom: 1px solid var(--border);
     }
 
-    .page-hero h1 {
-      font-size: 44px;
-      margin-bottom: 12px;
+    .eyebrow {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 15px;
     }
 
-    .page-hero p {
-      font-size: 18px;
-      opacity: 0.9;
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      margin-bottom: 14px;
     }
 
-    .registration-container {
-      max-width: 850px;
-      margin: 55px auto;
-      padding: 0 20px;
+    .hero h1 span {
+      color: var(--gold);
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: auto;
+      color: #c0c0c0;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .registration-section {
+      padding: 55px 20px 75px;
     }
 
     .registration-card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
+      max-width: 760px;
+      margin: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
       padding: 40px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 20px 55px rgba(0,0,0,.4);
+      position: relative;
+      overflow: hidden;
     }
 
-    .registration-card h2 {
-      color: #111827;
-      font-size: 25px;
-      margin-bottom: 8px;
+    .registration-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--gold),
+        transparent
+      );
     }
 
-    .intro {
-      color: #6b7280;
+    .section-heading {
       margin-bottom: 30px;
+    }
+
+    .section-heading h2 {
+      font-size: 25px;
+      margin-bottom: 9px;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .form-section {
+      margin-bottom: 30px;
+    }
+
+    .form-section h3 {
+      color: var(--gold);
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #333333;
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 20px;
     }
 
     .form-group {
-      margin-bottom: 5px;
+      min-width: 0;
     }
 
-    .full-width {
+    .form-group.full {
       grid-column: 1 / -1;
     }
 
     label {
       display: block;
-      font-size: 14px;
+      margin-bottom: 9px;
+      color: #e6e6e6;
+      font-size: 13px;
       font-weight: 700;
-      color: #374151;
-      margin-bottom: 7px;
     }
 
     input {
       width: 100%;
-      padding: 13px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 15px;
+      padding: 14px;
+      background: #0c0c0c;
+      border: 1px solid #393939;
+      border-radius: 5px;
+      color: var(--white);
+      font-size: 14px;
       outline: none;
+      transition: border .2s, box-shadow .2s;
+    }
+
+    input::placeholder {
+      color: #777777;
     }
 
     input:focus {
-      border-color: #1769e0;
-      box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.1);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(213,173,85,.1);
     }
 
     .notice {
-      margin-top: 25px;
       padding: 15px;
-      background: #f0f6ff;
-      border-left: 4px solid #1769e0;
-      border-radius: 7px;
-      color: #374151;
-      font-size: 14px;
+      margin: 25px 0;
+      background: rgba(213,173,85,.07);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: #c9c9c9;
+      font-size: 12px;
+      line-height: 1.7;
     }
 
-    button {
+    .notice strong {
+      color: var(--gold-light);
+    }
+
+    .submit-button {
       width: 100%;
-      margin-top: 25px;
-      border: none;
-      background: #1769e0;
-      color: #ffffff;
-      padding: 14px;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 700;
+      padding: 16px;
+      border: 1px solid var(--gold);
+      border-radius: 5px;
+      background: linear-gradient(135deg, #e4c477, #bd913a);
+      color: #111111;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .7px;
       cursor: pointer;
-      transition: 0.2s;
+      transition: .2s;
     }
 
-    button:hover {
-      background: #0f56bd;
+    .submit-button:hover {
+      background: linear-gradient(135deg, #f1d994, #d5ad55);
+      transform: translateY(-1px);
+    }
+
+    .submit-button:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .form-message {
+      display: none;
+      margin-top: 17px;
+      padding: 14px;
+      border-radius: 5px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .form-message.info {
+      display: block;
+      color: #f0d58e;
+      background: rgba(213,173,85,.08);
+      border: 1px solid var(--border);
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 25px;
+      color: #a5a5a5;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .back-link:hover {
+      color: var(--gold);
     }
 
     footer {
-      background: #111827;
-      color: #d1d5db;
-      margin-top: 70px;
-      padding: 40px 20px;
-    }
-
-    .footer-container {
-      max-width: 1200px;
-      margin: auto;
-      display: flex;
-      justify-content: space-between;
-      gap: 30px;
-      flex-wrap: wrap;
-    }
-
-    .footer-brand h3 {
-      color: white;
-      margin-bottom: 10px;
-    }
-
-    .footer-brand p {
-      max-width: 400px;
-      font-size: 14px;
-    }
-
-    .footer-contact h4 {
-      color: white;
-      margin-bottom: 10px;
-    }
-
-    .footer-contact p {
-      font-size: 14px;
-      margin: 5px 0;
-    }
-
-    .footer-contact a {
-      color: #d1d5db;
-      text-decoration: none;
-    }
-
-    .copyright {
+      padding: 25px 20px;
       text-align: center;
-      border-top: 1px solid #374151;
-      margin-top: 30px;
-      padding-top: 20px;
-      font-size: 13px;
-      color: #9ca3af;
+      background: #050505;
+      border-top: 1px solid var(--border);
+      color: #999999;
+      font-size: 12px;
+      line-height: 1.8;
     }
 
-    @media (max-width: 800px) {
+    footer span {
+      color: var(--gold);
+    }
+
+    @media (max-width: 850px) {
       .navbar {
         flex-direction: column;
       }
 
       nav {
         justify-content: center;
+        gap: 15px;
       }
+    }
 
-      .page-hero h1 {
-        font-size: 36px;
-      }
-
+    @media (max-width: 600px) {
       .registration-card {
-        padding: 25px;
+        padding: 28px 20px;
       }
 
       .form-grid {
         grid-template-columns: 1fr;
+        gap: 17px;
       }
 
-      .full-width {
+      .form-group.full {
         grid-column: auto;
+      }
+
+      .hero {
+        padding: 48px 18px;
+      }
+
+      .registration-section {
+        padding: 35px 14px 55px;
       }
     }
   </style>
@@ -271,253 +359,197 @@
 
 <body>
 
-  <!-- HEADER -->
   <header>
     <div class="navbar">
 
       <a href="index.html" class="logo">
-
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
-            fill="#1769e0"
-          />
-
-          <path
-            d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
-            fill="#ffffff"
-          />
-
-          <text
-            x="50"
-            y="58"
-            text-anchor="middle"
-            font-size="25"
-            font-weight="bold"
-            fill="#1769e0"
-          >PS</text>
+          <path d="M50 5 L90 20 V48 C90 72 74 89 50 97 C26 89 10 72 10 48 V20 Z"
+            fill="#d5ad55"/>
+          <path d="M50 16 L78 27 V48 C78 65 67 77 50 84 C33 77 22 65 22 48 V27 Z"
+            fill="#111111"/>
+          <text x="50" y="58" text-anchor="middle" font-size="25"
+            font-weight="bold" fill="#f0d58e">PS</text>
         </svg>
-
-        PrimeShield
-
+        <div>Prime<span>Shield</span></div>
       </a>
 
       <nav>
         <a href="index.html">Home</a>
         <a href="plans.html">Plans</a>
-        <a href="testimonials.html">Reviews</a>
         <a href="about.html">About</a>
-        <a href="terms.html">Terms</a>
         <a href="contact.html">Contact</a>
-        <a href="login.html" class="login-btn">Customer Login</a>
+        <a href="login.html" class="login-link">Customer Login</a>
       </nav>
 
     </div>
   </header>
 
-
-  <!-- HERO -->
-  <section class="page-hero">
-    <h1>Vehicle Registration</h1>
-    <p>Provide your vehicle information to complete your PrimeShield setup.</p>
+  <section class="hero">
+    <div class="eyebrow">PrimeShield Customer Services</div>
+    <h1>Vehicle <span>Registration</span></h1>
+    <p>
+      Add your vehicle information to prepare your customer profile
+      and manage your vehicle protection coverage.
+    </p>
   </section>
 
-
-  <!-- REGISTRATION FORM -->
-  <main class="registration-container">
+  <main class="registration-section">
 
     <div class="registration-card">
 
-      <h2>Vehicle Information</h2>
-
-      <p class="intro">
-        Please enter your information accurately so your vehicle details
-        can be associated with your PrimeShield account.
-      </p>
-
+      <div class="section-heading">
+        <h2>Register Your Vehicle</h2>
+        <p>
+          Enter your contact and vehicle information below.
+          Fields marked as required must be completed.
+        </p>
+      </div>
 
       <form id="vehicleForm">
 
-        <div class="form-grid">
+        <div class="form-section">
+          <h3>Customer Information</h3>
 
-          <div class="form-group">
-            <label for="fullName">Full Name</label>
+          <div class="form-grid">
 
-            <input
-              type="text"
-              id="fullName"
-              name="fullName"
-              placeholder="Your full name"
-              required
-            >
+            <div class="form-group full">
+              <label for="fullName">Full Name *</label>
+              <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                placeholder="John Smith"
+                autocomplete="name"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="example@email.com"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                placeholder="(555) 123-4567"
+                autocomplete="tel"
+                required
+              >
+            </div>
+
+            <div class="form-group full">
+              <label for="license">Driver License Number</label>
+              <input
+                type="text"
+                id="license"
+                name="license"
+                placeholder="Enter your driver license number"
+                autocomplete="off"
+              >
+            </div>
+
           </div>
-
-
-          <div class="form-group">
-            <label for="email">Email Address</label>
-
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="you@example.com"
-              required
-            >
-          </div>
-
-
-          <div class="form-group">
-            <label for="phone">Phone Number</label>
-
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              placeholder="Your phone number"
-              required
-            >
-          </div>
-
-
-          <div class="form-group">
-            <label for="driverLicense">Driver's License</label>
-
-            <input
-              type="text"
-              id="driverLicense"
-              name="driverLicense"
-              placeholder="Driver's license number"
-              required
-            >
-          </div>
-
-
-          <div class="form-group">
-            <label for="vehicleMake">Vehicle Make</label>
-
-            <input
-              type="text"
-              id="vehicleMake"
-              name="vehicleMake"
-              placeholder="e.g. Toyota"
-              required
-            >
-          </div>
-
-
-          <div class="form-group">
-            <label for="vehicleModel">Vehicle Model</label>
-
-            <input
-              type="text"
-              id="vehicleModel"
-              name="vehicleModel"
-              placeholder="e.g. Camry"
-              required
-            >
-          </div>
-
-
-          <div class="form-group">
-            <label for="vehicleYear">Vehicle Year</label>
-
-            <input
-              type="number"
-              id="vehicleYear"
-              name="vehicleYear"
-              placeholder="e.g. 2022"
-              min="1900"
-              max="2100"
-              required
-            >
-          </div>
-
-
-          <div class="form-group">
-            <label for="licensePlate">License Plate</label>
-
-            <input
-              type="text"
-              id="licensePlate"
-              name="licensePlate"
-              placeholder="License plate number"
-              required
-            >
-          </div>
-
         </div>
 
+        <div class="form-section">
+          <h3>Vehicle Information</h3>
+
+          <div class="form-grid">
+
+            <div class="form-group full">
+              <label for="vehicle">Vehicle Make and Model *</label>
+              <input
+                type="text"
+                id="vehicle"
+                name="vehicle"
+                placeholder="Toyota Camry"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="year">Vehicle Year *</label>
+              <input
+                type="number"
+                id="year"
+                name="year"
+                placeholder="2021"
+                min="1900"
+                max="2100"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="plate">License Plate Number</label>
+              <input
+                type="text"
+                id="plate"
+                name="plate"
+                placeholder="ABC-1234"
+              >
+            </div>
+
+          </div>
+        </div>
 
         <div class="notice">
-          Please make sure all information is accurate before submitting
-          your vehicle registration.
+          <strong>Privacy and security:</strong>
+          Vehicle and identity information should only be submitted
+          through a secure, verified registration system. This page
+          is currently a design preview and does not save or transmit
+          your information.
         </div>
 
-
-        <button type="submit">
-          Complete Vehicle Registration
+        <button type="submit" class="submit-button" id="submitButton">
+          REGISTER VEHICLE
         </button>
 
+        <div class="form-message" id="formMessage" role="status"></div>
+
       </form>
+
+      <a href="dashboard.html" class="back-link">
+        Return to Customer Dashboard
+      </a>
 
     </div>
 
   </main>
 
-
-  <!-- FOOTER -->
   <footer>
-
-    <div class="footer-container">
-
-      <div class="footer-brand">
-        <h3>PrimeShield</h3>
-
-        <p>
-          Vehicle protection plans designed to help provide coverage
-          and support when you need it.
-        </p>
-      </div>
-
-
-      <div class="footer-contact">
-
-        <h4>Contact</h4>
-
-        <p>
-          <a href="mailto:ccsolutions133@gmail.com">
-            ccsolutions133@gmail.com
-          </a>
-        </p>
-
-        <p>
-          <a href="tel:+50586475926">
-            +505 8647 5926
-          </a>
-        </p>
-
-      </div>
-
-    </div>
-
-
-    <div class="copyright">
-      © 2026 PrimeShield. All rights reserved.
-    </div>
-
+    <p>© 2026 <span>PrimeShield</span>. All rights reserved.</p>
+    <p>Vehicle protection and customer services.</p>
   </footer>
 
-
   <script>
-    document
-      .getElementById("vehicleForm")
-      .addEventListener("submit", function(event) {
+    const vehicleForm = document.getElementById("vehicleForm");
+    const formMessage = document.getElementById("formMessage");
 
-        event.preventDefault();
+    vehicleForm.addEventListener("submit", function(event) {
+      event.preventDefault();
 
-        window.location.href = "dashboard.html";
+      formMessage.textContent =
+        "Vehicle registration is not connected yet. Your information has not been submitted or saved. Please return to the dashboard or contact PrimeShield support.";
 
+      formMessage.className = "form-message info";
+      formMessage.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
       });
+    });
   </script>
 
 </body>
