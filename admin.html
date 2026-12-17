@@ -325,6 +325,12 @@ td{color:#e2e3e6}
       <p>Staff and roles: not integrated.</p>
       <p>Payment reconciliation and refunds: not fully implemented.</p>
     </div>
+    <div class="panel" style="margin-top:16px">
+  <h3>PayPal Sandbox Connection</h3>
+  <p>Test the connection between PrimeShield and your PayPal Sandbox account. This test does not charge anyone.</p>
+  <button class="btn gold" id="testPayPalButton">Test PayPal Sandbox</button>
+  <div id="paypalTestResult" class="notice info" style="display:none;margin-top:14px"></div>
+</div>
   </section>
 </main>
 </div>
@@ -669,7 +675,44 @@ $("logoutButton").addEventListener("click",async()=>{
   try { await signOut(auth); location.href="login.html"; }
   catch(error) { toast("Logout failed: "+error.message); }
 });
+async function testPayPalSandbox() {
+  const button = $("testPayPalButton");
+  const result = $("paypalTestResult");
 
+  button.disabled = true;
+  button.textContent = "Testing connection...";
+  result.style.display = "block";
+  result.className = "notice info";
+  result.textContent = "Connecting to PayPal Sandbox...";
+
+  try {
+    const data = await api("/api/paypal/test-connection");
+
+    if (data.success === false) {
+      throw new Error(data.message || "PayPal connection failed.");
+    }
+
+    result.className = "notice info";
+    result.textContent =
+      "SUCCESS! PayPal Sandbox is connected. Environment: " +
+      (data.environment || "Not reported") +
+      ". Configuration: " +
+      (data.configDocument || "Not reported") +
+      ".";
+
+    button.textContent = "Test Again";
+    toast("PayPal Sandbox connection successful.");
+
+  } catch (error) {
+    result.className = "notice";
+    result.textContent = "CONNECTION FAILED: " + error.message;
+    button.textContent = "Retry Test";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("testPayPalButton").addEventListener("click", testPayPalSandbox);
 onAuthStateChanged(auth,async user=>{
   if (!user) {
     $("app").style.display="none";
