@@ -329,6 +329,11 @@ td{color:#e2e3e6}
   <h3>PayPal Sandbox Connection</h3>
   <p>Test the connection between PrimeShield and your PayPal Sandbox account. This test does not charge anyone.</p>
   <button class="btn gold" id="testPayPalButton">Test PayPal Sandbox</button>
+  <button class="btn gold" id="initializePayPalButton" style="margin-left:8px">
+  Initialize Sandbox Plans
+</button>
+
+<div id="paypalInitResult" class="notice info" style="display:none;margin-top:14px"></div>
   <div id="paypalTestResult" class="notice info" style="display:none;margin-top:14px"></div>
 </div>
   </section>
@@ -711,7 +716,50 @@ async function testPayPalSandbox() {
     button.disabled = false;
   }
 }
+async function initializePayPalPlans() {
+  const button = $("initializePayPalButton");
+  const result = $("paypalInitResult");
 
+  if (!confirm(
+    "Initialize the three PrimeShield Sandbox billing plans: Basic ($250), Standard ($350), and Premium ($599)?"
+  )) return;
+
+  button.disabled = true;
+  button.textContent = "Initializing...";
+  result.style.display = "block";
+  result.className = "notice info";
+  result.textContent = "Creating PayPal Sandbox billing plans...";
+
+  try {
+    const data = await api("/api/paypal/initialize-plans", {
+      method: "POST"
+    });
+
+    if (data.success === false) {
+      throw new Error(data.message || "Plan initialization failed.");
+    }
+
+    result.className = "notice info";
+    result.textContent =
+      data.message ||
+      "SUCCESS! PayPal Sandbox plans have been initialized. Check Firestore under system/paypal_sandbox.";
+
+    button.textContent = "Initialize Again";
+    toast("PayPal Sandbox plan initialization completed.");
+
+  } catch (error) {
+    result.className = "notice";
+    result.textContent = "INITIALIZATION FAILED: " + error.message;
+    button.textContent = "Retry Initialization";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("initializePayPalButton").addEventListener(
+  "click",
+  initializePayPalPlans
+);
 $("testPayPalButton").addEventListener("click", testPayPalSandbox);
 onAuthStateChanged(auth,async user=>{
   if (!user) {
