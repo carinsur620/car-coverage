@@ -1,7 +1,49 @@
+
 import dotenv from "dotenv";
 dotenv.config();
 
-const PAYPAL_BASE_URL = process.env.PAYPAL_BASE_URL;
+// -----------------------------------------------------------------------------
+// PAYPAL ENVIRONMENT CONFIGURATION
+// -----------------------------------------------------------------------------
+
+export const PAYPAL_ENV = (
+  process.env.PAYPAL_ENV || "live"
+).trim().toLowerCase();
+
+if (!["sandbox", "live"].includes(PAYPAL_ENV)) {
+  throw new Error(
+    'PAYPAL_ENV must be either "sandbox" or "live".'
+  );
+}
+
+const EXPECTED_PAYPAL_BASE_URL =
+  PAYPAL_ENV === "sandbox"
+    ? "https://api-m.sandbox.paypal.com"
+    : "https://api-m.paypal.com";
+
+const PAYPAL_BASE_URL = (
+  process.env.PAYPAL_BASE_URL || ""
+).trim().replace(/\/+$/, "");
+
+if (!PAYPAL_BASE_URL) {
+  throw new Error("PAYPAL_BASE_URL is not configured.");
+}
+
+if (PAYPAL_BASE_URL !== EXPECTED_PAYPAL_BASE_URL) {
+  throw new Error(
+    `PayPal environment mismatch. PAYPAL_ENV is "${PAYPAL_ENV}", ` +
+    `but PAYPAL_BASE_URL does not match that environment.`
+  );
+}
+
+export const PAYPAL_CONFIG_DOC =
+  PAYPAL_ENV === "sandbox"
+    ? "paypal_sandbox"
+    : "paypal_live";
+
+// -----------------------------------------------------------------------------
+// PLAN CONFIGURATION
+// -----------------------------------------------------------------------------
 
 const PLAN_CONFIG = {
   BASIC: {
@@ -21,14 +63,14 @@ const PLAN_CONFIG = {
   }
 };
 
+// -----------------------------------------------------------------------------
+// ACCESS TOKEN MANAGEMENT
+// -----------------------------------------------------------------------------
+
 let cachedAccessToken = null;
 let tokenExpiresAt = 0;
 
 async function getPayPalAccessToken() {
-  if (!PAYPAL_BASE_URL) {
-    throw new Error("PAYPAL_BASE_URL is not configured.");
-  }
-
   const clientId = process.env.PAYPAL_CLIENT_ID;
   const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
 
@@ -70,7 +112,16 @@ async function getPayPalAccessToken() {
   return cachedAccessToken;
 }
 
-async function paypalRequest(path, method = "GET", body = null, requestId = null) {
+// -----------------------------------------------------------------------------
+// PAYPAL API REQUESTS
+// -----------------------------------------------------------------------------
+
+async function paypalRequest(
+  path,
+  method = "GET",
+  body = null,
+  requestId = null
+) {
   const token = await getPayPalAccessToken();
 
   const headers = {
@@ -82,11 +133,14 @@ async function paypalRequest(path, method = "GET", body = null, requestId = null
     headers["PayPal-Request-Id"] = requestId;
   }
 
-  const response = await fetch(`${PAYPAL_BASE_URL}${path}`, {
-    method,
-    headers,
-    ...(body ? { body: JSON.stringify(body) } : {})
-  });
+  const response = await fetch(
+    `${PAYPAL_BASE_URL}${path}`,
+    {
+      method,
+      headers,
+      ...(body ? { body: JSON.stringify(body) } : {})
+    }
+  );
 
   const data = await response.json().catch(() => ({}));
 
@@ -99,13 +153,22 @@ async function paypalRequest(path, method = "GET", body = null, requestId = null
   return data;
 }
 
+// -----------------------------------------------------------------------------
+// INITIALIZE PAYPAL PRODUCTS AND BILLING PLANS
+// -----------------------------------------------------------------------------
+
 export async function initializePayPalPlans(db) {
-  const configRef = db.collection("system").doc("paypal");
+  const configRef = db
+    .collection("system")
+    .doc(PAYPAL_CONFIG_DOC);
+
   const configSnapshot = await configRef.get();
 
-  let config = configSnapshot.exists ? configSnapshot.data() : {};
+  let config = configSnapshot.exists
+    ? configSnapshot.data()
+    : {};
 
-  // Create the subscription product only once.
+  // Create the subscription product only once per environment.
   if (!config.productId) {
     const product = await paypalRequest(
       "/v1/catalogs/products",
@@ -115,7 +178,7 @@ export async function initializePayPalPlans(db) {
         description: "Monthly vehicle protection plans",
         type: "SERVICE"
       },
-      "primeshield-product-v1"
+      `primeshield-${PAYPAL_ENV}-product-v1`
     );
 
     if (!product.id) {
@@ -169,11 +232,13 @@ export async function initializePayPalPlans(db) {
           payment_failure_threshold: 2
         }
       },
-      `primeshield-plan-${planCode.toLowerCase()}-v1`
+      `primeshield-${PAYPAL_ENV}-plan-${planCode.toLowerCase()}-v1`
     );
 
     if (!createdPlan.id) {
-      throw new Error(`PayPal did not return the ${planCode} plan ID.`);
+      throw new Error(
+        `PayPal did not return the ${planCode} plan ID.`
+      );
     }
 
     planIds[planCode] = createdPlan.id;
@@ -193,12 +258,26 @@ export async function initializePayPalPlans(db) {
 
   return {
     success: true,
+    environment: PAYPAL_ENV,
+    configDocument: PAYPAL_CONFIG_DOC,
     productId: config.productId,
     plans: planIds
   };
 }
 
+// -----------------------------------------------------------------------------
+// PAYPAL WEBHOOK VERIFICATION
+// -----------------------------------------------------------------------------
+
 export async function verifyPayPalWebhook(headers, webhookEvent) {
+  const webhookId = process.env.PAYPAL_WEBHOOK_ID;
+
+  if (!webhookId) {
+    throw new Error(
+      `PAYPAL_WEBHOOK_ID is not configured for ${PAYPAL_ENV}.`
+    );
+  }
+
   const verification = await paypalRequest(
     "/v1/notifications/verify-webhook-signature",
     "POST",
@@ -208,7 +287,7 @@ export async function verifyPayPalWebhook(headers, webhookEvent) {
       transmission_id: headers["paypal-transmission-id"],
       transmission_sig: headers["paypal-transmission-sig"],
       transmission_time: headers["paypal-transmission-time"],
-      webhook_id: process.env.PAYPAL_WEBHOOK_ID,
+      webhook_id: webhookId,
       webhook_event: webhookEvent
     }
   );
@@ -216,4 +295,22 @@ export async function verifyPayPalWebhook(headers, webhookEvent) {
   return verification.verification_status === "SUCCESS";
 }
 
-export { PLAN_CONFIG, paypalRequest };
+// -----------------------------------------------------------------------------
+// EXPORTS
+// -----------------------------------------------------------------------------
+
+export {
+  PLAN_CONFIG,
+  paypalRequest
+};
+export async function testPayPalConnection() {
+  const token = await getPayPalAccessToken();
+
+  return {
+    success: true,
+    environment: PAYPAL_ENV,
+    baseUrl: PAYPAL_BASE_URL,
+    configDocument: PAYPAL_CONFIG_DOC,
+    authenticated: Boolean(token)
+  };
+}
