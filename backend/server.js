@@ -1,8 +1,13 @@
+
 import { randomUUID, randomBytes } from "node:crypto";
 import {
   paypalRequest,
   verifyPayPalWebhook,
-  PLAN_CONFIG
+  PLAN_CONFIG,
+  PAYPAL_CONFIG_DOC,
+  PAYPAL_ENV,
+  testPayPalConnection,
+  initializePayPalPlans
 } from "./paypal.js";
 import express from "express";
 import cors from "cors";
@@ -34,7 +39,10 @@ app.use(cors({
 
 app.use(express.json({ limit: "100kb" }));
 
-// Firebase Admin initialization.
+// -----------------------------------------------------------------------------
+// FIREBASE ADMIN INITIALIZATION
+// -----------------------------------------------------------------------------
+
 const credentialsPath =
   process.env.FIREBASE_SERVICE_ACCOUNT_FILE ||
   "/etc/secrets/primeshield-firebase-admin.json";
@@ -187,6 +195,31 @@ app.get("/api/health", (req, res) => {
 });
 
 app.get(
+  "/api/paypal/test-connection",
+  ...adminOnly,
+  async (req, res) => {
+    if (PAYPAL_ENV !== "sandbox") {
+      return res.status(403).json({
+        success: false,
+        message: "This connection test is restricted to PayPal Sandbox."
+      });
+    }
+
+    try {
+      const result = await testPayPalConnection();
+      return res.json(result);
+    } catch (error) {
+      console.error("PayPal connection test failed:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+);
+
+app.get(
   "/api/admin/me",
   ...adminOnly,
   (req, res) => {
@@ -198,6 +231,31 @@ app.get(
         email: req.customer.email || null
       }
     });
+  }
+);
+
+app.post(
+  "/api/paypal/initialize-plans",
+  ...adminOnly,
+  async (req, res) => {
+    if (PAYPAL_ENV !== "sandbox") {
+      return res.status(403).json({
+        success: false,
+        message: "Plan initialization is restricted to PayPal Sandbox."
+      });
+    }
+
+    try {
+      const result = await initializePayPalPlans(db);
+      return res.json(result);
+    } catch (error) {
+      console.error("PayPal plan initialization failed:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: error.message
+      });
+    }
   }
 );
 
@@ -256,6 +314,13 @@ app.get(
         ].includes(payment.status)
       ).length;
 
+      const approvalQueue = pendingPayments.filter(
+        (payment) =>
+          payment.status === "paid" &&
+          payment.approvalStatus !== "approved" &&
+          payment.approvalStatus !== "rejected"
+      ).length;
+
       const monthlyTransactions = transactions.filter((transaction) => {
         return (
           transaction.createdAt &&
@@ -264,12 +329,14 @@ app.get(
       });
 
       const monthlyRevenue = monthlyTransactions.reduce(
-        (total, transaction) => total + (safeNumber(transaction.amount) || 0),
+        (total, transaction) =>
+          total + (safeNumber(transaction.amount) || 0),
         0
       );
 
       const totalRevenue = transactions.reduce(
-        (total, transaction) => total + (safeNumber(transaction.amount) || 0),
+        (total, transaction) =>
+          total + (safeNumber(transaction.amount) || 0),
         0
       );
 
@@ -291,7 +358,8 @@ app.get(
           payments: {
             pending: openPayments,
             paidCheckouts: paidPayments,
-            transactionCount: transactions.length
+            transactionCount: transactions.length,
+            approvalQueue
           },
           revenue: {
             total: Number(totalRevenue.toFixed(2)),
@@ -307,6 +375,11 @@ app.get(
             ).length,
             used: registrationCodes.filter(
               (code) => code.status === "used"
+            ).length,
+            awaitingApproval: registrationCodes.filter(
+              (code) =>
+                code.approvalStatus !== "approved" &&
+                code.approvalStatus !== "rejected"
             ).length
           },
           claims: {
@@ -485,7 +558,7 @@ app.patch(
 );
 
 // -----------------------------------------------------------------------------
-// ADMIN PAYMENT AND REGISTRATION MONITORING
+// ADMIN PAYMENT MONITORING
 // -----------------------------------------------------------------------------
 
 app.get(
@@ -513,6 +586,342 @@ app.get(
     }
   }
 );
+
+// -----------------------------------------------------------------------------
+// ADMIN APPROVAL QUEUE
+// -----------------------------------------------------------------------------
+
+app.get(
+  "/api/admin/approvals",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const payments = await getCollectionDocuments("pendingPayments");
+
+      const approvals = payments
+        .filter((payment) => {
+          return (
+            payment.status === "paid" &&
+            payment.approvalStatus !== "approved" &&
+            payment.approvalStatus !== "rejected"
+          );
+        })
+        .map((payment) => ({
+          ...payment,
+          approvalStatus: payment.approvalStatus || "pending"
+        }))
+        .sort((a, b) => {
+          return String(b.paidAt || "").localeCompare(
+            String(a.paidAt || "")
+          );
+        });
+
+      return res.json({
+        success: true,
+        total: approvals.length,
+        approvals
+      });
+    } catch (error) {
+      console.error("Approval queue error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load approval queue."
+      });
+    }
+  }
+);
+
+// -----------------------------------------------------------------------------
+// ADMIN APPROVE PAYMENT AND REGISTRATION CODE
+// -----------------------------------------------------------------------------
+
+app.post(
+  "/api/admin/payments/:paymentId/approve",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const paymentId = String(req.params.paymentId || "").trim();
+
+      if (!paymentId || paymentId.length > 128) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid payment reference."
+        });
+      }
+
+      const paymentRef = db.collection("pendingPayments").doc(paymentId);
+
+      const result = await db.runTransaction(async (transaction) => {
+        const paymentSnapshot = await transaction.get(paymentRef);
+
+        if (!paymentSnapshot.exists) {
+          return {
+            success: false,
+            status: 404,
+            message: "Payment record not found."
+          };
+        }
+
+        const payment = paymentSnapshot.data();
+
+        if (payment.status !== "paid") {
+          return {
+            success: false,
+            status: 409,
+            message: "Only verified paid subscriptions can be approved."
+          };
+        }
+
+        if (!payment.registrationCode) {
+          return {
+            success: false,
+            status: 409,
+            message: "No registration code is attached to this payment."
+          };
+        }
+
+        if (payment.approvalStatus === "rejected") {
+          return {
+            success: false,
+            status: 409,
+            message: "This payment has already been rejected."
+          };
+        }
+
+        if (payment.approvalStatus === "approved") {
+          return {
+            success: false,
+            status: 409,
+            message: "This payment has already been approved."
+          };
+        }
+
+        const code = normalizeCode(payment.registrationCode);
+        const codeRef = db.collection("registrationCodes").doc(code);
+        const codeSnapshot = await transaction.get(codeRef);
+
+        if (!codeSnapshot.exists) {
+          return {
+            success: false,
+            status: 404,
+            message: "The registration code for this payment was not found."
+          };
+        }
+
+        const codeData = codeSnapshot.data();
+
+        if (codeData.status !== "unused") {
+          return {
+            success: false,
+            status: 409,
+            message: "This registration code is no longer available."
+          };
+        }
+
+        if (codeData.approvalStatus === "rejected") {
+          return {
+            success: false,
+            status: 409,
+            message: "This registration code has already been rejected."
+          };
+        }
+
+        transaction.update(codeRef, {
+          approvalStatus: "approved",
+          approvedBy: req.customer.uid,
+          approvedByEmail: req.customer.email || null,
+          approvedAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp()
+        });
+
+        transaction.update(paymentRef, {
+          approvalStatus: "approved",
+          approvedBy: req.customer.uid,
+          approvedByEmail: req.customer.email || null,
+          approvedAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp()
+        });
+
+        return {
+          success: true,
+          registrationCode: code,
+          email: payment.email || codeData.email || null,
+          planName: codeData.planName || null
+        };
+      });
+
+      if (!result.success) {
+        return res.status(result.status).json({
+          success: false,
+          message: result.message
+        });
+      }
+
+      await writeAdminActivity(req, "PAYMENT_APPROVED", {
+        paymentId,
+        registrationCode: result.registrationCode,
+        customerEmail: result.email,
+        planName: result.planName
+      });
+
+      return res.json({
+        success: true,
+        message: "Payment approved. The registration code is now authorized.",
+        registrationCode: result.registrationCode
+      });
+    } catch (error) {
+      console.error("Payment approval error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to approve this payment."
+      });
+    }
+  }
+);
+
+// -----------------------------------------------------------------------------
+// ADMIN REJECT PAYMENT AND REGISTRATION CODE
+// -----------------------------------------------------------------------------
+
+app.post(
+  "/api/admin/payments/:paymentId/reject",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const paymentId = String(req.params.paymentId || "").trim();
+
+      if (!paymentId || paymentId.length > 128) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid payment reference."
+        });
+      }
+
+      const reason = String(req.body?.reason || "")
+        .trim()
+        .slice(0, 500);
+
+      const paymentRef = db.collection("pendingPayments").doc(paymentId);
+
+      const result = await db.runTransaction(async (transaction) => {
+        const paymentSnapshot = await transaction.get(paymentRef);
+
+        if (!paymentSnapshot.exists) {
+          return {
+            success: false,
+            status: 404,
+            message: "Payment record not found."
+          };
+        }
+
+        const payment = paymentSnapshot.data();
+
+        if (payment.status !== "paid") {
+          return {
+            success: false,
+            status: 409,
+            message: "Only verified paid subscriptions can be reviewed."
+          };
+        }
+
+        if (payment.approvalStatus === "approved") {
+          return {
+            success: false,
+            status: 409,
+            message: "This payment has already been approved."
+          };
+        }
+
+        if (payment.approvalStatus === "rejected") {
+          return {
+            success: false,
+            status: 409,
+            message: "This payment has already been rejected."
+          };
+        }
+
+        let codeRef = null;
+        let codeSnapshot = null;
+        let code = null;
+
+        if (payment.registrationCode) {
+          code = normalizeCode(payment.registrationCode);
+          codeRef = db.collection("registrationCodes").doc(code);
+          codeSnapshot = await transaction.get(codeRef);
+
+          if (codeSnapshot.exists) {
+            const codeData = codeSnapshot.data();
+
+            if (codeData.status === "used") {
+              return {
+                success: false,
+                status: 409,
+                message: "This registration code has already been used and cannot be rejected."
+              };
+            }
+
+            transaction.update(codeRef, {
+              status: "rejected",
+              approvalStatus: "rejected",
+              rejectedBy: req.customer.uid,
+              rejectedByEmail: req.customer.email || null,
+              rejectionReason: reason || null,
+              rejectedAt: FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp()
+            });
+          }
+        }
+
+        transaction.update(paymentRef, {
+          approvalStatus: "rejected",
+          rejectedBy: req.customer.uid,
+          rejectedByEmail: req.customer.email || null,
+          rejectionReason: reason || null,
+          rejectedAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp()
+        });
+
+        return {
+          success: true,
+          registrationCode: code,
+          email: payment.email || null
+        };
+      });
+
+      if (!result.success) {
+        return res.status(result.status).json({
+          success: false,
+          message: result.message
+        });
+      }
+
+      await writeAdminActivity(req, "PAYMENT_REJECTED", {
+        paymentId,
+        registrationCode: result.registrationCode,
+        customerEmail: result.email,
+        reason: reason || null
+      });
+
+      return res.json({
+        success: true,
+        message: "Payment review rejected. Its registration code cannot be used."
+      });
+    } catch (error) {
+      console.error("Payment rejection error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to reject this payment."
+      });
+    }
+  }
+);
+
+// -----------------------------------------------------------------------------
+// ADMIN REGISTRATION CODE MANAGEMENT
+// -----------------------------------------------------------------------------
 
 app.get(
   "/api/admin/registration-codes",
@@ -594,6 +1003,20 @@ async function checkRegistrationCode(code) {
   }
 
   const data = snapshot.data();
+
+  if (data.approvalStatus === "rejected" || data.status === "rejected") {
+    return {
+      valid: false,
+      message: "This registration code has been rejected. Please contact PrimeShield support."
+    };
+  }
+
+  if (data.approvalStatus !== "approved") {
+    return {
+      valid: false,
+      message: "Your payment has been received. Your registration code is awaiting administrator approval."
+    };
+  }
 
   if (data.status !== "unused") {
     return {
@@ -709,6 +1132,25 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
 
       const codeData = codeSnapshot.data();
 
+      if (
+        codeData.approvalStatus === "rejected" ||
+        codeData.status === "rejected"
+      ) {
+        return {
+          success: false,
+          status: 403,
+          message: "This registration code has been rejected. Please contact PrimeShield support."
+        };
+      }
+
+      if (codeData.approvalStatus !== "approved") {
+        return {
+          success: false,
+          status: 403,
+          message: "Your payment is awaiting administrator approval. Registration is not available yet."
+        };
+      }
+
       if (codeData.status !== "unused") {
         return {
           success: false,
@@ -754,6 +1196,7 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
         planName: codeData.planName,
         planPrice: codeData.planPrice,
         registrationCode: code,
+        subscriptionId: codeData.subscriptionId || null,
         status: "waiting",
         blocked: false,
         createdAt: FieldValue.serverTimestamp(),
@@ -863,7 +1306,7 @@ app.post("/api/payments/subscriptions", async (req, res) => {
 
     const configSnapshot = await db
       .collection("system")
-      .doc("paypal")
+      .doc(PAYPAL_CONFIG_DOC)
       .get();
 
     if (!configSnapshot.exists) {
@@ -891,6 +1334,7 @@ app.post("/api/payments/subscriptions", async (req, res) => {
       email,
       planCode,
       status: "created",
+      approvalStatus: "not_paid",
       createdAt: FieldValue.serverTimestamp()
     });
 
@@ -1036,7 +1480,10 @@ app.post("/api/paypal/webhook", async (req, res) => {
     const resource = event.resource;
     const eventRef = db.collection("processedPayPalEvents").doc(event.id);
 
-    // Subscription lifecycle events.
+    // -------------------------------------------------------------------------
+    // SUBSCRIPTION LIFECYCLE EVENTS
+    // -------------------------------------------------------------------------
+
     const lifecycleStatuses = {
       "BILLING.SUBSCRIPTION.ACTIVATED": "active",
       "BILLING.SUBSCRIPTION.CANCELLED": "cancelled",
@@ -1048,7 +1495,10 @@ app.post("/api/paypal/webhook", async (req, res) => {
       const subscriptionId = getPayPalSubscriptionId(event);
 
       if (!subscriptionId) {
-        console.error("PayPal subscription event has no subscription ID:", eventType);
+        console.error(
+          "PayPal subscription event has no subscription ID:",
+          eventType
+        );
 
         return res.status(200).json({
           success: true,
@@ -1063,7 +1513,10 @@ app.post("/api/paypal/webhook", async (req, res) => {
           `/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`
         );
       } catch (lookupError) {
-        console.error("Unable to retrieve PayPal subscription:", lookupError.message);
+        console.error(
+          "Unable to retrieve PayPal subscription:",
+          lookupError.message
+        );
 
         return res.status(500).json({
           success: false,
@@ -1071,7 +1524,8 @@ app.post("/api/paypal/webhook", async (req, res) => {
         });
       }
 
-      const customId = subscriptionDetails.custom_id || resource.custom_id || null;
+      const customId =
+        subscriptionDetails.custom_id || resource.custom_id || null;
 
       const pendingSnapshot = await findPendingPaymentForSubscription(
         subscriptionId,
@@ -1137,7 +1591,11 @@ app.post("/api/paypal/webhook", async (req, res) => {
         });
       });
 
-      console.log("PayPal subscription event processed:", eventType, subscriptionId);
+      console.log(
+        "PayPal subscription event processed:",
+        eventType,
+        subscriptionId
+      );
 
       return res.status(200).json({
         success: true,
@@ -1145,7 +1603,10 @@ app.post("/api/paypal/webhook", async (req, res) => {
       });
     }
 
-    // Initial payment and recurring renewal payments.
+    // -------------------------------------------------------------------------
+    // INITIAL PAYMENT AND RECURRING RENEWAL PAYMENTS
+    // -------------------------------------------------------------------------
+
     if (eventType === "PAYMENT.SALE.COMPLETED") {
       const subscriptionId = getPayPalSubscriptionId(event);
 
@@ -1177,7 +1638,10 @@ app.post("/api/paypal/webhook", async (req, res) => {
       );
 
       if (!pendingSnapshot?.exists) {
-        console.error("No pending payment found for subscription:", subscriptionId);
+        console.error(
+          "No pending payment found for subscription:",
+          subscriptionId
+        );
 
         return res.status(200).json({
           success: true,
@@ -1206,7 +1670,10 @@ app.post("/api/paypal/webhook", async (req, res) => {
         getPayPalPaymentAmount(resource);
 
       if (paymentAmount === null || currency !== "USD") {
-        console.error("PayPal payment amount or currency is invalid:", event.id);
+        console.error(
+          "PayPal payment amount or currency is invalid:",
+          event.id
+        );
 
         return res.status(200).json({
           success: true,
@@ -1214,12 +1681,37 @@ app.post("/api/paypal/webhook", async (req, res) => {
         });
       }
 
-      const transactionRef = db.collection("paymentTransactions").doc(event.id);
+      // Verify that the received payment matches the selected plan price.
+      const expectedAmount = Number(plan.price);
+
+      const receivedCents = Math.round(paymentAmount * 100);
+      const expectedCents = Math.round(expectedAmount * 100);
+
+      if (
+        !Number.isFinite(expectedAmount) ||
+        receivedCents !== expectedCents
+      ) {
+        console.error("PayPal payment amount mismatch:", {
+          eventId: event.id,
+          planCode: pending.planCode,
+          expectedAmount: expectedAmount.toFixed(2),
+          receivedAmount: paymentAmount
+        });
+
+        return res.status(200).json({
+          success: true,
+          message: "Payment amount does not match the selected PrimeShield plan. No registration code was created."
+        });
+      }
+
+      const transactionRef =
+        db.collection("paymentTransactions").doc(event.id);
 
       const registrationCode =
         `PS-${randomBytes(6).toString("hex").toUpperCase()}`;
 
-      const codeRef = db.collection("registrationCodes").doc(registrationCode);
+      const codeRef =
+        db.collection("registrationCodes").doc(registrationCode);
 
       const customerRef = await findCustomerForSubscription(
         subscriptionId,
@@ -1257,7 +1749,9 @@ app.post("/api/paypal/webhook", async (req, res) => {
         const isInitialPayment = currentData.status !== "paid";
 
         if (currentData.subscriptionId !== subscriptionId) {
-          throw new Error("Subscription ID does not match the pending checkout.");
+          throw new Error(
+            "Subscription ID does not match the pending checkout."
+          );
         }
 
         if (isInitialPayment && existingCode.exists) {
@@ -1267,6 +1761,7 @@ app.post("/api/paypal/webhook", async (req, res) => {
         if (isInitialPayment) {
           transaction.create(codeRef, {
             status: "unused",
+            approvalStatus: "pending",
             planCode: pending.planCode,
             planName: plan.name,
             planPrice: Number(plan.price),
@@ -1278,6 +1773,7 @@ app.post("/api/paypal/webhook", async (req, res) => {
 
           transaction.update(pendingRef, {
             status: "paid",
+            approvalStatus: "pending",
             paymentEventId: event.id,
             registrationCode,
             paidAt: FieldValue.serverTimestamp(),
@@ -1327,7 +1823,10 @@ app.post("/api/paypal/webhook", async (req, res) => {
         }
       });
 
-      console.log("PayPal completed-payment webhook processed:", event.id);
+      console.log(
+        "PayPal completed-payment webhook processed:",
+        event.id
+      );
 
       return res.status(200).json({
         success: true,
@@ -1335,8 +1834,14 @@ app.post("/api/paypal/webhook", async (req, res) => {
       });
     }
 
-    // Acknowledge other signed event types without changing account data.
-    console.log("PayPal webhook acknowledged without action:", eventType);
+    // -------------------------------------------------------------------------
+    // OTHER SIGNED PAYPAL EVENTS
+    // -------------------------------------------------------------------------
+
+    console.log(
+      "PayPal webhook acknowledged without action:",
+      eventType
+    );
 
     return res.status(200).json({
       success: true,
@@ -1362,6 +1867,10 @@ app.use("/api", (req, res) => {
     message: "API endpoint not found."
   });
 });
+
+// -----------------------------------------------------------------------------
+// START SERVER
+// -----------------------------------------------------------------------------
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`PrimeShield backend running on port ${PORT}`);
