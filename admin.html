@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -107,6 +106,10 @@ td{color:#e2e3e6}
   <button class="nav" data-page="customers"><span class="ico">♙</span> Customers</button>
   <button class="nav" data-page="claims"><span class="ico">▤</span> Claims Center</button>
   <button class="nav" data-page="finance"><span class="ico">＄</span> Financial Center</button>
+  <button class="nav" data-page="approvals">
+    <span class="ico">✓</span> Subscription Approvals
+    <span id="approvalNavCount" class="status pending" style="margin-left:auto">0</span>
+  </button>
   <button class="nav" data-page="plans"><span class="ico">◇</span> Plans & Registration</button>
 
   <div class="nav-label">OPERATIONS</div>
@@ -238,6 +241,47 @@ td{color:#e2e3e6}
     </div>
   </section>
 
+  <!-- SUBSCRIPTION APPROVALS -->
+  <section class="page" id="page-approvals">
+    <div class="section-heading">
+      <div>
+        <h2>Subscription Approval Center</h2>
+        <p>Review PayPal-verified subscriptions before customers can redeem their registration codes.</p>
+      </div>
+      <button class="btn gold" id="refreshApprovals">↻ Refresh Queue</button>
+    </div>
+
+    <div class="notice info">
+      Only payments verified by the PayPal webhook should be approved here. Approval makes the associated registration code eligible for registration. Rejection permanently disables that code.
+    </div>
+
+    <div class="grid">
+      <div class="metric"><div class="label">AWAITING APPROVAL</div><div class="value gold-text" id="approvalPendingCount">—</div><div class="note">Paid subscriptions awaiting review</div></div>
+      <div class="metric"><div class="label">APPROVED THIS SESSION</div><div class="value" id="approvalApprovedCount">0</div><div class="note">Decisions made since this page was opened</div></div>
+      <div class="metric"><div class="label">REJECTED THIS SESSION</div><div class="value" id="approvalRejectedCount">0</div><div class="note">Decisions made since this page was opened</div></div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="section-heading" style="margin-top:0">
+        <div><h2>Paid Subscriptions Awaiting Review</h2><p>Confirm the customer and plan before making a decision.</p></div>
+      </div>
+      <div id="approvalMessage" class="notice info">Open this page to load the approval queue.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer Email</th><th>Plan</th><th>Amount</th><th>Payment Date</th><th>Registration Code</th><th>Status</th><th>Decision</th></tr></thead>
+          <tbody id="approvalsTable"><tr><td colspan="7" class="empty">Approval queue has not been loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <h3>Administrator decisions</h3>
+      <p><strong class="gold-text">Approve:</strong> marks the payment and registration code approved. The code remains unused until the customer registers.</p>
+      <p><strong style="color:#f19a9a">Reject:</strong> marks the payment rejected and disables the registration code.</p>
+      <p>All decisions are enforced by the backend and recorded in administrator activity.</p>
+    </div>
+  </section>
+
   <!-- PLANS -->
   <section class="page" id="page-plans">
     <div class="section-heading"><div><h2>Plans & Registration</h2><p>Review registration code inventory.</p></div><button class="btn" id="refreshCodes">Refresh codes</button></div>
@@ -320,22 +364,17 @@ td{color:#e2e3e6}
     <div class="panel" style="margin-top:16px">
       <h3>System integration status</h3>
       <p>Customer records: connected when the API responds.</p>
-      <p>Payment records: connected to the current backend transaction collections.</p>
-      <p>Claims: not integrated.</p>
-      <p>Staff and roles: not integrated.</p>
-      <p>Payment reconciliation and refunds: not fully implemented.</p>
+      <p>Payment records: connected when the API responds.</p>
+      <p>PayPal Sandbox: test connection available below.</p>
     </div>
     <div class="panel" style="margin-top:16px">
-  <h3>PayPal Sandbox Connection</h3>
-  <p>Test the connection between PrimeShield and your PayPal Sandbox account. This test does not charge anyone.</p>
-  <button class="btn gold" id="testPayPalButton">Test PayPal Sandbox</button>
-  <button class="btn gold" id="initializePayPalButton" style="margin-left:8px">
-  Initialize Sandbox Plans
-</button>
-
-<div id="paypalInitResult" class="notice info" style="display:none;margin-top:14px"></div>
-  <div id="paypalTestResult" class="notice info" style="display:none;margin-top:14px"></div>
-</div>
+      <h3>PayPal Sandbox Connection</h3>
+      <p>Test the connection between PrimeShield and your PayPal Sandbox account. This test does not charge anyone.</p>
+      <button class="btn gold" id="testPayPalButton">Test PayPal Sandbox</button>
+      <button class="btn gold" id="initializePayPalButton" style="margin-left:8px">Initialize Sandbox Plans</button>
+      <div id="paypalInitResult" class="notice info" style="display:none;margin-top:14px"></div>
+      <div id="paypalTestResult" class="notice info" style="display:none;margin-top:14px"></div>
+    </div>
   </section>
 </main>
 </div>
@@ -376,6 +415,7 @@ function escapeHTML(value) {
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
   })[char]);
 }
+
 function toast(message) {
   const el = $("toast");
   el.textContent = message;
@@ -383,6 +423,7 @@ function toast(message) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => el.style.display = "none", 3500);
 }
+
 function formatMoney(value, currency="USD") {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "—";
@@ -390,12 +431,14 @@ function formatMoney(value, currency="USD") {
     style:"currency",currency
   }).format(amount);
 }
+
 function formatDate(value) {
   if (!value) return "—";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" :
     date.toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"});
 }
+
 function statusClass(value) {
   const status = String(value || "unknown").toLowerCase();
   if (["active","completed","paid"].includes(status)) return "active";
@@ -403,36 +446,45 @@ function statusClass(value) {
   if (["blocked","restricted","failed","cancelled"].includes(status)) return "blocked";
   return "";
 }
+
 function setText(id,value) {
   $(id).textContent = value ?? "—";
 }
+
 function showPage(name) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".nav").forEach(n => n.classList.toggle("active",n.dataset.page===name));
   $("page-"+name).classList.add("active");
+
   const titles = {
     overview:["Executive Overview","Your business at a glance."],
     customers:["Customer Management","Search and manage customer accounts."],
     claims:["Claims Center","Claims submission and review."],
     finance:["Financial Center","Payment transactions and recorded revenue."],
+    approvals:["Subscription Approvals","Review and authorize paid customer subscriptions."],
     plans:["Plans & Registration","Plans and registration code inventory."],
     team:["Team Management","Staff and access management."],
     reports:["Reports & Analytics","Business reporting and performance."],
     activity:["Activity Log","Recent administrator actions."],
     settings:["System Settings","Configuration and connection status."]
   };
+
   $("pageTitle").textContent=titles[name][0];
   $("pageSubtitle").textContent=titles[name][1];
   $("sidebar").classList.remove("open");
 }
+
 document.querySelectorAll(".nav").forEach(button => {
   button.addEventListener("click",()=>showPage(button.dataset.page));
 });
+
 $("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 
 async function api(path, options={}) {
   if (!currentUser) throw new Error("You are not signed in.");
+
   currentToken = await currentUser.getIdToken();
+
   const response = await fetch(BACKEND_URL + path,{
     ...options,
     headers:{
@@ -441,25 +493,34 @@ async function api(path, options={}) {
       ...(options.headers || {})
     }
   });
+
   let data;
-  try { data = await response.json(); }
-  catch { throw new Error("The server returned an invalid response."); }
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("The server returned an invalid response.");
+  }
+
   if (!response.ok) {
     throw new Error(data.message || data.error || `Request failed (${response.status})`);
   }
+
   return data;
 }
 
 async function verifyAdmin(user) {
   currentUser=user;
   const token=await user.getIdToken(true);
+
   const response=await fetch(BACKEND_URL+"/api/admin/me",{
     headers:{Authorization:"Bearer "+token}
   });
+
   if (!response.ok) {
     if (response.status===403) throw new Error("This account does not have administrator access.");
     throw new Error("Administrator verification failed. Backend response: "+response.status);
   }
+
   const result=await response.json();
   $("adminEmail").value=user.email || "Administrator";
   return result;
@@ -468,6 +529,7 @@ async function verifyAdmin(user) {
 async function loadOverview() {
   const data=await api("/api/admin/overview");
   overviewData=data;
+
   const customers=data.customers || {};
   const payments=data.payments || {};
   const codes=data.registrationCodes || {};
@@ -515,20 +577,28 @@ async function loadCustomers(reset=false) {
     customerTotalLoaded=0;
     $("customersTable").innerHTML='<tr><td colspan="6" class="empty">Loading customers...</td></tr>';
   }
+
   const search=encodeURIComponent($("customerSearch").value.trim());
   const status=encodeURIComponent($("customerStatus").value);
+
   const data=await api(`/api/admin/customers?search=${search}&status=${status}&limit=${pageSize}&offset=${customerOffset}`);
+
   const customers=data.customers || data.results || data.data || [];
   const total=data.total ?? data.totalCount ?? customers.length;
+
   if (reset) $("customersTable").innerHTML="";
+
   if (!customers.length && reset) {
     $("customersTable").innerHTML='<tr><td colspan="6" class="empty">No customer records found.</td></tr>';
   }
+
   customers.forEach(customer=>{
     const uid=customer.uid || customer.id || "";
     const name=customer.name || customer.fullName || customer.displayName || "Customer";
     const statusText=customer.status || (customer.blocked?"blocked":"waiting");
+
     const tr=document.createElement("tr");
+
     tr.innerHTML=`
       <td>${escapeHTML(name)}</td>
       <td>${escapeHTML(customer.email || "—")}</td>
@@ -536,12 +606,16 @@ async function loadCustomers(reset=false) {
       <td><span class="status ${statusClass(statusText)}">${escapeHTML(statusText)}</span></td>
       <td>${escapeHTML(formatDate(customer.createdAt))}</td>
       <td><button class="btn" data-view="${escapeHTML(uid)}">View</button></td>`;
+
     $("customersTable").appendChild(tr);
   });
+
   customerOffset += customers.length;
   customerTotalLoaded += customers.length;
+
   $("customerCount").textContent=`Showing ${customerTotalLoaded} of ${total}`;
   $("moreCustomers").disabled=customerTotalLoaded>=total || customers.length===0;
+
   $("customersTable").querySelectorAll("[data-view]").forEach(button=>{
     button.addEventListener("click",()=>loadCustomerDetails(button.dataset.view));
   });
@@ -551,7 +625,9 @@ async function loadCustomerDetails(uid) {
   try {
     const data=await api("/api/admin/customers/"+encodeURIComponent(uid));
     const customer=data.customer || data;
+
     $("customerDetails").style.display="block";
+
     $("customerDetailsContent").innerHTML=`
       <p><strong>Name:</strong> ${escapeHTML(customer.name || customer.fullName || customer.displayName || "—")}</p>
       <p><strong>Email:</strong> ${escapeHTML(customer.email || "—")}</p>
@@ -564,40 +640,313 @@ async function loadCustomerDetails(uid) {
         <button class="btn danger" id="blockCustomer">Block Account</button>
         <button class="btn" id="unblockCustomer">Unblock Account</button>
       </div>`;
+
     $("activateCustomer").onclick=()=>updateCustomerStatus(uid,false,"active");
     $("blockCustomer").onclick=()=>updateCustomerStatus(uid,true,"blocked");
     $("unblockCustomer").onclick=()=>updateCustomerStatus(uid,false,"waiting");
+
     $("customerDetails").scrollIntoView({behavior:"smooth"});
-  } catch(error) { toast(error.message); }
+  } catch(error) {
+    toast(error.message);
+  }
 }
 
 async function updateCustomerStatus(uid,blocked,newStatus) {
   if (!confirm(blocked ? "Block this customer account?" : `Update this customer's account status?`)) return;
+
   try {
     await api(`/api/admin/customers/${encodeURIComponent(uid)}/status`,{
       method:"PATCH",
       body:JSON.stringify({blocked,status:newStatus})
     });
+
     toast("Customer status update submitted.");
     await loadCustomerDetails(uid);
     await loadCustomers(true);
     await loadOverview();
-  } catch(error) { toast(error.message); }
+  } catch(error) {
+    toast(error.message);
+  }
 }
+
+
+// -----------------------------------------------------------------------------
+// SUBSCRIPTION APPROVALS
+// -----------------------------------------------------------------------------
+
+let approvalsCompleted = 0;
+let rejectionsCompleted = 0;
+
+function approvalPaymentId(item) {
+  return item.id || item.paymentId || item.customId || item.documentId || "";
+}
+
+function approvalRegistrationCode(item) {
+  if (typeof item.registrationCode === "string") {
+    return item.registrationCode;
+  }
+
+  const codeRecord = item.registrationCodeRecord || item.codeRecord || {};
+
+  return codeRecord.code || codeRecord.id || item.code || "Not available";
+}
+
+async function loadApprovals() {
+  const table = $("approvalsTable");
+  const message = $("approvalMessage");
+
+  table.innerHTML =
+    '<tr><td colspan="7" class="empty">Loading approval queue...</td></tr>';
+
+  message.className = "notice info";
+  message.textContent =
+    "Retrieving paid subscriptions awaiting administrator review...";
+
+  try {
+    const data = await api("/api/admin/approvals");
+
+    if (data.success === false) {
+      throw new Error(data.message || "Unable to load approvals.");
+    }
+
+    const records =
+      data.approvals ||
+      data.pendingPayments ||
+      data.payments ||
+      data.items ||
+      [];
+
+    const pending = records.filter(item => {
+      const paymentStatus = String(
+        item.status || item.paymentStatus || ""
+      ).toLowerCase();
+
+      const approvalStatus = String(
+        item.approvalStatus || "pending"
+      ).toLowerCase();
+
+      return (
+        paymentStatus === "paid" &&
+        approvalStatus !== "approved" &&
+        approvalStatus !== "rejected"
+      );
+    });
+
+    setText("approvalPendingCount", pending.length);
+    setText("approvalApprovedCount", approvalsCompleted);
+    setText("approvalRejectedCount", rejectionsCompleted);
+
+    $("approvalNavCount").textContent = pending.length;
+    table.innerHTML = "";
+
+    if (!pending.length) {
+      table.innerHTML =
+        '<tr><td colspan="7" class="empty">' +
+        'No paid subscriptions are currently awaiting approval.' +
+        '</td></tr>';
+
+      message.className = "notice info";
+      message.textContent =
+        "Approval queue checked successfully. No pending approvals were returned by the backend.";
+
+      return;
+    }
+
+    message.className = "notice";
+    message.textContent =
+      `${pending.length} paid subscription(s) require administrator review.`;
+
+    pending.forEach(item => {
+      const paymentId = approvalPaymentId(item);
+
+      const email =
+        item.email ||
+        item.customerEmail ||
+        "Email unavailable";
+
+      const plan =
+        item.planName ||
+        item.planCode ||
+        item.plan ||
+        "Plan unavailable";
+
+      const amount =
+        item.amount ??
+        item.planPrice ??
+        item.price ??
+        0;
+
+      const code = approvalRegistrationCode(item);
+
+      const paidDate =
+        item.paidAt ||
+        item.createdAt ||
+        item.updatedAt;
+
+      const tr = document.createElement("tr");
+
+      tr.innerHTML = `
+        <td>${escapeHTML(email)}</td>
+        <td>${escapeHTML(plan)}</td>
+        <td>${escapeHTML(formatMoney(amount, item.currency || "USD"))}</td>
+        <td>${escapeHTML(formatDate(paidDate))}</td>
+        <td>${escapeHTML(code)}</td>
+        <td>
+          <span class="status paid">PAID</span><br>
+          <span class="status pending">AWAITING APPROVAL</span>
+        </td>
+        <td>
+          <div style="display:flex;gap:7px">
+            <button
+              class="btn gold"
+              data-approve-payment="${escapeHTML(paymentId)}"
+              ${paymentId ? "" : "disabled"}>
+              Approve
+            </button>
+
+            <button
+              class="btn danger"
+              data-reject-payment="${escapeHTML(paymentId)}"
+              ${paymentId ? "" : "disabled"}>
+              Reject
+            </button>
+          </div>
+        </td>
+      `;
+
+      table.appendChild(tr);
+    });
+
+    table.querySelectorAll("[data-approve-payment]").forEach(button => {
+      button.addEventListener("click", () => {
+        approveSubscription(button.dataset.approvePayment, button);
+      });
+    });
+
+    table.querySelectorAll("[data-reject-payment]").forEach(button => {
+      button.addEventListener("click", () => {
+        rejectSubscription(button.dataset.rejectPayment, button);
+      });
+    });
+
+  } catch (error) {
+    table.innerHTML =
+      `<tr><td colspan="7" class="empty">${escapeHTML(error.message)}</td></tr>`;
+
+    message.className = "notice";
+    message.textContent = "Could not load approval queue: " + error.message;
+
+    $("approvalNavCount").textContent = "!";
+
+    throw error;
+  }
+}
+
+
+// APPROVE SUBSCRIPTION
+
+async function approveSubscription(paymentId, button) {
+  if (!paymentId) {
+    return toast("Payment ID is missing; approval cannot proceed.");
+  }
+
+  if (!confirm(
+    "Approve this paid subscription?\n\n" +
+    "Its registration code will become eligible for customer registration."
+  )) return;
+
+  button.disabled = true;
+  button.textContent = "Approving...";
+
+  try {
+    const data = await api(
+      `/api/admin/payments/${encodeURIComponent(paymentId)}/approve`,
+      { method: "POST" }
+    );
+
+    if (data.success === false) {
+      throw new Error(data.message || "Approval failed.");
+    }
+
+    approvalsCompleted++;
+
+    toast(data.message || "Subscription approved successfully.");
+
+    await loadApprovals();
+    await loadCodes();
+    await loadOverview();
+
+  } catch (error) {
+    toast("Approval failed: " + error.message);
+    button.disabled = false;
+    button.textContent = "Approve";
+  }
+}
+
+
+// REJECT SUBSCRIPTION
+
+async function rejectSubscription(paymentId, button) {
+  if (!paymentId) {
+    return toast("Payment ID is missing; rejection cannot proceed.");
+  }
+
+  if (!confirm(
+    "Reject this paid subscription?\n\n" +
+    "The associated registration code will be disabled and cannot be redeemed."
+  )) return;
+
+  button.disabled = true;
+  button.textContent = "Rejecting...";
+
+  try {
+    const data = await api(
+      `/api/admin/payments/${encodeURIComponent(paymentId)}/reject`,
+      { method: "POST" }
+    );
+
+    if (data.success === false) {
+      throw new Error(data.message || "Rejection failed.");
+    }
+
+    rejectionsCompleted++;
+
+    toast(data.message || "Subscription rejected successfully.");
+
+    await loadApprovals();
+    await loadCodes();
+    await loadOverview();
+
+  } catch (error) {
+    toast("Rejection failed: " + error.message);
+    button.disabled = false;
+    button.textContent = "Reject";
+  }
+}
+
+
+// -----------------------------------------------------------------------------
+// FINANCIAL CENTER
+// -----------------------------------------------------------------------------
 
 async function loadPayments() {
   const data=await api("/api/admin/payments");
+
   const transactions=data.transactions || data.paymentTransactions || [];
   const pending=data.pendingPayments || data.pending || [];
   const all=[...transactions,...pending];
+
   $("paymentsTable").innerHTML="";
+
   if (!all.length) {
     $("paymentsTable").innerHTML='<tr><td colspan="6" class="empty">No payment records found.</td></tr>';
     return;
   }
+
   all.forEach(item=>{
     const status=item.paymentStatus || item.status || "unknown";
     const tr=document.createElement("tr");
+
     tr.innerHTML=`
       <td>${escapeHTML(item.id || item.transactionId || item.subscriptionId || "—")}</td>
       <td>${escapeHTML(item.email || item.customerEmail || "—")}</td>
@@ -605,21 +954,32 @@ async function loadPayments() {
       <td>${escapeHTML(formatMoney(item.amount ?? item.price ?? 0,item.currency || "USD"))}</td>
       <td><span class="status ${statusClass(status)}">${escapeHTML(status)}</span></td>
       <td>${escapeHTML(formatDate(item.createdAt || item.timestamp))}</td>`;
+
     $("paymentsTable").appendChild(tr);
   });
 }
 
+
+// -----------------------------------------------------------------------------
+// REGISTRATION CODES
+// -----------------------------------------------------------------------------
+
 async function loadCodes() {
   const data=await api("/api/admin/registration-codes");
+
   const codes=data.codes || data.registrationCodes || data.data || [];
+
   $("codesTable").innerHTML="";
+
   if (!codes.length) {
     $("codesTable").innerHTML='<tr><td colspan="6" class="empty">No registration codes found.</td></tr>';
     return;
   }
+
   codes.forEach(item=>{
     const tr=document.createElement("tr");
     const status=item.status || "unknown";
+
     tr.innerHTML=`
       <td>${escapeHTML(item.code || item.id || "—")}</td>
       <td>${escapeHTML(item.planName || item.planCode || "—")}</td>
@@ -627,65 +987,144 @@ async function loadCodes() {
       <td><span class="status ${statusClass(status)}">${escapeHTML(status)}</span></td>
       <td>${escapeHTML(item.email || item.uid || "—")}</td>
       <td>${escapeHTML(formatDate(item.createdAt))}</td>`;
+
     $("codesTable").appendChild(tr);
   });
 }
 
+
+// -----------------------------------------------------------------------------
+// ACTIVITY LOG
+// -----------------------------------------------------------------------------
+
 async function loadActivity() {
   const data=await api("/api/admin/activity");
+
   const entries=data.activity || data.activities || data.logs || [];
+
   $("activityList").innerHTML="";
+
   if (!entries.length) {
     $("activityList").innerHTML='<div class="empty">No administrator activity has been recorded yet.</div>';
     return;
   }
+
   entries.forEach(item=>{
     const div=document.createElement("div");
     div.className="activity-item";
+
     div.innerHTML=`
       <strong>${escapeHTML(item.action || item.event || "Administrator activity")}</strong>
       <div>${escapeHTML(item.description || item.message || item.target || "")}</div>
       <small>${escapeHTML(item.adminEmail || item.actor || "")} · ${escapeHTML(formatDate(item.createdAt))}</small>`;
+
     $("activityList").appendChild(div);
   });
 }
 
+
+// -----------------------------------------------------------------------------
+// DASHBOARD REFRESH
+// -----------------------------------------------------------------------------
+
 async function refreshAll() {
   $("refreshButton").disabled=true;
+
   try {
     await loadOverview();
+
+    if ($("page-approvals").classList.contains("active")) {
+      await loadApprovals();
+    }
+
     toast("Dashboard data refreshed.");
+
   } catch(error) {
     $("connectionNotice").textContent="Could not load dashboard data: "+error.message;
     $("connectionNotice").className="notice";
+
     $("backendStatus").textContent="Connection error";
     $("backendStatus").className="status blocked";
+
     toast(error.message);
+
   } finally {
     $("refreshButton").disabled=false;
   }
 }
 
+
+// -----------------------------------------------------------------------------
+// EVENT LISTENERS
+// -----------------------------------------------------------------------------
+
 $("refreshButton").addEventListener("click",refreshAll);
-$("searchCustomers").addEventListener("click",()=>loadCustomers(true).catch(e=>toast(e.message)));
-$("customerSearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadCustomers(true).catch(err=>toast(err.message));});
-$("customerStatus").addEventListener("change",()=>loadCustomers(true).catch(e=>toast(e.message)));
-$("moreCustomers").addEventListener("click",()=>loadCustomers(false).catch(e=>toast(e.message)));
-$("closeCustomerDetails").addEventListener("click",()=>$("customerDetails").style.display="none");
-$("refreshPayments").addEventListener("click",()=>loadPayments().catch(e=>toast(e.message)));
-$("refreshCodes").addEventListener("click",()=>loadCodes().catch(e=>toast(e.message)));
-$("refreshActivity").addEventListener("click",()=>loadActivity().catch(e=>toast(e.message)));
+
+$("searchCustomers").addEventListener(
+  "click",
+  ()=>loadCustomers(true).catch(e=>toast(e.message))
+);
+
+$("customerSearch").addEventListener("keydown",e=>{
+  if(e.key==="Enter") loadCustomers(true).catch(err=>toast(err.message));
+});
+
+$("customerStatus").addEventListener(
+  "change",
+  ()=>loadCustomers(true).catch(e=>toast(e.message))
+);
+
+$("moreCustomers").addEventListener(
+  "click",
+  ()=>loadCustomers(false).catch(e=>toast(e.message))
+);
+
+$("closeCustomerDetails").addEventListener(
+  "click",
+  ()=>$("customerDetails").style.display="none"
+);
+
+$("refreshPayments").addEventListener(
+  "click",
+  ()=>loadPayments().catch(e=>toast(e.message))
+);
+
+$("refreshApprovals").addEventListener(
+  "click",
+  ()=>loadApprovals().catch(e=>toast(e.message))
+);
+
+$("refreshCodes").addEventListener(
+  "click",
+  ()=>loadCodes().catch(e=>toast(e.message))
+);
+
+$("refreshActivity").addEventListener(
+  "click",
+  ()=>loadActivity().catch(e=>toast(e.message))
+);
 
 $("logoutButton").addEventListener("click",async()=>{
-  try { await signOut(auth); location.href="login.html"; }
-  catch(error) { toast("Logout failed: "+error.message); }
+  try {
+    await signOut(auth);
+    location.href="login.html";
+  } catch(error) {
+    toast("Logout failed: "+error.message);
+  }
 });
+
+
+// -----------------------------------------------------------------------------
+// PAYPAL SANDBOX CONNECTION TEST
+// -----------------------------------------------------------------------------
+
 async function testPayPalSandbox() {
   const button = $("testPayPalButton");
   const result = $("paypalTestResult");
 
   button.disabled = true;
   button.textContent = "Testing connection...";
+
   result.style.display = "block";
   result.className = "notice info";
   result.textContent = "Connecting to PayPal Sandbox...";
@@ -698,6 +1137,7 @@ async function testPayPalSandbox() {
     }
 
     result.className = "notice info";
+
     result.textContent =
       "SUCCESS! PayPal Sandbox is connected. Environment: " +
       (data.environment || "Not reported") +
@@ -706,16 +1146,24 @@ async function testPayPalSandbox() {
       ".";
 
     button.textContent = "Test Again";
+
     toast("PayPal Sandbox connection successful.");
 
   } catch (error) {
     result.className = "notice";
     result.textContent = "CONNECTION FAILED: " + error.message;
     button.textContent = "Retry Test";
+
   } finally {
     button.disabled = false;
   }
 }
+
+
+// -----------------------------------------------------------------------------
+// PAYPAL SANDBOX PLAN INITIALIZATION
+// -----------------------------------------------------------------------------
+
 async function initializePayPalPlans() {
   const button = $("initializePayPalButton");
   const result = $("paypalInitResult");
@@ -726,6 +1174,7 @@ async function initializePayPalPlans() {
 
   button.disabled = true;
   button.textContent = "Initializing...";
+
   result.style.display = "block";
   result.className = "notice info";
   result.textContent = "Creating PayPal Sandbox billing plans...";
@@ -740,17 +1189,20 @@ async function initializePayPalPlans() {
     }
 
     result.className = "notice info";
+
     result.textContent =
       data.message ||
       "SUCCESS! PayPal Sandbox plans have been initialized. Check Firestore under system/paypal_sandbox.";
 
     button.textContent = "Initialize Again";
+
     toast("PayPal Sandbox plan initialization completed.");
 
   } catch (error) {
     result.className = "notice";
     result.textContent = "INITIALIZATION FAILED: " + error.message;
     button.textContent = "Retry Initialization";
+
   } finally {
     button.disabled = false;
   }
@@ -760,19 +1212,36 @@ $("initializePayPalButton").addEventListener(
   "click",
   initializePayPalPlans
 );
-$("testPayPalButton").addEventListener("click", testPayPalSandbox);
+
+$("testPayPalButton").addEventListener(
+  "click",
+  testPayPalSandbox
+);
+
+
+// -----------------------------------------------------------------------------
+// FIREBASE AUTHENTICATION
+// -----------------------------------------------------------------------------
+
 onAuthStateChanged(auth,async user=>{
   if (!user) {
     $("app").style.display="none";
     $("loginError").style.display="block";
-    $("loginErrorText").textContent="Please sign in with your PrimeShield administrator account.";
+
+    $("loginErrorText").textContent=
+      "Please sign in with your PrimeShield administrator account.";
+
     return;
   }
+
   try {
     await verifyAdmin(user);
+
     $("loginError").style.display="none";
     $("app").style.display="flex";
+
     await refreshAll();
+
   } catch(error) {
     $("app").style.display="none";
     $("loginError").style.display="block";
@@ -780,16 +1249,25 @@ onAuthStateChanged(auth,async user=>{
   }
 });
 
-// Load section data when the administrator opens its page.
+
+// -----------------------------------------------------------------------------
+// LOAD SECTION DATA WHEN THE ADMINISTRATOR OPENS A PAGE
+// -----------------------------------------------------------------------------
+
 document.querySelectorAll(".nav").forEach(button=>{
   button.addEventListener("click",async()=>{
     const page=button.dataset.page;
+
     try {
       if(page==="customers") await loadCustomers(true);
       if(page==="finance") await loadPayments();
+      if(page==="approvals") await loadApprovals();
       if(page==="plans") await loadCodes();
       if(page==="activity") await loadActivity();
-    } catch(error) { toast(error.message); }
+
+    } catch(error) {
+      toast(error.message);
+    }
   });
 });
 </script>
