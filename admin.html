@@ -331,13 +331,13 @@ td{color:#e2e3e6}
     </div>
   </div>
   <div class="panel" style="margin-top:16px">
-    <h3>Current Website Plans</h3>
+    <h3>Current PayPal Live Plans</h3>
     <div class="grid">
-      <div><strong class="gold-text">Basic</strong><p>$250 / month</p></div>
-      <div><strong class="gold-text">Standard</strong><p>$350 / month</p></div>
-      <div><strong class="gold-text">Premium</strong><p>$599 / month</p></div>
+      <div><strong class="gold-text">Basic</strong><p>$219 / month</p></div>
+      <div><strong class="gold-text">Standard</strong><p>$299 / month</p></div>
+      <div><strong class="gold-text">Premium</strong><p>$499 / month</p></div>
     </div>
-    <p>Verify these prices against PayPal billing plans before accepting live customers.</p>
+    <p>These are the current advertised PayPal Live monthly subscription prices. Historical transactions retain their recorded amounts.</p>
   </div>
 </section>
 
@@ -401,14 +401,14 @@ td{color:#e2e3e6}
     <h3>System integration status</h3>
     <p>Customer records: connected when the API responds.</p>
     <p>Payment records: connected when the API responds.</p>
-    <p>PayPal Sandbox: test connection available below.</p>
+    <p>PayPal Live: connection and billing plan initialization available below.</p>
   </div>
 
   <div class="panel" style="margin-top:16px">
-    <h3>PayPal Sandbox Connection</h3>
-    <p>Test the connection between PrimeShield and your PayPal Sandbox account. This test does not charge anyone.</p>
-    <button class="btn gold" id="testPayPalButton">Test PayPal Sandbox</button>
-    <button class="btn gold" id="initializePayPalButton" style="margin-left:8px">Initialize Sandbox Plans</button>
+    <h3>PayPal Live Connection</h3>
+    <p>Verify the connection between PrimeShield and your PayPal Live account. Connection testing does not charge customers.</p>
+    <button class="btn gold" id="testPayPalButton">Test PayPal Live</button>
+    <button class="btn gold" id="initializePayPalButton" style="margin-left:8px">Initialize Live Plans</button>
     <div id="paypalInitResult" class="notice info" style="display:none;margin-top:14px"></div>
     <div id="paypalTestResult" class="notice info" style="display:none;margin-top:14px"></div>
   </div>
@@ -447,8 +447,6 @@ const auth = getAuth(firebaseApp);
 // LIVE BACKEND
 const BACKEND_URL = "https://primeshield-backend-mupe.onrender.com";
 
-$("backendAddress").value = BACKEND_URL;
-
 let currentUser = null;
 let currentToken = null;
 let customerOffset = 0;
@@ -460,14 +458,16 @@ let rejectionsCompleted = 0;
 let approvalRequestInProgress = false;
 
 const PLAN_DETAILS = {
-  BASIC: { name: "Basic", price: 250 },
-  STANDARD: { name: "Standard", price: 350 },
-  PREMIUM: { name: "Premium", price: 599 }
+  BASIC: { name: "Basic" },
+  STANDARD: { name: "Standard" },
+  PREMIUM: { name: "Premium" }
 };
 
 function $(id) {
   return document.getElementById(id);
 }
+
+$("backendAddress").value = BACKEND_URL;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -550,7 +550,7 @@ function getPlanDetails(item) {
 
   return {
     name: item.planName || known?.name || code || "Plan unavailable",
-    price: item.planPrice ?? item.amount ?? item.price ?? known?.price ?? null
+    price: item.planPrice ?? item.amount ?? item.price ?? null
   };
 }
 
@@ -900,14 +900,13 @@ async function updateCustomerStatus(uid, blocked) {
 
 // -----------------------------------------------------------------------------
 // SUBSCRIPTION APPROVALS
-// Backend endpoints verified against server.js:
+// Backend endpoints:
 // GET  /api/admin/approvals
 // POST /api/admin/payments/:paymentId/approve
 // POST /api/admin/payments/:paymentId/reject
 // -----------------------------------------------------------------------------
 
 function approvalPaymentId(item) {
-  // server.js serializes Firestore document ID as "id"
   return item.id || item.paymentId || item.customId || item.documentId || "";
 }
 
@@ -945,7 +944,6 @@ async function loadApprovals() {
 
     const records = data.approvals || [];
 
-    // SECURITY: only webhook-verified paid payments may appear.
     const pending = records.filter(item => {
       const paymentStatus = String(item.status || "").toLowerCase();
       const approvalStatus = String(
@@ -994,7 +992,7 @@ async function loadApprovals() {
       tr.innerHTML = `
         <td>${escapeHTML(email)}</td>
         <td>${escapeHTML(plan.name)}</td>
-        <td>${amount !== null ? escapeHTML(formatMoney(amount)) : "—"}</td>
+        <td>${amount !== null && amount !== undefined ? escapeHTML(formatMoney(amount)) : "—"}</td>
         <td>${escapeHTML(formatDate(paidDate))}</td>
         <td>${escapeHTML(code)}</td>
         <td>
@@ -1092,11 +1090,8 @@ async function approveSubscription(paymentId, button) {
       "Subscription approved. Registration code is now authorized."
     );
 
-    // Reload server data after the transaction succeeds.
     await loadCodes();
     await loadOverview();
-
-    // Refresh queue so the approved record disappears.
     await loadApprovals();
 
   } catch (error) {
@@ -1190,7 +1185,7 @@ async function loadPayments() {
   all.forEach(item => {
     const status = item.paymentStatus || item.status || "unknown";
     const plan = getPlanDetails(item);
-    const amount = item.amount ?? item.planPrice ?? item.price ?? plan.price;
+    const amount = item.amount ?? item.planPrice ?? item.price ?? null;
 
     const tr = document.createElement("tr");
 
@@ -1228,7 +1223,7 @@ async function loadCodes() {
     const tr = document.createElement("tr");
     const status = item.status || "unknown";
     const plan = getPlanDetails(item);
-    const price = item.planPrice ?? plan.price;
+    const price = item.planPrice ?? item.amount ?? item.price ?? null;
 
     tr.innerHTML = `
       <td>${escapeHTML(item.code || item.id || "—")}</td>
@@ -1369,10 +1364,10 @@ $("logoutButton").addEventListener("click", async () => {
 });
 
 // -----------------------------------------------------------------------------
-// PAYPAL SANDBOX CONNECTION TEST
+// PAYPAL LIVE CONNECTION TEST
 // -----------------------------------------------------------------------------
 
-async function testPayPalSandbox() {
+async function testPayPalLive() {
   const button = $("testPayPalButton");
   const result = $("paypalTestResult");
 
@@ -1381,7 +1376,7 @@ async function testPayPalSandbox() {
 
   result.style.display = "block";
   result.className = "notice info";
-  result.textContent = "Connecting to PayPal Sandbox...";
+  result.textContent = "Connecting to PayPal Live...";
 
   try {
     const data = await api("/api/paypal/test-connection");
@@ -1390,17 +1385,24 @@ async function testPayPalSandbox() {
       throw new Error(data.message || "PayPal connection failed.");
     }
 
-    result.className = "notice info";
+    if (
+      data.environment !== "live" ||
+      data.configDocument !== "paypal_live"
+    ) {
+      throw new Error(
+        "Environment mismatch. Expected PayPal Live and paypal_live. " +
+        "Reported environment: " + (data.environment || "unknown") +
+        ". Configuration: " + (data.configDocument || "unknown") + "."
+      );
+    }
 
+    result.className = "notice info";
     result.textContent =
-      "SUCCESS! PayPal Sandbox is connected. Environment: " +
-      (data.environment || "Not reported") +
-      ". Configuration: " +
-      (data.configDocument || "Not reported") +
-      ".";
+      "SUCCESS! PayPal Live is connected. Environment: live. " +
+      "Configuration: paypal_live.";
 
     button.textContent = "Test Again";
-    toast("PayPal Sandbox connection successful.");
+    toast("PayPal Live connection successful.");
 
   } catch (error) {
     result.className = "notice";
@@ -1413,7 +1415,7 @@ async function testPayPalSandbox() {
 }
 
 // -----------------------------------------------------------------------------
-// PAYPAL SANDBOX PLAN INITIALIZATION
+// PAYPAL LIVE PLAN INITIALIZATION
 // -----------------------------------------------------------------------------
 
 async function initializePayPalPlans() {
@@ -1421,7 +1423,11 @@ async function initializePayPalPlans() {
   const result = $("paypalInitResult");
 
   if (!confirm(
-    "Initialize the three PrimeShield Sandbox billing plans: Basic ($250), Standard ($350), and Premium ($599)?"
+    "Initialize the three PrimeShield LIVE billing plans?\n\n" +
+    "Basic: $219/month\n" +
+    "Standard: $299/month\n" +
+    "Premium: $499/month\n\n" +
+    "This creates billing plans but does not charge customers."
   )) {
     return;
   }
@@ -1431,7 +1437,7 @@ async function initializePayPalPlans() {
 
   result.style.display = "block";
   result.className = "notice info";
-  result.textContent = "Creating PayPal Sandbox billing plans...";
+  result.textContent = "Creating PayPal Live billing plans...";
 
   try {
     const data = await api("/api/paypal/initialize-plans", {
@@ -1443,13 +1449,12 @@ async function initializePayPalPlans() {
     }
 
     result.className = "notice info";
-
     result.textContent =
-      data.message ||
-      "SUCCESS! PayPal Sandbox plans have been initialized. Check Firestore under system/paypal_sandbox.";
+      "SUCCESS! PayPal Live plans have been initialized. " +
+      "Check Firestore under system/paypal_live.";
 
     button.textContent = "Initialize Again";
-    toast("PayPal Sandbox plan initialization completed.");
+    toast("PayPal Live plan initialization completed.");
 
   } catch (error) {
     result.className = "notice";
@@ -1468,7 +1473,7 @@ $("initializePayPalButton").addEventListener(
 
 $("testPayPalButton").addEventListener(
   "click",
-  testPayPalSandbox
+  testPayPalLive
 );
 
 // -----------------------------------------------------------------------------
