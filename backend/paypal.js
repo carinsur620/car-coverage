@@ -1,4 +1,3 @@
-
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -7,7 +6,7 @@ dotenv.config();
 // -----------------------------------------------------------------------------
 
 export const PAYPAL_ENV = (
-  process.env.PAYPAL_ENV || "live"
+  process.env.PAYPAL_ENV || "sandbox"
 ).trim().toLowerCase();
 
 if (!["sandbox", "live"].includes(PAYPAL_ENV)) {
@@ -42,10 +41,10 @@ export const PAYPAL_CONFIG_DOC =
     : "paypal_live";
 
 // -----------------------------------------------------------------------------
-// PLAN CONFIGURATION
+// ENVIRONMENT-SPECIFIC PLAN CONFIGURATION
 // -----------------------------------------------------------------------------
 
-const PLAN_CONFIG = {
+const SANDBOX_PLAN_CONFIG = {
   BASIC: {
     name: "PrimeShield Basic",
     description: "Basic vehicle protection plan",
@@ -62,6 +61,31 @@ const PLAN_CONFIG = {
     price: "599.00"
   }
 };
+
+const LIVE_PLAN_CONFIG = {
+  BASIC: {
+    name: "PrimeShield Basic",
+    description: "Basic vehicle protection plan",
+    price: "219.00"
+  },
+  STANDARD: {
+    name: "PrimeShield Standard",
+    description: "Standard vehicle protection plan",
+    price: "299.00"
+  },
+  PREMIUM: {
+    name: "PrimeShield Premium",
+    description: "Premium vehicle protection plan",
+    price: "499.00"
+  }
+};
+
+// The active environment determines which prices the backend uses.
+// This also controls webhook payment validation in server.js.
+export const PLAN_CONFIG =
+  PAYPAL_ENV === "sandbox"
+    ? SANDBOX_PLAN_CONFIG
+    : LIVE_PLAN_CONFIG;
 
 // -----------------------------------------------------------------------------
 // ACCESS TOKEN MANAGEMENT
@@ -195,12 +219,33 @@ export async function initializePayPalPlans(db) {
 
   const planIds = {};
 
-  // Create each recurring monthly billing plan.
+  // Create or reuse each recurring monthly billing plan.
   for (const [planCode, plan] of Object.entries(PLAN_CONFIG)) {
-    if (config.plans?.[planCode]) {
-      planIds[planCode] = config.plans[planCode];
+    const existingPlanId = config.plans?.[planCode];
+    const existingPrice = config.planPrices?.[planCode];
+
+    // Sandbox keeps its existing plans exactly as they are.
+    if (
+      PAYPAL_ENV === "sandbox" &&
+      existingPlanId
+    ) {
+      planIds[planCode] = existingPlanId;
       continue;
     }
+
+    // Live reuses a plan only when its saved price matches the new price.
+    if (
+      PAYPAL_ENV === "live" &&
+      existingPlanId &&
+      existingPrice === plan.price
+    ) {
+      planIds[planCode] = existingPlanId;
+      continue;
+    }
+
+    // The price is part of the request ID version so a changed Live
+    // price can create a new PayPal plan instead of reusing an old one.
+    const priceVersion = plan.price.replace(".", "");
 
     const createdPlan = await paypalRequest(
       "/v1/billing/plans",
@@ -232,7 +277,7 @@ export async function initializePayPalPlans(db) {
           payment_failure_threshold: 2
         }
       },
-      `primeshield-${PAYPAL_ENV}-plan-${planCode.toLowerCase()}-v1`
+      `primeshield-${PAYPAL_ENV}-plan-${planCode.toLowerCase()}-${priceVersion}`
     );
 
     if (!createdPlan.id) {
@@ -243,17 +288,21 @@ export async function initializePayPalPlans(db) {
 
     planIds[planCode] = createdPlan.id;
 
-    await configRef.set({
-      plans: {
-        [planCode]: createdPlan.id
-      },
-      updatedAt: new Date()
-    }, { merge: true });
-
     config.plans = {
       ...config.plans,
       [planCode]: createdPlan.id
     };
+
+    config.planPrices = {
+      ...config.planPrices,
+      [planCode]: plan.price
+    };
+
+    await configRef.set({
+      plans: config.plans,
+      planPrices: config.planPrices,
+      updatedAt: new Date()
+    }, { merge: true });
   }
 
   return {
@@ -261,7 +310,13 @@ export async function initializePayPalPlans(db) {
     environment: PAYPAL_ENV,
     configDocument: PAYPAL_CONFIG_DOC,
     productId: config.productId,
-    plans: planIds
+    plans: planIds,
+    prices: Object.fromEntries(
+      Object.entries(PLAN_CONFIG).map(([code, plan]) => [
+        code,
+        plan.price
+      ])
+    )
   };
 }
 
@@ -270,7 +325,10 @@ export async function initializePayPalPlans(db) {
 // -----------------------------------------------------------------------------
 
 export async function verifyPayPalWebhook(headers, webhookEvent) {
-  const webhookId = process.env.PAYPAL_WEBHOOK_ID;
+ const webhookId =
+  PAYPAL_ENV === "sandbox"
+    ? process.env.PAYPAL_SANDBOX_WEBHOOK_ID
+    : process.env.PAYPAL_LIVE_WEBHOOK_ID;
 
   if (!webhookId) {
     throw new Error(
@@ -296,13 +354,9 @@ export async function verifyPayPalWebhook(headers, webhookEvent) {
 }
 
 // -----------------------------------------------------------------------------
-// EXPORTS
+// PAYPAL CONNECTION TEST
 // -----------------------------------------------------------------------------
 
-export {
-  PLAN_CONFIG,
-  paypalRequest
-};
 export async function testPayPalConnection() {
   const token = await getPayPalAccessToken();
 
@@ -314,3 +368,11 @@ export async function testPayPalConnection() {
     authenticated: Boolean(token)
   };
 }
+
+// -----------------------------------------------------------------------------
+// EXPORTS
+// -----------------------------------------------------------------------------
+
+export {
+  paypalRequest
+};

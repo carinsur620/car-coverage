@@ -218,13 +218,7 @@ app.get(
   "/api/paypal/test-connection",
   ...adminOnly,
   async (req, res) => {
-    if (PAYPAL_ENV !== "sandbox") {
-      return res.status(403).json({
-        success: false,
-        message: "This connection test is restricted to PayPal Sandbox."
-      });
-    }
-
+    
     try {
       const result = await testPayPalConnection();
       return res.json(result);
@@ -258,10 +252,10 @@ app.post(
   "/api/paypal/initialize-plans",
   ...adminOnly,
   async (req, res) => {
-    if (PAYPAL_ENV !== "sandbox") {
+    if (PAYPAL_ENV !== "live" && PAYPAL_ENV !== "sandbox") {
       return res.status(403).json({
         success: false,
-        message: "Plan initialization is restricted to PayPal Sandbox."
+        message: "PayPal environment is not configured correctly."
       });
     }
 
@@ -278,7 +272,6 @@ app.post(
     }
   }
 );
-
 // -----------------------------------------------------------------------------
 // ADMIN OVERVIEW
 // -----------------------------------------------------------------------------
