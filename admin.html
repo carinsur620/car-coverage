@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PrimeShield | Admin Control Center</title>
+
 <style>
 :root{
   --bg:#090a0d;--panel:#111318;--panel2:#171a20;--line:#292d35;
@@ -57,7 +59,7 @@ td{color:#e2e3e6}
 .status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;background:#252a31;color:#c4c8d0}
 .status.active,.status.completed,.status.paid{background:#173126;color:#80dfb1}
 .status.waiting,.status.pending,.status.unused{background:#392f1b;color:#e8c77c}
-.status.blocked,.status.failed,.status.restricted{background:#3b2022;color:#f19a9a}
+.status.blocked,.status.failed,.status.restricted,.status.rejected{background:#3b2022;color:#f19a9a}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
 .toolbar input,.toolbar select,.field input,.field select{background:#0b0d11;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:11px 12px;outline:none}
 .toolbar input{min-width:220px;flex:1}
@@ -77,15 +79,19 @@ td{color:#e2e3e6}
 #loginError h2{color:var(--gold2)}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
 @media(max-width:700px){
- .sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}
+ .sidebar{transform:translateX(-100%);transition:.2s}
+ .sidebar.open{transform:translateX(0)}
  .main{margin:0;width:100%;padding:20px 16px}
  .mobile-menu{display:inline-block}
- .topbar{align-items:flex-start}.topbar h1{font-size:19px}
- .admin-pill{display:none}.grid{grid-template-columns:1fr 1fr}
+ .topbar{align-items:flex-start}
+ .topbar h1{font-size:19px}
+ .admin-pill{display:none}
+ .grid{grid-template-columns:1fr 1fr}
  .setting-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
+
 <body>
 
 <div id="loginError" style="display:none">
@@ -95,6 +101,7 @@ td{color:#e2e3e6}
 </div>
 
 <div class="layout" id="app" style="display:none">
+
 <aside class="sidebar" id="sidebar">
   <div class="brand">
     <strong>PRIMESHIELD</strong>
@@ -127,255 +134,286 @@ td{color:#e2e3e6}
 </aside>
 
 <main class="main">
-  <header class="topbar">
-    <div style="display:flex;align-items:center;gap:12px">
-      <button class="btn mobile-menu" id="menuButton">☰</button>
-      <div>
-        <h1 id="pageTitle">Executive Overview</h1>
-        <p id="pageSubtitle">Your business at a glance.</p>
-      </div>
-    </div>
-    <div class="top-actions">
-      <span class="admin-pill">ADMINISTRATOR</span>
-      <button class="btn" id="refreshButton">↻ Refresh</button>
-      <button class="btn danger" id="logoutButton">Log out</button>
-    </div>
-  </header>
 
-  <!-- OVERVIEW -->
-  <section class="page active" id="page-overview">
-    <div class="notice info" id="connectionNotice">Connecting to the PrimeShield backend...</div>
-    <div class="grid">
-      <div class="metric"><div class="label">TOTAL CUSTOMERS</div><div class="value" id="totalCustomers">—</div><div class="note">Registered customer records</div></div>
-      <div class="metric"><div class="label">ACTIVE CUSTOMERS</div><div class="value" id="activeCustomers">—</div><div class="note">Marked active in the database</div></div>
-      <div class="metric"><div class="label">WAITING CUSTOMERS</div><div class="value" id="waitingCustomers">—</div><div class="note">Awaiting activation or review</div></div>
-      <div class="metric"><div class="label">RESTRICTED CUSTOMERS</div><div class="value" id="restrictedCustomers">—</div><div class="note">Blocked or restricted accounts</div></div>
-      <div class="metric"><div class="label">TOTAL RECORDED REVENUE</div><div class="value gold-text" id="totalRevenue">—</div><div class="note">Based on recorded transactions</div></div>
-      <div class="metric"><div class="label">MONTHLY RECORDED REVENUE</div><div class="value" id="monthlyRevenue">—</div><div class="note">Current month, based on records</div></div>
-      <div class="metric"><div class="label">PENDING CHECKOUTS</div><div class="value" id="pendingPayments">—</div><div class="note">Pending payment records</div></div>
-      <div class="metric"><div class="label">REGISTRATION CODES</div><div class="value" id="registrationCodes">—</div><div class="note">Total codes in the database</div></div>
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn mobile-menu" id="menuButton">☰</button>
+    <div>
+      <h1 id="pageTitle">Executive Overview</h1>
+      <p id="pageSubtitle">Your business at a glance.</p>
     </div>
+  </div>
+  <div class="top-actions">
+    <span class="admin-pill">ADMINISTRATOR</span>
+    <button class="btn" id="refreshButton">↻ Refresh</button>
+    <button class="btn danger" id="logoutButton">Log out</button>
+  </div>
+</header>
 
-    <div class="two-col" style="margin-top:18px">
-      <div class="panel">
-        <h3>Business Snapshot</h3>
-        <div class="table-wrap">
-          <table>
-            <tbody>
-              <tr><td>New customers this month</td><td id="newCustomers">—</td></tr>
-              <tr><td>Recorded paid transactions</td><td id="paidPayments">—</td></tr>
-              <tr><td>Unused registration codes</td><td id="unusedCodes">—</td></tr>
-              <tr><td>Used registration codes</td><td id="usedCodes">—</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="panel">
-        <h3>Claims Center</h3>
-        <div class="notice">Claims are not yet connected to the PrimeShield database.</div>
-        <p>Customer claims currently use the existing external claims form. Claim totals and statuses will appear here after claims integration is implemented.</p>
-        <button class="btn" onclick="showPage('claims')">Open Claims Center</button>
-      </div>
-    </div>
-  </section>
+<!-- OVERVIEW -->
+<section class="page active" id="page-overview">
+  <div class="notice info" id="connectionNotice">Connecting to the PrimeShield backend...</div>
 
-  <!-- CUSTOMERS -->
-  <section class="page" id="page-customers">
-    <div class="section-heading"><div><h2>Customer Directory</h2><p>Search and manage customer account records.</p></div></div>
-    <div class="toolbar">
-      <input id="customerSearch" placeholder="Search by name, email or customer ID">
-      <select id="customerStatus">
-        <option value="">All statuses</option>
-        <option value="active">Active</option>
-        <option value="waiting">Waiting</option>
-        <option value="blocked">Blocked</option>
-        <option value="restricted">Restricted</option>
-      </select>
-      <button class="btn gold" id="searchCustomers">Search</button>
-    </div>
+  <div class="grid">
+    <div class="metric"><div class="label">TOTAL CUSTOMERS</div><div class="value" id="totalCustomers">—</div><div class="note">Registered customer records</div></div>
+    <div class="metric"><div class="label">ACTIVE CUSTOMERS</div><div class="value" id="activeCustomers">—</div><div class="note">Marked active in the database</div></div>
+    <div class="metric"><div class="label">WAITING CUSTOMERS</div><div class="value" id="waitingCustomers">—</div><div class="note">Awaiting activation or review</div></div>
+    <div class="metric"><div class="label">RESTRICTED CUSTOMERS</div><div class="value" id="restrictedCustomers">—</div><div class="note">Blocked or restricted accounts</div></div>
+    <div class="metric"><div class="label">TOTAL RECORDED REVENUE</div><div class="value gold-text" id="totalRevenue">—</div><div class="note">Based on recorded transactions</div></div>
+    <div class="metric"><div class="label">MONTHLY RECORDED REVENUE</div><div class="value" id="monthlyRevenue">—</div><div class="note">Current month, based on records</div></div>
+    <div class="metric"><div class="label">PENDING CHECKOUTS</div><div class="value" id="pendingPayments">—</div><div class="note">Pending payment records</div></div>
+    <div class="metric"><div class="label">REGISTRATION CODES</div><div class="value" id="registrationCodes">—</div><div class="note">Total codes in the database</div></div>
+  </div>
+
+  <div class="two-col" style="margin-top:18px">
     <div class="panel">
+      <h3>Business Snapshot</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Customer</th><th>Email</th><th>Plan</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
-          <tbody id="customersTable"><tr><td colspan="6" class="empty">Load customers to view records.</td></tr></tbody>
-        </table>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:15px">
-        <span id="customerCount" class="note" style="color:var(--muted);font-size:11px">No results loaded</span>
-        <button class="btn" id="moreCustomers">Load next page</button>
+        <table><tbody>
+          <tr><td>New customers this month</td><td id="newCustomers">—</td></tr>
+          <tr><td>Recorded paid transactions</td><td id="paidPayments">—</td></tr>
+          <tr><td>Unused registration codes</td><td id="unusedCodes">—</td></tr>
+          <tr><td>Used registration codes</td><td id="usedCodes">—</td></tr>
+          <tr><td>Paid subscriptions awaiting approval</td><td id="overviewApprovalCount">—</td></tr>
+        </tbody></table>
       </div>
     </div>
-    <div class="panel" id="customerDetails" style="margin-top:16px;display:none">
-      <div class="section-heading"><h2>Customer Details</h2><button class="btn" id="closeCustomerDetails">Close</button></div>
-      <div id="customerDetailsContent"></div>
-    </div>
-  </section>
-
-  <!-- CLAIMS -->
-  <section class="page" id="page-claims">
-    <div class="section-heading"><div><h2>Claims Management</h2><p>Claims submitted by PrimeShield customers.</p></div></div>
-    <div class="notice">Claims integration is not yet implemented. The existing customer dashboard uses an external Jotform form, and its submissions are not currently synchronized with this admin dashboard.</div>
     <div class="panel">
-      <h3>Claims database connection</h3>
-      <p>To make this section operational, we need to connect the claims submission form to a protected backend endpoint and store each claim with its customer, submission date, status, documents and administrator notes.</p>
-      <span class="status pending">Integration pending</span>
+      <h3>Claims Center</h3>
+      <div class="notice">Claims are not yet connected to the PrimeShield database.</div>
+      <p>Customer claims currently use the existing external claims form. Claim totals and statuses will appear here after claims integration is implemented.</p>
+      <button class="btn" onclick="showPage('claims')">Open Claims Center</button>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- FINANCE -->
-  <section class="page" id="page-finance">
-    <div class="section-heading"><div><h2>Financial Center</h2><p>Payment records received by the PrimeShield backend.</p></div><button class="btn" id="refreshPayments">Refresh records</button></div>
-    <div class="notice info">These figures reflect recorded payment transactions. They should not be treated as verified accounting statements until payment reconciliation and refund handling are completed.</div>
-    <div class="grid">
-      <div class="metric"><div class="label">TOTAL RECORDED REVENUE</div><div class="value gold-text" id="financeRevenue">—</div></div>
-      <div class="metric"><div class="label">MONTHLY REVENUE</div><div class="value" id="financeMonthly">—</div></div>
-      <div class="metric"><div class="label">PAID TRANSACTIONS</div><div class="value" id="financePaid">—</div></div>
-      <div class="metric"><div class="label">PENDING PAYMENTS</div><div class="value" id="financePending">—</div></div>
+<!-- CUSTOMERS -->
+<section class="page" id="page-customers">
+  <div class="section-heading">
+    <div><h2>Customer Directory</h2><p>Search and manage customer account records.</p></div>
+  </div>
+  <div class="toolbar">
+    <input id="customerSearch" placeholder="Search by email or customer ID">
+    <select id="customerStatus">
+      <option value="">All statuses</option>
+      <option value="active">Active</option>
+      <option value="waiting">Waiting</option>
+      <option value="blocked">Blocked</option>
+      <option value="restricted">Restricted</option>
+    </select>
+    <button class="btn gold" id="searchCustomers">Search</button>
+  </div>
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Customer</th><th>Email</th><th>Plan</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+        <tbody id="customersTable"><tr><td colspan="6" class="empty">Load customers to view records.</td></tr></tbody>
+      </table>
     </div>
-    <div class="panel" style="margin-top:16px">
-      <h3>Payment Transactions</h3>
-      <div class="table-wrap"><table>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:15px">
+      <span id="customerCount" style="color:var(--muted);font-size:11px">No results loaded</span>
+      <button class="btn" id="moreCustomers">Load next page</button>
+    </div>
+  </div>
+  <div class="panel" id="customerDetails" style="margin-top:16px;display:none">
+    <div class="section-heading"><h2>Customer Details</h2><button class="btn" id="closeCustomerDetails">Close</button></div>
+    <div id="customerDetailsContent"></div>
+  </div>
+</section>
+
+<!-- CLAIMS -->
+<section class="page" id="page-claims">
+  <div class="section-heading"><div><h2>Claims Management</h2><p>Claims submitted by PrimeShield customers.</p></div></div>
+  <div class="notice">Claims integration is not yet implemented. The existing customer dashboard uses an external Jotform form, and its submissions are not currently synchronized with this admin dashboard.</div>
+  <div class="panel">
+    <h3>Claims database connection</h3>
+    <p>To make this section operational, we need to connect the claims submission form to a protected backend endpoint and store each claim with its customer, submission date, status, documents and administrator notes.</p>
+    <span class="status pending">Integration pending</span>
+  </div>
+</section>
+
+<!-- FINANCE -->
+<section class="page" id="page-finance">
+  <div class="section-heading">
+    <div><h2>Financial Center</h2><p>Payment records received by the PrimeShield backend.</p></div>
+    <button class="btn" id="refreshPayments">Refresh records</button>
+  </div>
+  <div class="notice info">These figures reflect recorded payment transactions. They should not be treated as verified accounting statements until payment reconciliation and refund handling are completed.</div>
+  <div class="grid">
+    <div class="metric"><div class="label">TOTAL RECORDED REVENUE</div><div class="value gold-text" id="financeRevenue">—</div></div>
+    <div class="metric"><div class="label">MONTHLY REVENUE</div><div class="value" id="financeMonthly">—</div></div>
+    <div class="metric"><div class="label">PAID TRANSACTIONS</div><div class="value" id="financePaid">—</div></div>
+    <div class="metric"><div class="label">PENDING PAYMENTS</div><div class="value" id="financePending">—</div></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3>Payment Transactions</h3>
+    <div class="table-wrap">
+      <table>
         <thead><tr><th>Transaction</th><th>Customer</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
-        <tbody id="paymentsTable"><tr><td colspan="6" class="empty">Loading payment records...</td></tr></tbody>
-      </table></div>
+        <tbody id="paymentsTable"><tr><td colspan="6" class="empty">Load payment records.</td></tr></tbody>
+      </table>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- SUBSCRIPTION APPROVALS -->
-  <section class="page" id="page-approvals">
-    <div class="section-heading">
-      <div>
-        <h2>Subscription Approval Center</h2>
-        <p>Review PayPal-verified subscriptions before customers can redeem their registration codes.</p>
-      </div>
-      <button class="btn gold" id="refreshApprovals">↻ Refresh Queue</button>
+<!-- APPROVALS -->
+<section class="page" id="page-approvals">
+  <div class="section-heading">
+    <div>
+      <h2>Subscription Approval Center</h2>
+      <p>Review PayPal-verified subscriptions before customers can redeem their registration codes.</p>
     </div>
+    <button class="btn gold" id="refreshApprovals">↻ Refresh Queue</button>
+  </div>
 
-    <div class="notice info">
-      Only payments verified by the PayPal webhook should be approved here. Approval makes the associated registration code eligible for registration. Rejection permanently disables that code.
-    </div>
+  <div class="notice info">
+    Only payments verified by the PayPal webhook can be approved. Approval authorizes the associated registration code. Rejection disables that code.
+  </div>
 
-    <div class="grid">
-      <div class="metric"><div class="label">AWAITING APPROVAL</div><div class="value gold-text" id="approvalPendingCount">—</div><div class="note">Paid subscriptions awaiting review</div></div>
-      <div class="metric"><div class="label">APPROVED THIS SESSION</div><div class="value" id="approvalApprovedCount">0</div><div class="note">Decisions made since this page was opened</div></div>
-      <div class="metric"><div class="label">REJECTED THIS SESSION</div><div class="value" id="approvalRejectedCount">0</div><div class="note">Decisions made since this page was opened</div></div>
-    </div>
+  <div class="grid">
+    <div class="metric"><div class="label">AWAITING APPROVAL</div><div class="value gold-text" id="approvalPendingCount">—</div><div class="note">Paid subscriptions awaiting review</div></div>
+    <div class="metric"><div class="label">APPROVED THIS SESSION</div><div class="value" id="approvalApprovedCount">0</div><div class="note">Decisions made since this page was opened</div></div>
+    <div class="metric"><div class="label">REJECTED THIS SESSION</div><div class="value" id="approvalRejectedCount">0</div><div class="note">Decisions made since this page was opened</div></div>
+  </div>
 
-    <div class="panel" style="margin-top:18px">
-      <div class="section-heading" style="margin-top:0">
-        <div><h2>Paid Subscriptions Awaiting Review</h2><p>Confirm the customer and plan before making a decision.</p></div>
-      </div>
-      <div id="approvalMessage" class="notice info">Open this page to load the approval queue.</div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Customer Email</th><th>Plan</th><th>Amount</th><th>Payment Date</th><th>Registration Code</th><th>Status</th><th>Decision</th></tr></thead>
-          <tbody id="approvalsTable"><tr><td colspan="7" class="empty">Approval queue has not been loaded.</td></tr></tbody>
-        </table>
-      </div>
+  <div class="panel" style="margin-top:18px">
+    <div class="section-heading" style="margin-top:0">
+      <div><h2>Paid Subscriptions Awaiting Review</h2><p>Confirm the customer and plan before making a decision.</p></div>
     </div>
-
-    <div class="panel" style="margin-top:18px">
-      <h3>Administrator decisions</h3>
-      <p><strong class="gold-text">Approve:</strong> marks the payment and registration code approved. The code remains unused until the customer registers.</p>
-      <p><strong style="color:#f19a9a">Reject:</strong> marks the payment rejected and disables the registration code.</p>
-      <p>All decisions are enforced by the backend and recorded in administrator activity.</p>
-    </div>
-  </section>
-
-  <!-- PLANS -->
-  <section class="page" id="page-plans">
-    <div class="section-heading"><div><h2>Plans & Registration</h2><p>Review registration code inventory.</p></div><button class="btn" id="refreshCodes">Refresh codes</button></div>
-    <div class="grid">
-      <div class="metric"><div class="label">TOTAL CODES</div><div class="value" id="codeTotal">—</div></div>
-      <div class="metric"><div class="label">UNUSED CODES</div><div class="value" id="codeUnused">—</div></div>
-      <div class="metric"><div class="label">USED CODES</div><div class="value" id="codeUsed">—</div></div>
-      <div class="metric"><div class="label">OTHER STATUSES</div><div class="value" id="codeOther">—</div></div>
-    </div>
-    <div class="panel" style="margin-top:16px">
-      <h3>Registration Code Inventory</h3>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Code</th><th>Plan</th><th>Price</th><th>Status</th><th>Customer</th><th>Created</th></tr></thead>
-        <tbody id="codesTable"><tr><td colspan="6" class="empty">Loading registration codes...</td></tr></tbody>
-      </table></div>
-    </div>
-    <div class="panel" style="margin-top:16px">
-      <h3>Current Website Plans</h3>
-      <div class="grid">
-        <div><strong class="gold-text">Basic</strong><p>$250 / month</p></div>
-        <div><strong class="gold-text">Standard</strong><p>$350 / month</p></div>
-        <div><strong class="gold-text">Premium</strong><p>$599 / month</p></div>
-      </div>
-      <p>Displayed plan prices are the current website configuration. Verify them against the PayPal billing plans before accepting live customers.</p>
-    </div>
-  </section>
-
-  <!-- TEAM -->
-  <section class="page" id="page-team">
-    <div class="section-heading"><div><h2>Team Management</h2><p>Administrator and employee operations.</p></div></div>
-    <div class="notice">Team management is not yet connected to a staff database. No employee records or roles will be fabricated.</div>
-    <div class="panel">
-      <h3>Planned team features</h3>
-      <p>Employee directory, administrator roles, support agents, claims reviewers, financial permissions, account access controls and staff activity history.</p>
-      <span class="status pending">Backend integration pending</span>
-    </div>
-  </section>
-
-  <!-- REPORTS -->
-  <section class="page" id="page-reports">
-    <div class="section-heading"><div><h2>Reports & Analytics</h2><p>Business performance based on available records.</p></div></div>
-    <div class="notice info">The overview and financial figures are drawn from the backend's current records. Advanced reports, historical charts, exports and reconciled recurring revenue are not implemented yet.</div>
-    <div class="panel">
-      <h3>Available reporting data</h3>
-      <div class="table-wrap"><table>
-        <tbody>
-          <tr><td>Total customers</td><td id="reportCustomers">—</td></tr>
-          <tr><td>Active customers</td><td id="reportActive">—</td></tr>
-          <tr><td>Recorded revenue</td><td id="reportRevenue">—</td></tr>
-          <tr><td>Monthly recorded revenue</td><td id="reportMonthly">—</td></tr>
-          <tr><td>Registration codes</td><td id="reportCodes">—</td></tr>
+    <div id="approvalMessage" class="notice info">Open this page to load the approval queue.</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Customer Email</th>
+            <th>Plan</th>
+            <th>Amount</th>
+            <th>Payment Date</th>
+            <th>Registration Code</th>
+            <th>Status</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody id="approvalsTable">
+          <tr><td colspan="7" class="empty">Approval queue has not been loaded.</td></tr>
         </tbody>
-      </table></div>
+      </table>
     </div>
-  </section>
+  </div>
 
-  <!-- ACTIVITY -->
-  <section class="page" id="page-activity">
-    <div class="section-heading"><div><h2>Administrator Activity</h2><p>Recent actions recorded by the backend.</p></div><button class="btn" id="refreshActivity">Refresh activity</button></div>
-    <div class="panel"><div id="activityList"><div class="loading">Loading activity...</div></div></div>
-  </section>
+  <div class="panel" style="margin-top:18px">
+    <h3>Administrator decisions</h3>
+    <p><strong class="gold-text">Approve:</strong> marks the payment and registration code approved. The code remains unused until the customer registers.</p>
+    <p><strong style="color:#f19a9a">Reject:</strong> marks the payment rejected and disables the registration code.</p>
+    <p>All decisions are enforced by the backend and recorded in administrator activity.</p>
+  </div>
+</section>
 
-  <!-- SETTINGS -->
-  <section class="page" id="page-settings">
-    <div class="section-heading"><div><h2>System Settings</h2><p>Local dashboard configuration and system status.</p></div></div>
-    <div class="setting-grid">
-      <div class="panel">
-        <h3>Backend Connection</h3>
-        <div class="field"><label>API address</label><input id="backendAddress" value="http://localhost:4000" readonly></div>
-        <div><span class="status" id="backendStatus">Checking...</span></div>
-        <p>For local testing, the dashboard connects to your local backend. Live deployment requires changing this address to your Render backend after testing.</p>
-      </div>
-      <div class="panel">
-        <h3>Administrator Account</h3>
-        <div class="field"><label>Signed-in email</label><input id="adminEmail" readonly></div>
-        <div class="field"><label>Access level</label><input value="Firebase administrator claim" readonly></div>
-        <p>Administrator access is verified by the backend. Do not share service account credentials or Firebase private keys.</p>
-      </div>
+<!-- PLANS -->
+<section class="page" id="page-plans">
+  <div class="section-heading">
+    <div><h2>Plans & Registration</h2><p>Review registration code inventory.</p></div>
+    <button class="btn" id="refreshCodes">Refresh codes</button>
+  </div>
+  <div class="grid">
+    <div class="metric"><div class="label">TOTAL CODES</div><div class="value" id="codeTotal">—</div></div>
+    <div class="metric"><div class="label">UNUSED CODES</div><div class="value" id="codeUnused">—</div></div>
+    <div class="metric"><div class="label">USED CODES</div><div class="value" id="codeUsed">—</div></div>
+    <div class="metric"><div class="label">OTHER STATUSES</div><div class="value" id="codeOther">—</div></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3>Registration Code Inventory</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Plan</th><th>Price</th><th>Status</th><th>Customer</th><th>Created</th></tr></thead>
+        <tbody id="codesTable"><tr><td colspan="6" class="empty">Load registration codes.</td></tr></tbody>
+      </table>
     </div>
-    <div class="panel" style="margin-top:16px">
-      <h3>System integration status</h3>
-      <p>Customer records: connected when the API responds.</p>
-      <p>Payment records: connected when the API responds.</p>
-      <p>PayPal Sandbox: test connection available below.</p>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3>Current Website Plans</h3>
+    <div class="grid">
+      <div><strong class="gold-text">Basic</strong><p>$250 / month</p></div>
+      <div><strong class="gold-text">Standard</strong><p>$350 / month</p></div>
+      <div><strong class="gold-text">Premium</strong><p>$599 / month</p></div>
     </div>
-    <div class="panel" style="margin-top:16px">
-      <h3>PayPal Sandbox Connection</h3>
-      <p>Test the connection between PrimeShield and your PayPal Sandbox account. This test does not charge anyone.</p>
-      <button class="btn gold" id="testPayPalButton">Test PayPal Sandbox</button>
-      <button class="btn gold" id="initializePayPalButton" style="margin-left:8px">Initialize Sandbox Plans</button>
-      <div id="paypalInitResult" class="notice info" style="display:none;margin-top:14px"></div>
-      <div id="paypalTestResult" class="notice info" style="display:none;margin-top:14px"></div>
+    <p>Verify these prices against PayPal billing plans before accepting live customers.</p>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="page" id="page-team">
+  <div class="section-heading"><div><h2>Team Management</h2><p>Administrator and employee operations.</p></div></div>
+  <div class="notice">Team management is not yet connected to a staff database. No employee records or roles will be fabricated.</div>
+  <div class="panel">
+    <h3>Planned team features</h3>
+    <p>Employee directory, administrator roles, support agents, claims reviewers, financial permissions, account access controls and staff activity history.</p>
+    <span class="status pending">Backend integration pending</span>
+  </div>
+</section>
+
+<!-- REPORTS -->
+<section class="page" id="page-reports">
+  <div class="section-heading"><div><h2>Reports & Analytics</h2><p>Business performance based on available records.</p></div></div>
+  <div class="notice info">The overview and financial figures are drawn from the backend's current records. Advanced reports, historical charts, exports and reconciled recurring revenue are not implemented yet.</div>
+  <div class="panel">
+    <h3>Available reporting data</h3>
+    <div class="table-wrap">
+      <table><tbody>
+        <tr><td>Total customers</td><td id="reportCustomers">—</td></tr>
+        <tr><td>Active customers</td><td id="reportActive">—</td></tr>
+        <tr><td>Recorded revenue</td><td id="reportRevenue">—</td></tr>
+        <tr><td>Monthly recorded revenue</td><td id="reportMonthly">—</td></tr>
+        <tr><td>Registration codes</td><td id="reportCodes">—</td></tr>
+      </tbody></table>
     </div>
-  </section>
+  </div>
+</section>
+
+<!-- ACTIVITY -->
+<section class="page" id="page-activity">
+  <div class="section-heading">
+    <div><h2>Administrator Activity</h2><p>Recent actions recorded by the backend.</p></div>
+    <button class="btn" id="refreshActivity">Refresh activity</button>
+  </div>
+  <div class="panel"><div id="activityList"><div class="loading">Loading activity...</div></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="page-settings">
+  <div class="section-heading"><div><h2>System Settings</h2><p>Live dashboard configuration and system status.</p></div></div>
+  <div class="setting-grid">
+    <div class="panel">
+      <h3>Backend Connection</h3>
+      <div class="field"><label>API address</label><input id="backendAddress" readonly></div>
+      <div><span class="status" id="backendStatus">Checking...</span></div>
+      <p>The admin dashboard is configured to use the deployed PrimeShield Render backend.</p>
+    </div>
+    <div class="panel">
+      <h3>Administrator Account</h3>
+      <div class="field"><label>Signed-in email</label><input id="adminEmail" readonly></div>
+      <div class="field"><label>Access level</label><input value="Firebase administrator claim" readonly></div>
+      <p>Administrator access is verified by the backend. Never share service account credentials or Firebase private keys.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h3>System integration status</h3>
+    <p>Customer records: connected when the API responds.</p>
+    <p>Payment records: connected when the API responds.</p>
+    <p>PayPal Sandbox: test connection available below.</p>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h3>PayPal Sandbox Connection</h3>
+    <p>Test the connection between PrimeShield and your PayPal Sandbox account. This test does not charge anyone.</p>
+    <button class="btn gold" id="testPayPalButton">Test PayPal Sandbox</button>
+    <button class="btn gold" id="initializePayPalButton" style="margin-left:8px">Initialize Sandbox Plans</button>
+    <div id="paypalInitResult" class="notice info" style="display:none;margin-top:14px"></div>
+    <div id="paypalTestResult" class="notice info" style="display:none;margin-top:14px"></div>
+  </div>
+</section>
+
 </main>
 </div>
 
@@ -383,7 +421,15 @@ td{color:#e2e3e6}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// -----------------------------------------------------------------------------
+// FIREBASE
+// -----------------------------------------------------------------------------
 
 const firebaseConfig = {
   apiKey: "AIzaSyB1Xsl0TEikQROPX-rueVtQCFwvdx9FxNY",
@@ -395,24 +441,41 @@ const firebaseConfig = {
   measurementId: "G-0X0VX4Q76R"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
 
-// LOCAL TESTING: change to your Render URL only after local testing succeeds.
-const BACKEND_URL = "http://localhost:4000";
+// LIVE BACKEND
+const BACKEND_URL = "https://primeshield-backend-mupe.onrender.com";
+
+$("backendAddress").value = BACKEND_URL;
 
 let currentUser = null;
 let currentToken = null;
 let customerOffset = 0;
 const pageSize = 25;
 let customerTotalLoaded = 0;
-let overviewData = null;
 
-const $ = id => document.getElementById(id);
+let approvalsCompleted = 0;
+let rejectionsCompleted = 0;
+let approvalRequestInProgress = false;
+
+const PLAN_DETAILS = {
+  BASIC: { name: "Basic", price: 250 },
+  STANDARD: { name: "Standard", price: 350 },
+  PREMIUM: { name: "Premium", price: 599 }
+};
+
+function $(id) {
+  return document.getElementById(id);
+}
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
   })[char]);
 }
 
@@ -420,81 +483,142 @@ function toast(message) {
   const el = $("toast");
   el.textContent = message;
   el.style.display = "block";
+
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => el.style.display = "none", 3500);
+
+  toast.timer = setTimeout(() => {
+    el.style.display = "none";
+  }, 4000);
 }
 
-function formatMoney(value, currency="USD") {
+function formatMoney(value, currency = "USD") {
   const amount = Number(value);
+
   if (!Number.isFinite(amount)) return "—";
+
   return new Intl.NumberFormat("en-US", {
-    style:"currency",currency
+    style: "currency",
+    currency
   }).format(amount);
 }
 
 function formatDate(value) {
   if (!value) return "—";
+
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" :
-    date.toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"});
+
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
 }
 
 function statusClass(value) {
   const status = String(value || "unknown").toLowerCase();
-  if (["active","completed","paid"].includes(status)) return "active";
-  if (["waiting","pending","unused"].includes(status)) return "pending";
-  if (["blocked","restricted","failed","cancelled"].includes(status)) return "blocked";
+
+  if (["active", "completed", "paid", "approved"].includes(status)) {
+    return "active";
+  }
+
+  if (["waiting", "pending", "unused", "approval_pending"].includes(status)) {
+    return "pending";
+  }
+
+  if (["blocked", "restricted", "failed", "cancelled", "rejected"].includes(status)) {
+    return "blocked";
+  }
+
   return "";
 }
 
-function setText(id,value) {
-  $(id).textContent = value ?? "—";
+function setText(id, value) {
+  const element = $(id);
+  if (element) element.textContent = value ?? "—";
 }
 
+function getPlanDetails(item) {
+  const code = String(
+    item.planCode || item.plan || ""
+  ).toUpperCase();
+
+  const known = PLAN_DETAILS[code];
+
+  return {
+    name: item.planName || known?.name || code || "Plan unavailable",
+    price: item.planPrice ?? item.amount ?? item.price ?? known?.price ?? null
+  };
+}
+
+// -----------------------------------------------------------------------------
+// PAGE NAVIGATION
+// -----------------------------------------------------------------------------
+
 function showPage(name) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".nav").forEach(n => n.classList.toggle("active",n.dataset.page===name));
-  $("page-"+name).classList.add("active");
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  document.querySelectorAll(".nav").forEach(nav => {
+    nav.classList.toggle("active", nav.dataset.page === name);
+  });
+
+  $("page-" + name).classList.add("active");
 
   const titles = {
-    overview:["Executive Overview","Your business at a glance."],
-    customers:["Customer Management","Search and manage customer accounts."],
-    claims:["Claims Center","Claims submission and review."],
-    finance:["Financial Center","Payment transactions and recorded revenue."],
-    approvals:["Subscription Approvals","Review and authorize paid customer subscriptions."],
-    plans:["Plans & Registration","Plans and registration code inventory."],
-    team:["Team Management","Staff and access management."],
-    reports:["Reports & Analytics","Business reporting and performance."],
-    activity:["Activity Log","Recent administrator actions."],
-    settings:["System Settings","Configuration and connection status."]
+    overview: ["Executive Overview", "Your business at a glance."],
+    customers: ["Customer Management", "Search and manage customer accounts."],
+    claims: ["Claims Center", "Claims submission and review."],
+    finance: ["Financial Center", "Payment transactions and recorded revenue."],
+    approvals: ["Subscription Approvals", "Review and authorize paid customer subscriptions."],
+    plans: ["Plans & Registration", "Plans and registration code inventory."],
+    team: ["Team Management", "Staff and access management."],
+    reports: ["Reports & Analytics", "Business reporting and performance."],
+    activity: ["Activity Log", "Recent administrator actions."],
+    settings: ["System Settings", "Configuration and connection status."]
   };
 
-  $("pageTitle").textContent=titles[name][0];
-  $("pageSubtitle").textContent=titles[name][1];
+  $("pageTitle").textContent = titles[name][0];
+  $("pageSubtitle").textContent = titles[name][1];
   $("sidebar").classList.remove("open");
 }
 
 document.querySelectorAll(".nav").forEach(button => {
-  button.addEventListener("click",()=>showPage(button.dataset.page));
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
 });
 
-$("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+$("menuButton").addEventListener("click", () => {
+  $("sidebar").classList.toggle("open");
+});
 
-async function api(path, options={}) {
-  if (!currentUser) throw new Error("You are not signed in.");
+// -----------------------------------------------------------------------------
+// AUTHENTICATED BACKEND REQUEST
+// -----------------------------------------------------------------------------
+
+async function api(path, options = {}) {
+  if (!currentUser) {
+    throw new Error("You are not signed in.");
+  }
 
   currentToken = await currentUser.getIdToken();
 
-  const response = await fetch(BACKEND_URL + path,{
+  const response = await fetch(BACKEND_URL + path, {
     ...options,
-    headers:{
-      "Content-Type":"application/json",
-      "Authorization":"Bearer "+currentToken,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + currentToken,
       ...(options.headers || {})
     }
   });
 
   let data;
+
   try {
     data = await response.json();
   } catch {
@@ -502,110 +626,190 @@ async function api(path, options={}) {
   }
 
   if (!response.ok) {
-    throw new Error(data.message || data.error || `Request failed (${response.status})`);
+    throw new Error(
+      data.message ||
+      data.error ||
+      `Request failed (${response.status})`
+    );
   }
 
   return data;
 }
 
-async function verifyAdmin(user) {
-  currentUser=user;
-  const token=await user.getIdToken(true);
+// -----------------------------------------------------------------------------
+// ADMIN VERIFICATION
+// -----------------------------------------------------------------------------
 
-  const response=await fetch(BACKEND_URL+"/api/admin/me",{
-    headers:{Authorization:"Bearer "+token}
+async function verifyAdmin(user) {
+  currentUser = user;
+
+  const token = await user.getIdToken(true);
+
+  const response = await fetch(BACKEND_URL + "/api/admin/me", {
+    headers: {
+      Authorization: "Bearer " + token
+    }
   });
 
-  if (!response.ok) {
-    if (response.status===403) throw new Error("This account does not have administrator access.");
-    throw new Error("Administrator verification failed. Backend response: "+response.status);
+  let result = {};
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The backend returned an invalid administrator response.");
   }
 
-  const result=await response.json();
-  $("adminEmail").value=user.email || "Administrator";
+  if (!response.ok) {
+    if (response.status === 403) {
+      throw new Error("This account does not have administrator access.");
+    }
+
+    throw new Error(
+      result.message || "Administrator verification failed: " + response.status
+    );
+  }
+
+  $("adminEmail").value = user.email || "Administrator";
+
   return result;
 }
 
+// -----------------------------------------------------------------------------
+// OVERVIEW
+// IMPORTANT: SERVER RETURNS STATISTICS INSIDE data.data
+// -----------------------------------------------------------------------------
+
 async function loadOverview() {
-  const data=await api("/api/admin/overview");
-  overviewData=data;
+  const response = await api("/api/admin/overview");
 
-  const customers=data.customers || {};
-  const payments=data.payments || {};
-  const codes=data.registrationCodes || {};
+  if (response.success === false) {
+    throw new Error(response.message || "Unable to load overview.");
+  }
 
-  setText("totalCustomers",customers.total ?? 0);
-  setText("activeCustomers",customers.active ?? 0);
-  setText("waitingCustomers",customers.waiting ?? 0);
-  setText("restrictedCustomers",customers.restricted ?? 0);
-  setText("newCustomers",customers.newThisMonth ?? 0);
+  const data = response.data || response;
 
-  setText("totalRevenue",formatMoney(payments.totalRevenue ?? 0));
-  setText("monthlyRevenue",formatMoney(payments.monthlyRevenue ?? 0));
-  setText("pendingPayments",payments.pending ?? 0);
-  setText("paidPayments",payments.paid ?? 0);
+  const customers = data.customers || {};
+  const payments = data.payments || {};
+  const revenue = data.revenue || {};
+  const codes = data.registrationCodes || {};
 
-  setText("registrationCodes",codes.total ?? 0);
-  setText("unusedCodes",codes.unused ?? 0);
-  setText("usedCodes",codes.used ?? 0);
+  const totalRevenue = revenue.total ?? 0;
+  const monthlyRevenue = revenue.thisMonth ?? 0;
+  const paidPayments = payments.paidCheckouts ?? payments.paid ?? 0;
+  const pendingPayments = payments.pending ?? 0;
+  const approvalCount = payments.approvalQueue ?? 0;
 
-  setText("financeRevenue",formatMoney(payments.totalRevenue ?? 0));
-  setText("financeMonthly",formatMoney(payments.monthlyRevenue ?? 0));
-  setText("financePaid",payments.paid ?? 0);
-  setText("financePending",payments.pending ?? 0);
+  setText("totalCustomers", customers.total ?? 0);
+  setText("activeCustomers", customers.active ?? 0);
+  setText("waitingCustomers", customers.waiting ?? 0);
+  setText("restrictedCustomers", customers.restricted ?? 0);
+  setText("newCustomers", customers.newThisMonth ?? 0);
 
-  setText("codeTotal",codes.total ?? 0);
-  setText("codeUnused",codes.unused ?? 0);
-  setText("codeUsed",codes.used ?? 0);
-  setText("codeOther",Math.max(0,(codes.total||0)-(codes.unused||0)-(codes.used||0)));
+  setText("totalRevenue", formatMoney(totalRevenue));
+  setText("monthlyRevenue", formatMoney(monthlyRevenue));
+  setText("pendingPayments", pendingPayments);
+  setText("paidPayments", paidPayments);
 
-  setText("reportCustomers",customers.total ?? 0);
-  setText("reportActive",customers.active ?? 0);
-  setText("reportRevenue",formatMoney(payments.totalRevenue ?? 0));
-  setText("reportMonthly",formatMoney(payments.monthlyRevenue ?? 0));
-  setText("reportCodes",codes.total ?? 0);
+  setText("registrationCodes", codes.total ?? 0);
+  setText("unusedCodes", codes.unused ?? 0);
+  setText("usedCodes", codes.used ?? 0);
 
-  $("connectionNotice").textContent="Backend connected. Dashboard statistics reflect the records currently available in Firestore.";
-  $("connectionNotice").className="notice info";
-  $("backendStatus").textContent="Connected";
-  $("backendStatus").className="status active";
+  setText("overviewApprovalCount", approvalCount);
+  setText("approvalPendingCount", approvalCount);
+  setText("approvalNavCount", approvalCount);
+
+  setText("financeRevenue", formatMoney(totalRevenue));
+  setText("financeMonthly", formatMoney(monthlyRevenue));
+  setText("financePaid", paidPayments);
+  setText("financePending", pendingPayments);
+
+  setText("codeTotal", codes.total ?? 0);
+  setText("codeUnused", codes.unused ?? 0);
+  setText("codeUsed", codes.used ?? 0);
+
+  setText(
+    "codeOther",
+    Math.max(
+      0,
+      (codes.total || 0) -
+      (codes.unused || 0) -
+      (codes.used || 0)
+    )
+  );
+
+  setText("reportCustomers", customers.total ?? 0);
+  setText("reportActive", customers.active ?? 0);
+  setText("reportRevenue", formatMoney(totalRevenue));
+  setText("reportMonthly", formatMoney(monthlyRevenue));
+  setText("reportCodes", codes.total ?? 0);
+
+  $("connectionNotice").textContent =
+    "Backend connected. Dashboard statistics reflect the records currently available in Firestore.";
+
+  $("connectionNotice").className = "notice info";
+  $("backendStatus").textContent = "Connected";
+  $("backendStatus").className = "status active";
+
+  return data;
 }
 
-async function loadCustomers(reset=false) {
+// -----------------------------------------------------------------------------
+// CUSTOMER DIRECTORY
+// -----------------------------------------------------------------------------
+
+async function loadCustomers(reset = false) {
   if (reset) {
-    customerOffset=0;
-    customerTotalLoaded=0;
-    $("customersTable").innerHTML='<tr><td colspan="6" class="empty">Loading customers...</td></tr>';
+    customerOffset = 0;
+    customerTotalLoaded = 0;
+
+    $("customersTable").innerHTML =
+      '<tr><td colspan="6" class="empty">Loading customers...</td></tr>';
   }
 
-  const search=encodeURIComponent($("customerSearch").value.trim());
-  const status=encodeURIComponent($("customerStatus").value);
+  const search = encodeURIComponent($("customerSearch").value.trim());
+  const status = encodeURIComponent($("customerStatus").value);
 
-  const data=await api(`/api/admin/customers?search=${search}&status=${status}&limit=${pageSize}&offset=${customerOffset}`);
+  const data = await api(
+    `/api/admin/customers?search=${search}&status=${status}&limit=${pageSize}&offset=${customerOffset}`
+  );
 
-  const customers=data.customers || data.results || data.data || [];
-  const total=data.total ?? data.totalCount ?? customers.length;
+  const customers = data.customers || [];
+  const total = data.total ?? customers.length;
 
-  if (reset) $("customersTable").innerHTML="";
+  if (reset) {
+    $("customersTable").innerHTML = "";
+  }
 
   if (!customers.length && reset) {
-    $("customersTable").innerHTML='<tr><td colspan="6" class="empty">No customer records found.</td></tr>';
+    $("customersTable").innerHTML =
+      '<tr><td colspan="6" class="empty">No customer records found.</td></tr>';
   }
 
-  customers.forEach(customer=>{
-    const uid=customer.uid || customer.id || "";
-    const name=customer.name || customer.fullName || customer.displayName || "Customer";
-    const statusText=customer.status || (customer.blocked?"blocked":"waiting");
+  customers.forEach(customer => {
+    const uid = customer.id || customer.uid || "";
+    const name =
+      customer.name ||
+      customer.fullName ||
+      customer.displayName ||
+      "Customer";
 
-    const tr=document.createElement("tr");
+    const statusText =
+      customer.blocked === true
+        ? "restricted"
+        : customer.status || "waiting";
 
-    tr.innerHTML=`
+    const plan = customer.planName || customer.plan || "—";
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
       <td>${escapeHTML(name)}</td>
       <td>${escapeHTML(customer.email || "—")}</td>
-      <td>${escapeHTML(customer.planName || customer.plan || "—")}</td>
+      <td>${escapeHTML(plan)}</td>
       <td><span class="status ${statusClass(statusText)}">${escapeHTML(statusText)}</span></td>
       <td>${escapeHTML(formatDate(customer.createdAt))}</td>
-      <td><button class="btn" data-view="${escapeHTML(uid)}">View</button></td>`;
+      <td><button class="btn" data-view="${escapeHTML(uid)}">View</button></td>
+    `;
 
     $("customersTable").appendChild(tr);
   });
@@ -613,71 +817,97 @@ async function loadCustomers(reset=false) {
   customerOffset += customers.length;
   customerTotalLoaded += customers.length;
 
-  $("customerCount").textContent=`Showing ${customerTotalLoaded} of ${total}`;
-  $("moreCustomers").disabled=customerTotalLoaded>=total || customers.length===0;
+  $("customerCount").textContent =
+    `Showing ${customerTotalLoaded} of ${total}`;
 
-  $("customersTable").querySelectorAll("[data-view]").forEach(button=>{
-    button.addEventListener("click",()=>loadCustomerDetails(button.dataset.view));
+  $("moreCustomers").disabled =
+    customerTotalLoaded >= total || customers.length === 0;
+
+  $("customersTable").querySelectorAll("[data-view]").forEach(button => {
+    button.addEventListener("click", () => {
+      loadCustomerDetails(button.dataset.view);
+    });
   });
 }
 
 async function loadCustomerDetails(uid) {
   try {
-    const data=await api("/api/admin/customers/"+encodeURIComponent(uid));
-    const customer=data.customer || data;
+    const data = await api(
+      "/api/admin/customers/" + encodeURIComponent(uid)
+    );
 
-    $("customerDetails").style.display="block";
+    const customer = data.customer || data;
 
-    $("customerDetailsContent").innerHTML=`
+    $("customerDetails").style.display = "block";
+
+    const status = customer.blocked === true
+      ? "restricted"
+      : customer.status || "waiting";
+
+    $("customerDetailsContent").innerHTML = `
       <p><strong>Name:</strong> ${escapeHTML(customer.name || customer.fullName || customer.displayName || "—")}</p>
       <p><strong>Email:</strong> ${escapeHTML(customer.email || "—")}</p>
-      <p><strong>Customer ID:</strong> ${escapeHTML(customer.uid || uid)}</p>
+      <p><strong>Customer ID:</strong> ${escapeHTML(customer.id || customer.uid || uid)}</p>
       <p><strong>Plan:</strong> ${escapeHTML(customer.planName || customer.plan || "—")}</p>
-      <p><strong>Status:</strong> ${escapeHTML(customer.status || "waiting")}</p>
+      <p><strong>Status:</strong> ${escapeHTML(status)}</p>
       <p><strong>Created:</strong> ${escapeHTML(formatDate(customer.createdAt))}</p>
       <div class="toolbar">
-        <button class="btn gold" id="activateCustomer">Set Active</button>
-        <button class="btn danger" id="blockCustomer">Block Account</button>
-        <button class="btn" id="unblockCustomer">Unblock Account</button>
-      </div>`;
+        <button class="btn danger" id="blockCustomer">Restrict Account</button>
+        <button class="btn gold" id="unblockCustomer">Restore Account</button>
+      </div>
+    `;
 
-    $("activateCustomer").onclick=()=>updateCustomerStatus(uid,false,"active");
-    $("blockCustomer").onclick=()=>updateCustomerStatus(uid,true,"blocked");
-    $("unblockCustomer").onclick=()=>updateCustomerStatus(uid,false,"waiting");
+    $("blockCustomer").onclick = () => updateCustomerStatus(uid, true);
+    $("unblockCustomer").onclick = () => updateCustomerStatus(uid, false);
 
-    $("customerDetails").scrollIntoView({behavior:"smooth"});
-  } catch(error) {
+    $("customerDetails").scrollIntoView({ behavior: "smooth" });
+
+  } catch (error) {
     toast(error.message);
   }
 }
 
-async function updateCustomerStatus(uid,blocked,newStatus) {
-  if (!confirm(blocked ? "Block this customer account?" : `Update this customer's account status?`)) return;
+async function updateCustomerStatus(uid, blocked) {
+  const action = blocked ? "restrict" : "restore";
+
+  if (!confirm(`Are you sure you want to ${action} this customer account?`)) {
+    return;
+  }
 
   try {
-    await api(`/api/admin/customers/${encodeURIComponent(uid)}/status`,{
-      method:"PATCH",
-      body:JSON.stringify({blocked,status:newStatus})
-    });
+    await api(
+      `/api/admin/customers/${encodeURIComponent(uid)}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ blocked })
+      }
+    );
 
-    toast("Customer status update submitted.");
+    toast(
+      blocked
+        ? "Customer account restricted."
+        : "Customer account restored."
+    );
+
     await loadCustomerDetails(uid);
     await loadCustomers(true);
     await loadOverview();
-  } catch(error) {
+
+  } catch (error) {
     toast(error.message);
   }
 }
 
-
 // -----------------------------------------------------------------------------
 // SUBSCRIPTION APPROVALS
+// Backend endpoints verified against server.js:
+// GET  /api/admin/approvals
+// POST /api/admin/payments/:paymentId/approve
+// POST /api/admin/payments/:paymentId/reject
 // -----------------------------------------------------------------------------
 
-let approvalsCompleted = 0;
-let rejectionsCompleted = 0;
-
 function approvalPaymentId(item) {
+  // server.js serializes Firestore document ID as "id"
   return item.id || item.paymentId || item.customId || item.documentId || "";
 }
 
@@ -686,12 +916,16 @@ function approvalRegistrationCode(item) {
     return item.registrationCode;
   }
 
-  const codeRecord = item.registrationCodeRecord || item.codeRecord || {};
+  const record = item.registrationCodeRecord || item.codeRecord || {};
 
-  return codeRecord.code || codeRecord.id || item.code || "Not available";
+  return record.code || record.id || item.code || "Not available";
 }
 
 async function loadApprovals() {
+  if (approvalRequestInProgress) return;
+
+  approvalRequestInProgress = true;
+
   const table = $("approvalsTable");
   const message = $("approvalMessage");
 
@@ -700,7 +934,7 @@ async function loadApprovals() {
 
   message.className = "notice info";
   message.textContent =
-    "Retrieving paid subscriptions awaiting administrator review...";
+    "Retrieving PayPal-verified paid subscriptions awaiting review...";
 
   try {
     const data = await api("/api/admin/approvals");
@@ -709,18 +943,11 @@ async function loadApprovals() {
       throw new Error(data.message || "Unable to load approvals.");
     }
 
-    const records =
-      data.approvals ||
-      data.pendingPayments ||
-      data.payments ||
-      data.items ||
-      [];
+    const records = data.approvals || [];
 
+    // SECURITY: only webhook-verified paid payments may appear.
     const pending = records.filter(item => {
-      const paymentStatus = String(
-        item.status || item.paymentStatus || ""
-      ).toLowerCase();
-
+      const paymentStatus = String(item.status || "").toLowerCase();
       const approvalStatus = String(
         item.approvalStatus || "pending"
       ).toLowerCase();
@@ -735,64 +962,44 @@ async function loadApprovals() {
     setText("approvalPendingCount", pending.length);
     setText("approvalApprovedCount", approvalsCompleted);
     setText("approvalRejectedCount", rejectionsCompleted);
+    setText("approvalNavCount", pending.length);
 
-    $("approvalNavCount").textContent = pending.length;
     table.innerHTML = "";
 
     if (!pending.length) {
       table.innerHTML =
-        '<tr><td colspan="7" class="empty">' +
-        'No paid subscriptions are currently awaiting approval.' +
-        '</td></tr>';
+        '<tr><td colspan="7" class="empty">No paid subscriptions are currently awaiting approval.</td></tr>';
 
       message.className = "notice info";
       message.textContent =
-        "Approval queue checked successfully. No pending approvals were returned by the backend.";
+        "Approval queue checked successfully. There are no paid subscriptions awaiting review.";
 
       return;
     }
 
     message.className = "notice";
     message.textContent =
-      `${pending.length} paid subscription(s) require administrator review.`;
+      `${pending.length} verified paid subscription(s) require administrator review.`;
 
     pending.forEach(item => {
       const paymentId = approvalPaymentId(item);
-
-      const email =
-        item.email ||
-        item.customerEmail ||
-        "Email unavailable";
-
-      const plan =
-        item.planName ||
-        item.planCode ||
-        item.plan ||
-        "Plan unavailable";
-
-      const amount =
-        item.amount ??
-        item.planPrice ??
-        item.price ??
-        0;
-
+      const plan = getPlanDetails(item);
+      const email = item.email || item.customerEmail || "Email unavailable";
       const code = approvalRegistrationCode(item);
-
-      const paidDate =
-        item.paidAt ||
-        item.createdAt ||
-        item.updatedAt;
+      const amount = plan.price;
+      const paidDate = item.paidAt || item.createdAt || item.updatedAt;
 
       const tr = document.createElement("tr");
 
       tr.innerHTML = `
         <td>${escapeHTML(email)}</td>
-        <td>${escapeHTML(plan)}</td>
-        <td>${escapeHTML(formatMoney(amount, item.currency || "USD"))}</td>
+        <td>${escapeHTML(plan.name)}</td>
+        <td>${amount !== null ? escapeHTML(formatMoney(amount)) : "—"}</td>
         <td>${escapeHTML(formatDate(paidDate))}</td>
         <td>${escapeHTML(code)}</td>
         <td>
-          <span class="status paid">PAID</span><br>
+          <span class="status paid">PAID</span>
+          <br>
           <span class="status pending">AWAITING APPROVAL</span>
         </td>
         <td>
@@ -803,7 +1010,6 @@ async function loadApprovals() {
               ${paymentId ? "" : "disabled"}>
               Approve
             </button>
-
             <button
               class="btn danger"
               data-reject-payment="${escapeHTML(paymentId)}"
@@ -834,28 +1040,39 @@ async function loadApprovals() {
       `<tr><td colspan="7" class="empty">${escapeHTML(error.message)}</td></tr>`;
 
     message.className = "notice";
-    message.textContent = "Could not load approval queue: " + error.message;
+    message.textContent =
+      "Could not load approval queue: " + error.message;
 
     $("approvalNavCount").textContent = "!";
 
     throw error;
+
+  } finally {
+    approvalRequestInProgress = false;
   }
 }
 
-
-// APPROVE SUBSCRIPTION
+// -----------------------------------------------------------------------------
+// APPROVE A VERIFIED PAYMENT
+// -----------------------------------------------------------------------------
 
 async function approveSubscription(paymentId, button) {
   if (!paymentId) {
-    return toast("Payment ID is missing; approval cannot proceed.");
+    toast("Payment ID is missing. Approval cannot proceed.");
+    return;
   }
 
   if (!confirm(
     "Approve this paid subscription?\n\n" +
-    "Its registration code will become eligible for customer registration."
-  )) return;
+    "The backend will verify the payment again and authorize its registration code."
+  )) {
+    return;
+  }
 
-  button.disabled = true;
+  const row = button.closest("tr");
+  const buttons = row.querySelectorAll("button");
+
+  buttons.forEach(btn => btn.disabled = true);
   button.textContent = "Approving...";
 
   try {
@@ -864,171 +1081,215 @@ async function approveSubscription(paymentId, button) {
       { method: "POST" }
     );
 
-    if (data.success === false) {
+    if (data.success !== true) {
       throw new Error(data.message || "Approval failed.");
     }
 
     approvalsCompleted++;
 
-    toast(data.message || "Subscription approved successfully.");
+    toast(
+      data.message ||
+      "Subscription approved. Registration code is now authorized."
+    );
 
-    await loadApprovals();
+    // Reload server data after the transaction succeeds.
     await loadCodes();
     await loadOverview();
 
+    // Refresh queue so the approved record disappears.
+    await loadApprovals();
+
   } catch (error) {
     toast("Approval failed: " + error.message);
-    button.disabled = false;
+
+    buttons.forEach(btn => btn.disabled = false);
     button.textContent = "Approve";
   }
 }
 
-
-// REJECT SUBSCRIPTION
+// -----------------------------------------------------------------------------
+// REJECT A VERIFIED PAYMENT
+// -----------------------------------------------------------------------------
 
 async function rejectSubscription(paymentId, button) {
   if (!paymentId) {
-    return toast("Payment ID is missing; rejection cannot proceed.");
+    toast("Payment ID is missing. Rejection cannot proceed.");
+    return;
   }
 
   if (!confirm(
     "Reject this paid subscription?\n\n" +
-    "The associated registration code will be disabled and cannot be redeemed."
-  )) return;
+    "The backend will mark its registration code as rejected and prevent redemption."
+  )) {
+    return;
+  }
 
-  button.disabled = true;
+  const row = button.closest("tr");
+  const buttons = row.querySelectorAll("button");
+
+  buttons.forEach(btn => btn.disabled = true);
   button.textContent = "Rejecting...";
 
   try {
     const data = await api(
       `/api/admin/payments/${encodeURIComponent(paymentId)}/reject`,
-      { method: "POST" }
+      {
+        method: "POST",
+        body: JSON.stringify({})
+      }
     );
 
-    if (data.success === false) {
+    if (data.success !== true) {
       throw new Error(data.message || "Rejection failed.");
     }
 
     rejectionsCompleted++;
 
-    toast(data.message || "Subscription rejected successfully.");
+    toast(
+      data.message ||
+      "Subscription rejected. Its registration code cannot be used."
+    );
 
-    await loadApprovals();
     await loadCodes();
     await loadOverview();
+    await loadApprovals();
 
   } catch (error) {
     toast("Rejection failed: " + error.message);
-    button.disabled = false;
+
+    buttons.forEach(btn => btn.disabled = false);
     button.textContent = "Reject";
   }
 }
-
 
 // -----------------------------------------------------------------------------
 // FINANCIAL CENTER
 // -----------------------------------------------------------------------------
 
 async function loadPayments() {
-  const data=await api("/api/admin/payments");
+  const data = await api("/api/admin/payments");
 
-  const transactions=data.transactions || data.paymentTransactions || [];
-  const pending=data.pendingPayments || data.pending || [];
-  const all=[...transactions,...pending];
+  const transactions = data.transactions || [];
+  const pending = data.pendingPayments || [];
+  const all = [...transactions, ...pending];
 
-  $("paymentsTable").innerHTML="";
+  $("paymentsTable").innerHTML = "";
 
   if (!all.length) {
-    $("paymentsTable").innerHTML='<tr><td colspan="6" class="empty">No payment records found.</td></tr>';
+    $("paymentsTable").innerHTML =
+      '<tr><td colspan="6" class="empty">No payment records found.</td></tr>';
     return;
   }
 
-  all.forEach(item=>{
-    const status=item.paymentStatus || item.status || "unknown";
-    const tr=document.createElement("tr");
+  all.sort((a, b) => {
+    return String(b.createdAt || "").localeCompare(
+      String(a.createdAt || "")
+    );
+  });
 
-    tr.innerHTML=`
+  all.forEach(item => {
+    const status = item.paymentStatus || item.status || "unknown";
+    const plan = getPlanDetails(item);
+    const amount = item.amount ?? item.planPrice ?? item.price ?? plan.price;
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
       <td>${escapeHTML(item.id || item.transactionId || item.subscriptionId || "—")}</td>
       <td>${escapeHTML(item.email || item.customerEmail || "—")}</td>
-      <td>${escapeHTML(item.planName || item.plan || "—")}</td>
-      <td>${escapeHTML(formatMoney(item.amount ?? item.price ?? 0,item.currency || "USD"))}</td>
+      <td>${escapeHTML(plan.name)}</td>
+      <td>${amount !== null && amount !== undefined ? escapeHTML(formatMoney(amount, item.currency || "USD")) : "—"}</td>
       <td><span class="status ${statusClass(status)}">${escapeHTML(status)}</span></td>
-      <td>${escapeHTML(formatDate(item.createdAt || item.timestamp))}</td>`;
+      <td>${escapeHTML(formatDate(item.paidAt || item.createdAt || item.timestamp))}</td>
+    `;
 
     $("paymentsTable").appendChild(tr);
   });
 }
-
 
 // -----------------------------------------------------------------------------
 // REGISTRATION CODES
 // -----------------------------------------------------------------------------
 
 async function loadCodes() {
-  const data=await api("/api/admin/registration-codes");
+  const data = await api("/api/admin/registration-codes");
 
-  const codes=data.codes || data.registrationCodes || data.data || [];
+  const codes = data.codes || [];
 
-  $("codesTable").innerHTML="";
+  $("codesTable").innerHTML = "";
 
   if (!codes.length) {
-    $("codesTable").innerHTML='<tr><td colspan="6" class="empty">No registration codes found.</td></tr>';
+    $("codesTable").innerHTML =
+      '<tr><td colspan="6" class="empty">No registration codes found.</td></tr>';
     return;
   }
 
-  codes.forEach(item=>{
-    const tr=document.createElement("tr");
-    const status=item.status || "unknown";
+  codes.forEach(item => {
+    const tr = document.createElement("tr");
+    const status = item.status || "unknown";
+    const plan = getPlanDetails(item);
+    const price = item.planPrice ?? plan.price;
 
-    tr.innerHTML=`
+    tr.innerHTML = `
       <td>${escapeHTML(item.code || item.id || "—")}</td>
-      <td>${escapeHTML(item.planName || item.planCode || "—")}</td>
-      <td>${escapeHTML(formatMoney(item.planPrice ?? item.price ?? 0))}</td>
-      <td><span class="status ${statusClass(status)}">${escapeHTML(status)}</span></td>
+      <td>${escapeHTML(plan.name)}</td>
+      <td>${price !== null && price !== undefined ? escapeHTML(formatMoney(price)) : "—"}</td>
+      <td>
+        <span class="status ${statusClass(status)}">${escapeHTML(status)}</span>
+        <br>
+        <span class="status ${statusClass(item.approvalStatus)}">${escapeHTML(item.approvalStatus || "not specified")}</span>
+      </td>
       <td>${escapeHTML(item.email || item.uid || "—")}</td>
-      <td>${escapeHTML(formatDate(item.createdAt))}</td>`;
+      <td>${escapeHTML(formatDate(item.createdAt))}</td>
+    `;
 
     $("codesTable").appendChild(tr);
   });
 }
-
 
 // -----------------------------------------------------------------------------
 // ACTIVITY LOG
 // -----------------------------------------------------------------------------
 
 async function loadActivity() {
-  const data=await api("/api/admin/activity");
+  const data = await api("/api/admin/activity");
 
-  const entries=data.activity || data.activities || data.logs || [];
+  const entries = data.activities || data.activity || [];
 
-  $("activityList").innerHTML="";
+  $("activityList").innerHTML = "";
 
   if (!entries.length) {
-    $("activityList").innerHTML='<div class="empty">No administrator activity has been recorded yet.</div>';
+    $("activityList").innerHTML =
+      '<div class="empty">No administrator activity has been recorded yet.</div>';
     return;
   }
 
-  entries.forEach(item=>{
-    const div=document.createElement("div");
-    div.className="activity-item";
+  entries.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "activity-item";
 
-    div.innerHTML=`
+    const details = item.details || {};
+
+    div.innerHTML = `
       <strong>${escapeHTML(item.action || item.event || "Administrator activity")}</strong>
-      <div>${escapeHTML(item.description || item.message || item.target || "")}</div>
-      <small>${escapeHTML(item.adminEmail || item.actor || "")} · ${escapeHTML(formatDate(item.createdAt))}</small>`;
+      <div>${escapeHTML(item.description || item.message || JSON.stringify(details))}</div>
+      <small>
+        ${escapeHTML(item.adminEmail || item.actor || "")}
+        ·
+        ${escapeHTML(formatDate(item.createdAt))}
+      </small>
+    `;
 
     $("activityList").appendChild(div);
   });
 }
 
-
 // -----------------------------------------------------------------------------
-// DASHBOARD REFRESH
+// REFRESH DASHBOARD
 // -----------------------------------------------------------------------------
 
 async function refreshAll() {
-  $("refreshButton").disabled=true;
+  $("refreshButton").disabled = true;
 
   try {
     await loadOverview();
@@ -1039,80 +1300,73 @@ async function refreshAll() {
 
     toast("Dashboard data refreshed.");
 
-  } catch(error) {
-    $("connectionNotice").textContent="Could not load dashboard data: "+error.message;
-    $("connectionNotice").className="notice";
+  } catch (error) {
+    $("connectionNotice").textContent =
+      "Could not load dashboard data: " + error.message;
 
-    $("backendStatus").textContent="Connection error";
-    $("backendStatus").className="status blocked";
+    $("connectionNotice").className = "notice";
+    $("backendStatus").textContent = "Connection error";
+    $("backendStatus").className = "status blocked";
 
     toast(error.message);
 
   } finally {
-    $("refreshButton").disabled=false;
+    $("refreshButton").disabled = false;
   }
 }
-
 
 // -----------------------------------------------------------------------------
 // EVENT LISTENERS
 // -----------------------------------------------------------------------------
 
-$("refreshButton").addEventListener("click",refreshAll);
+$("refreshButton").addEventListener("click", refreshAll);
 
-$("searchCustomers").addEventListener(
-  "click",
-  ()=>loadCustomers(true).catch(e=>toast(e.message))
-);
-
-$("customerSearch").addEventListener("keydown",e=>{
-  if(e.key==="Enter") loadCustomers(true).catch(err=>toast(err.message));
+$("searchCustomers").addEventListener("click", () => {
+  loadCustomers(true).catch(error => toast(error.message));
 });
 
-$("customerStatus").addEventListener(
-  "change",
-  ()=>loadCustomers(true).catch(e=>toast(e.message))
-);
-
-$("moreCustomers").addEventListener(
-  "click",
-  ()=>loadCustomers(false).catch(e=>toast(e.message))
-);
-
-$("closeCustomerDetails").addEventListener(
-  "click",
-  ()=>$("customerDetails").style.display="none"
-);
-
-$("refreshPayments").addEventListener(
-  "click",
-  ()=>loadPayments().catch(e=>toast(e.message))
-);
-
-$("refreshApprovals").addEventListener(
-  "click",
-  ()=>loadApprovals().catch(e=>toast(e.message))
-);
-
-$("refreshCodes").addEventListener(
-  "click",
-  ()=>loadCodes().catch(e=>toast(e.message))
-);
-
-$("refreshActivity").addEventListener(
-  "click",
-  ()=>loadActivity().catch(e=>toast(e.message))
-);
-
-$("logoutButton").addEventListener("click",async()=>{
-  try {
-    await signOut(auth);
-    location.href="login.html";
-  } catch(error) {
-    toast("Logout failed: "+error.message);
+$("customerSearch").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    loadCustomers(true).catch(error => toast(error.message));
   }
 });
 
+$("customerStatus").addEventListener("change", () => {
+  loadCustomers(true).catch(error => toast(error.message));
+});
+
+$("moreCustomers").addEventListener("click", () => {
+  loadCustomers(false).catch(error => toast(error.message));
+});
+
+$("closeCustomerDetails").addEventListener("click", () => {
+  $("customerDetails").style.display = "none";
+});
+
+$("refreshPayments").addEventListener("click", () => {
+  loadPayments().catch(error => toast(error.message));
+});
+
+$("refreshApprovals").addEventListener("click", () => {
+  loadApprovals().catch(error => toast(error.message));
+});
+
+$("refreshCodes").addEventListener("click", () => {
+  loadCodes().catch(error => toast(error.message));
+});
+
+$("refreshActivity").addEventListener("click", () => {
+  loadActivity().catch(error => toast(error.message));
+});
+
+$("logoutButton").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    location.href = "login.html";
+  } catch (error) {
+    toast("Logout failed: " + error.message);
+  }
+});
 
 // -----------------------------------------------------------------------------
 // PAYPAL SANDBOX CONNECTION TEST
@@ -1146,7 +1400,6 @@ async function testPayPalSandbox() {
       ".";
 
     button.textContent = "Test Again";
-
     toast("PayPal Sandbox connection successful.");
 
   } catch (error) {
@@ -1159,7 +1412,6 @@ async function testPayPalSandbox() {
   }
 }
 
-
 // -----------------------------------------------------------------------------
 // PAYPAL SANDBOX PLAN INITIALIZATION
 // -----------------------------------------------------------------------------
@@ -1170,7 +1422,9 @@ async function initializePayPalPlans() {
 
   if (!confirm(
     "Initialize the three PrimeShield Sandbox billing plans: Basic ($250), Standard ($350), and Premium ($599)?"
-  )) return;
+  )) {
+    return;
+  }
 
   button.disabled = true;
   button.textContent = "Initializing...";
@@ -1195,7 +1449,6 @@ async function initializePayPalPlans() {
       "SUCCESS! PayPal Sandbox plans have been initialized. Check Firestore under system/paypal_sandbox.";
 
     button.textContent = "Initialize Again";
-
     toast("PayPal Sandbox plan initialization completed.");
 
   } catch (error) {
@@ -1218,17 +1471,16 @@ $("testPayPalButton").addEventListener(
   testPayPalSandbox
 );
 
-
 // -----------------------------------------------------------------------------
 // FIREBASE AUTHENTICATION
 // -----------------------------------------------------------------------------
 
-onAuthStateChanged(auth,async user=>{
+onAuthStateChanged(auth, async user => {
   if (!user) {
-    $("app").style.display="none";
-    $("loginError").style.display="block";
+    $("app").style.display = "none";
+    $("loginError").style.display = "block";
 
-    $("loginErrorText").textContent=
+    $("loginErrorText").textContent =
       "Please sign in with your PrimeShield administrator account.";
 
     return;
@@ -1237,39 +1489,39 @@ onAuthStateChanged(auth,async user=>{
   try {
     await verifyAdmin(user);
 
-    $("loginError").style.display="none";
-    $("app").style.display="flex";
+    $("loginError").style.display = "none";
+    $("app").style.display = "flex";
 
     await refreshAll();
 
-  } catch(error) {
-    $("app").style.display="none";
-    $("loginError").style.display="block";
-    $("loginErrorText").textContent=error.message;
+  } catch (error) {
+    $("app").style.display = "none";
+    $("loginError").style.display = "block";
+    $("loginErrorText").textContent = error.message;
   }
 });
 
-
 // -----------------------------------------------------------------------------
-// LOAD SECTION DATA WHEN THE ADMINISTRATOR OPENS A PAGE
+// LOAD SECTION DATA WHEN ADMIN OPENS A PAGE
 // -----------------------------------------------------------------------------
 
-document.querySelectorAll(".nav").forEach(button=>{
-  button.addEventListener("click",async()=>{
-    const page=button.dataset.page;
+document.querySelectorAll(".nav").forEach(button => {
+  button.addEventListener("click", async () => {
+    const page = button.dataset.page;
 
     try {
-      if(page==="customers") await loadCustomers(true);
-      if(page==="finance") await loadPayments();
-      if(page==="approvals") await loadApprovals();
-      if(page==="plans") await loadCodes();
-      if(page==="activity") await loadActivity();
+      if (page === "customers") await loadCustomers(true);
+      if (page === "finance") await loadPayments();
+      if (page === "approvals") await loadApprovals();
+      if (page === "plans") await loadCodes();
+      if (page === "activity") await loadActivity();
 
-    } catch(error) {
+    } catch (error) {
       toast(error.message);
     }
   });
 });
+
 </script>
 </body>
 </html>
