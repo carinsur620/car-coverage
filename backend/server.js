@@ -1962,25 +1962,43 @@ app.post(
 
       // Required information.
       // VIN and repair shop are intentionally optional.
-      if (
-        !incidentDate ||
-        !vehicleYear ||
-        !vehicleMake ||
-        !vehicleModel ||
-        mileage === null ||
-        !Number.isInteger(mileage) ||
-        mileage < 0 ||
-        mileage > 2000000 ||
-        !contactPhone ||
-        !issueDescription ||
-        issueDescription.length < 20
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: "Please complete all required claim information."
-        });
-      }
+     // Required information.
+// VIN and repair shop are intentionally optional.
 
+const validationChecks = {
+  incidentDate: Boolean(incidentDate),
+  vehicleYear: Boolean(vehicleYear),
+  vehicleMake: Boolean(vehicleMake),
+  vehicleModel: Boolean(vehicleModel),
+  mileageNotNull: mileage !== null,
+  mileageInteger: mileage !== null && Number.isInteger(mileage),
+  mileageMinimum: mileage !== null && mileage >= 0,
+  mileageMaximum: mileage !== null && mileage <= 2000000,
+  contactPhone: Boolean(contactPhone),
+  issueDescription: Boolean(issueDescription),
+  descriptionMinimumLength: issueDescription.length >= 20
+};
+
+const failedChecks = Object.entries(validationChecks)
+  .filter(([, passed]) => !passed)
+  .map(([field]) => field);
+
+if (failedChecks.length > 0) {
+  console.error("CLAIM VALIDATION FAILED:", {
+    failedChecks,
+    vehicleYear,
+    mileage,
+    issueDescriptionLength: issueDescription.length,
+    hasContactPhone: Boolean(contactPhone),
+    hasIncidentDate: Boolean(incidentDate)
+  });
+
+  return res.status(400).json({
+    success: false,
+    message: "Please complete all required claim information.",
+    failedFields: failedChecks
+  });
+}
       // Validate vehicle year.
       const yearNumber = Number(vehicleYear);
 
