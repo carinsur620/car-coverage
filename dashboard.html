@@ -13,768 +13,196 @@
 
   <style>
     :root {
-      --bg: #080a0e;
-      --panel: #11151c;
-      --panel-light: #171d26;
-      --gold: #d8b46a;
-      --gold-light: #f0d79e;
-      --white: #f5f5f2;
-      --muted: #9ba3af;
-      --border: rgba(216,180,106,.18);
-      --green: #67d6a0;
-      --red: #f08b8b;
-      --sidebar-width: 260px;
+      --bg:#080a0e;--panel:#11151c;--panel-light:#171d26;
+      --gold:#d8b46a;--gold-light:#f0d79e;--white:#f5f5f2;
+      --muted:#9ba3af;--border:rgba(216,180,106,.18);
+      --green:#67d6a0;--red:#f08b8b;--sidebar-width:260px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--white);
-      font-family: "DM Sans", Arial, sans-serif;
-    }
-
-    button, a { font: inherit; }
-
-    button:focus-visible, a:focus-visible {
-      outline: 2px solid var(--gold-light);
-      outline-offset: 3px;
-    }
-
-    .dashboard { min-height: 100vh; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--bg);color:var(--white);font-family:"DM Sans",Arial,sans-serif}
+    button,a,input,select,textarea{font:inherit}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .dashboard{min-height:100vh}
 
     /* SIDEBAR */
+    .sidebar{width:var(--sidebar-width);position:fixed;inset:0 auto 0 0;z-index:1000;display:flex;flex-direction:column;padding:27px 18px 20px;background:#0d1117;border-right:1px solid var(--border);transition:transform .25s ease}
+    .brand{display:flex;align-items:center;gap:12px;padding:0 10px 25px;color:var(--white);text-decoration:none;font-family:Manrope,sans-serif;font-size:19px;font-weight:800;letter-spacing:-.5px;border-bottom:1px solid var(--border)}
+    .brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:13px;color:var(--gold-light);font-size:14px;font-weight:800;transform:rotate(-3deg)}
+    .brand-mark span{transform:rotate(3deg)}
+    .sidebar-label{margin:28px 12px 12px;color:#737d8b;font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+    .sidebar-nav{display:flex;flex-direction:column;gap:7px}
+    .nav-button{width:100%;display:flex;align-items:center;gap:13px;padding:13px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:#aab2bd;text-align:left;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+    .nav-button:hover{background:rgba(255,255,255,.04);color:white}
+    .nav-button.active{background:linear-gradient(110deg,rgba(216,180,106,.16),rgba(216,180,106,.04));border-color:rgba(216,180,106,.24);color:var(--gold-light)}
+    .nav-icon{width:20px;text-align:center;font-size:16px}
+    .sidebar-bottom{margin-top:auto}
+    .support-mini{margin-bottom:18px;padding:15px;border:1px solid var(--border);border-radius:12px;background:rgba(216,180,106,.045)}
+    .support-mini strong{display:block;margin-bottom:5px;color:var(--gold-light);font-size:12px}
+    .support-mini p{color:var(--muted);font-size:11px;line-height:1.6}
+    .logout-btn{width:100%;padding:12px;border:1px solid #333b47;border-radius:9px;background:transparent;color:#c5cbd3;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+    .logout-btn:hover{border-color:var(--red);color:var(--red);background:rgba(240,139,139,.06)}
 
-    .sidebar {
-      width: var(--sidebar-width);
-      position: fixed;
-      inset: 0 auto 0 0;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      padding: 27px 18px 20px;
-      background: #0d1117;
-      border-right: 1px solid var(--border);
-      transition: transform .25s ease;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 10px 25px;
-      color: var(--white);
-      text-decoration: none;
-      font-family: Manrope, sans-serif;
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -.5px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--gold);
-      border-radius: 13px;
-      color: var(--gold-light);
-      font-family: Manrope, sans-serif;
-      font-size: 14px;
-      font-weight: 800;
-      transform: rotate(-3deg);
-    }
-
-    .brand-mark span { transform: rotate(3deg); }
-
-    .sidebar-label {
-      margin: 28px 12px 12px;
-      color: #737d8b;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.8px;
-      text-transform: uppercase;
-    }
-
-    .sidebar-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .nav-button {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      padding: 13px 14px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: transparent;
-      color: #aab2bd;
-      text-align: left;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: .2s;
-    }
-
-    .nav-button:hover {
-      background: rgba(255,255,255,.04);
-      color: white;
-    }
-
-    .nav-button.active {
-      background: linear-gradient(110deg, rgba(216,180,106,.16), rgba(216,180,106,.04));
-      border-color: rgba(216,180,106,.24);
-      color: var(--gold-light);
-    }
-
-    .nav-icon {
-      width: 20px;
-      text-align: center;
-      font-size: 16px;
-    }
-
-    .sidebar-bottom { margin-top: auto; }
-
-    .support-mini {
-      margin-bottom: 18px;
-      padding: 15px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: rgba(216,180,106,.045);
-    }
-
-    .support-mini strong {
-      display: block;
-      margin-bottom: 5px;
-      color: var(--gold-light);
-      font-size: 12px;
-    }
-
-    .support-mini p {
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .logout-btn {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #333b47;
-      border-radius: 9px;
-      background: transparent;
-      color: #c5cbd3;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .2s;
-    }
-
-    .logout-btn:hover {
-      border-color: var(--red);
-      color: var(--red);
-      background: rgba(240,139,139,.06);
-    }
-
-    /* MAIN AREA */
-
-    .main {
-      min-height: 100vh;
-      margin-left: var(--sidebar-width);
-    }
-
-    .topbar {
-      height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 0 38px;
-      background: rgba(13,17,23,.94);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 500;
-      backdrop-filter: blur(14px);
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-
-    .topbar h1 {
-      font-family: Manrope, sans-serif;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .account-indicator {
-      width: 35px;
-      height: 35px;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      color: var(--gold-light);
-      background: rgba(216,180,106,.08);
-      font-weight: 800;
-      font-size: 13px;
-    }
-
-    .user-email {
-      max-width: 240px;
-      overflow: hidden;
-      color: #aab2bd;
-      font-size: 12px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .mobile-menu {
-      display: none;
-      width: 38px;
-      height: 38px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--panel);
-      color: var(--gold-light);
-      cursor: pointer;
-      font-size: 18px;
-    }
-
-    .content {
-      width: 100%;
-      max-width: 1450px;
-      margin: 0 auto;
-      padding: 35px 38px 55px;
-    }
-
-    .section { display: none; }
-    .section.active { display: block; animation: appear .25s ease; }
-
-    @keyframes appear {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .eyebrow {
-      color: var(--gold);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    .section-heading {
-      margin: 9px 0 7px;
-      font-family: Manrope, sans-serif;
-      font-size: 27px;
-      font-weight: 800;
-      letter-spacing: -.8px;
-    }
-
-    .section-description {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-    }
+    /* MAIN */
+    .main{min-height:100vh;margin-left:var(--sidebar-width)}
+    .topbar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 38px;background:rgba(13,17,23,.94);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:500;backdrop-filter:blur(14px)}
+    .topbar-left,.topbar-right{display:flex;align-items:center;gap:15px}
+    .topbar h1{font-family:Manrope,sans-serif;font-size:18px;font-weight:800}
+    .account-indicator{width:35px;height:35px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;color:var(--gold-light);background:rgba(216,180,106,.08);font-weight:800;font-size:13px}
+    .user-email{max-width:240px;overflow:hidden;color:#aab2bd;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+    .mobile-menu{display:none;width:38px;height:38px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--gold-light);cursor:pointer;font-size:18px}
+    .content{width:100%;max-width:1450px;margin:0 auto;padding:35px 38px 55px}
+    .section{display:none}
+    .section.active{display:block;animation:appear .25s ease}
+    @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    .eyebrow{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+    .section-heading{margin:9px 0 7px;font-family:Manrope,sans-serif;font-size:27px;font-weight:800;letter-spacing:-.8px}
+    .section-description{color:var(--muted);font-size:13px;line-height:1.7}
 
     /* WELCOME */
+    .welcome-card{min-height:270px;display:flex;align-items:center;position:relative;overflow:hidden;margin-bottom:25px;padding:42px;border:1px solid rgba(216,180,106,.3);border-radius:17px;background:linear-gradient(90deg,rgba(8,10,14,.97) 0%,rgba(8,10,14,.86) 48%,rgba(8,10,14,.25) 100%),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85") center/cover}
+    .welcome-content{max-width:590px;position:relative;z-index:1}
+    .welcome-card h2{margin:13px 0 12px;font-family:Manrope,sans-serif;font-size:clamp(27px,4vw,39px);font-weight:800;line-height:1.15;letter-spacing:-1.2px}
+    .welcome-card h2 span{color:var(--gold-light)}
+    .welcome-card p{max-width:490px;color:#c2c6cd;font-size:13px;line-height:1.8}
+    .welcome-tag{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(216,180,106,.4);border-radius:30px;background:rgba(216,180,106,.1);color:var(--gold-light);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+    .welcome-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
 
-    .welcome-card {
-      min-height: 270px;
-      display: flex;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 25px;
-      padding: 42px;
-      border: 1px solid rgba(216,180,106,.3);
-      border-radius: 17px;
-      background:
-        linear-gradient(90deg, rgba(8,10,14,.97) 0%, rgba(8,10,14,.86) 48%, rgba(8,10,14,.25) 100%),
-        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85") center/cover;
-    }
+    /* CARDS */
+    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-bottom:25px}
+    .card{min-width:0;padding:23px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(145deg,#151a22,#10141a);box-shadow:0 12px 35px rgba(0,0,0,.12)}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:21px}
+    .card h3{color:#b9c0c9;font-size:12px;font-weight:700}
+    .card-icon{width:35px;height:35px;display:grid;place-items:center;border:1px solid var(--border);border-radius:10px;background:rgba(216,180,106,.08);color:var(--gold-light);font-size:16px}
+    .card-value{overflow-wrap:anywhere;color:var(--gold-light);font-family:Manrope,sans-serif;font-size:clamp(19px,2.2vw,25px);font-weight:800;line-height:1.3}
+    .card-note{margin-top:8px;color:#828c99;font-size:11px;line-height:1.6}
+    .status{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid rgba(103,214,160,.25);border-radius:30px;background:rgba(103,214,160,.08);color:var(--green);font-size:11px;font-weight:800}
+    .status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+    .status.pending{border-color:rgba(216,180,106,.25);background:rgba(216,180,106,.08);color:var(--gold-light)}
+    .status.inactive{border-color:rgba(240,139,139,.25);background:rgba(240,139,139,.08);color:var(--red)}
 
-    .welcome-content { max-width: 590px; position: relative; z-index: 1; }
+    /* PANELS */
+    .home-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:17px}
+    .panel{padding:25px;border:1px solid var(--border);border-radius:14px;background:var(--panel)}
+    .panel h3{margin-bottom:8px;font-family:Manrope,sans-serif;font-size:15px}
+    .panel-intro{margin-bottom:20px;color:var(--muted);font-size:12px;line-height:1.7}
+    .feature-row{display:flex;align-items:flex-start;gap:13px;padding:13px 0;border-top:1px solid rgba(255,255,255,.06)}
+    .feature-symbol{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;background:rgba(216,180,106,.1);color:var(--gold-light)}
+    .feature-row strong{display:block;margin-bottom:4px;font-size:12px}
+    .feature-row p{color:var(--muted);font-size:11px;line-height:1.6}
+    .support-button,.review-link{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:11px 16px;border:1px solid var(--gold);border-radius:8px;background:var(--gold);color:#15120b;text-decoration:none;font-size:11px;font-weight:800;transition:.2s}
+    .support-button:hover,.review-link:hover{background:var(--gold-light);border-color:var(--gold-light)}
 
-    .welcome-card h2 {
-      margin: 13px 0 12px;
-      font-family: Manrope, sans-serif;
-      font-size: clamp(27px, 4vw, 39px);
-      font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -1.2px;
-    }
+    /* PLAN AND OTHER SECTIONS */
+    .plan-details{margin-top:25px;padding:30px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}
+    .plan-details h2{margin-bottom:8px;font-family:Manrope,sans-serif;font-size:20px}
+    .plan-details>p{margin-bottom:18px;color:var(--muted);font-size:12px}
+    .detail-row{display:flex;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+    .detail-row:last-child{border-bottom:none}
+    .detail-label{color:#929ba7;font-size:12px}
+    .detail-value{max-width:65%;color:#f0f1f2;font-size:12px;font-weight:700;text-align:right;overflow-wrap:anywhere}
+    .claims-card,.review-card,.settings-card{margin-top:25px;padding:28px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}
+    .claims-card h2,.review-card h2,.settings-card h2{margin-bottom:9px;font-family:Manrope,sans-serif;font-size:20px}
+    .claims-card>p,.review-card>p{margin-bottom:22px;color:var(--muted);font-size:12px;line-height:1.8}
+    .claims-notice{margin-bottom:20px;padding:13px 15px;border:1px solid rgba(216,180,106,.2);border-radius:9px;background:rgba(216,180,106,.06);color:#c8b88f;font-size:11px;line-height:1.7}
+    .review-card{max-width:760px}
+    .review-highlight{margin:20px 0;padding:18px;border:1px solid var(--border);border-radius:10px;background:rgba(216,180,106,.05);color:#c4c9d0;font-size:12px;line-height:1.8}
+    .settings-card{max-width:800px}
+    .setting-row{padding:17px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+    .setting-row:last-child{border-bottom:none}
+    .setting-label{margin-bottom:7px;color:#8993a0;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+    .setting-value{color:#f0f1f2;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+    .dashboard-footer{margin-top:35px;padding-top:20px;border-top:1px solid rgba(255,255,255,.07);color:#68717e;font-size:10px;line-height:1.7;text-align:center}
+    .dashboard-footer a{color:var(--gold);text-decoration:none}
 
-    .welcome-card h2 span { color: var(--gold-light); }
+    /* CUSTOMER DETAILS */
+    .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+    .info-card{min-width:0;padding:18px;border:1px solid var(--border);border-radius:11px;background:var(--panel-light)}
+    .info-card span{display:block;margin-bottom:8px;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+    .info-card strong{display:block;color:var(--white);font-size:13px;overflow-wrap:anywhere}
+    .notice-box{margin-top:17px;padding:15px 17px;border:1px solid rgba(216,180,106,.2);border-radius:10px;background:rgba(216,180,106,.055);color:#c1c7d0;font-size:11px;line-height:1.8}
+    .notice-box strong{color:var(--gold-light)}
+    .action-link{color:var(--gold-light);text-decoration:none;font-weight:700}
+    .action-link:hover{text-decoration:underline}
+    .document-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+    .document-card{padding:19px;border:1px solid var(--border);border-radius:11px;background:var(--panel-light)}
+    .document-card h3{margin-bottom:7px;color:var(--gold-light);font-size:13px}
+    .document-card p{color:var(--muted);font-size:11px;line-height:1.7}
+    .document-card a{display:inline-block;margin-top:10px;color:var(--gold-light);font-size:11px;font-weight:700;text-decoration:none}
 
-    .welcome-card p {
-      max-width: 490px;
-      color: #c2c6cd;
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    .welcome-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border: 1px solid rgba(216,180,106,.4);
-      border-radius: 30px;
-      background: rgba(216,180,106,.1);
-      color: var(--gold-light);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .welcome-tag::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 10px var(--gold);
-    }
-
-    /* SUMMARY CARDS */
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0,1fr));
-      gap: 17px;
-      margin-bottom: 25px;
-    }
-
-    .card {
-      min-width: 0;
-      padding: 23px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: linear-gradient(145deg, #151a22, #10141a);
-      box-shadow: 0 12px 35px rgba(0,0,0,.12);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 21px;
-    }
-
-    .card h3 {
-      color: #b9c0c9;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .card-icon {
-      width: 35px;
-      height: 35px;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: rgba(216,180,106,.08);
-      color: var(--gold-light);
-      font-size: 16px;
-    }
-
-    .card-value {
-      overflow-wrap: anywhere;
-      color: var(--gold-light);
-      font-family: Manrope, sans-serif;
-      font-size: clamp(19px, 2.2vw, 25px);
-      font-weight: 800;
-      line-height: 1.3;
-    }
-
-    .card-note {
-      margin-top: 8px;
-      color: #828c99;
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 11px;
-      border: 1px solid rgba(103,214,160,.25);
-      border-radius: 30px;
-      background: rgba(103,214,160,.08);
-      color: var(--green);
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .status::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .status.pending {
-      border-color: rgba(216,180,106,.25);
-      background: rgba(216,180,106,.08);
-      color: var(--gold-light);
-    }
-
-    .status.inactive {
-      border-color: rgba(240,139,139,.25);
-      background: rgba(240,139,139,.08);
-      color: var(--red);
-    }
-
-    /* LOWER HOME PANELS */
-
-    .home-grid {
-      display: grid;
-      grid-template-columns: 1.2fr .8fr;
-      gap: 17px;
-    }
-
-    .panel {
-      padding: 25px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--panel);
-    }
-
-    .panel h3 {
-      margin-bottom: 8px;
-      font-family: Manrope, sans-serif;
-      font-size: 15px;
-    }
-
-    .panel-intro {
-      margin-bottom: 20px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .feature-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 13px;
-      padding: 13px 0;
-      border-top: 1px solid rgba(255,255,255,.06);
-    }
-
-    .feature-symbol {
-      width: 30px;
-      height: 30px;
-      flex: 0 0 30px;
-      display: grid;
-      place-items: center;
-      border-radius: 9px;
-      background: rgba(216,180,106,.1);
-      color: var(--gold-light);
-    }
-
-    .feature-row strong {
-      display: block;
-      margin-bottom: 4px;
-      font-size: 12px;
-    }
-
-    .feature-row p {
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .support-button, .review-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 8px;
-      padding: 11px 16px;
-      border: 1px solid var(--gold);
-      border-radius: 8px;
-      background: var(--gold);
-      color: #15120b;
-      text-decoration: none;
-      font-size: 11px;
-      font-weight: 800;
-      transition: .2s;
-    }
-
-    .support-button:hover, .review-link:hover {
-      background: var(--gold-light);
-      border-color: var(--gold-light);
-    }
-
-    /* PLAN DETAILS */
-
-    .plan-details {
-      margin-top: 25px;
-      padding: 30px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: var(--panel);
-    }
-
-    .plan-details h2 {
-      margin-bottom: 8px;
-      font-family: Manrope, sans-serif;
-      font-size: 20px;
-    }
-
-    .plan-details > p {
-      margin-bottom: 18px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .detail-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 16px 0;
-      border-bottom: 1px solid rgba(255,255,255,.07);
-    }
-
-    .detail-row:last-child { border-bottom: none; }
-
-    .detail-label {
-      color: #929ba7;
-      font-size: 12px;
-    }
-
-    .detail-value {
-      max-width: 65%;
-      color: #f0f1f2;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    /* CLAIMS */
-
-    .claims-card, .review-card, .settings-card {
-      margin-top: 25px;
-      padding: 28px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: var(--panel);
-    }
-
-    .claims-card h2, .review-card h2, .settings-card h2 {
-      margin-bottom: 9px;
-      font-family: Manrope, sans-serif;
-      font-size: 20px;
-    }
-
-    .claims-card > p, .review-card > p {
-      margin-bottom: 22px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.8;
-    }
-
-    .claims-notice {
-      margin-bottom: 20px;
-      padding: 13px 15px;
-      border: 1px solid rgba(216,180,106,.2);
-      border-radius: 9px;
-      background: rgba(216,180,106,.06);
-      color: #c8b88f;
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
-    .jotform-container {
-      width: 100%;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 10px;
-      background: white;
-    }
-
-    .jotform-container iframe {
-      display: block;
-      width: 100%;
-      min-height: 850px;
-      border: 0;
-    }
-
-    .review-card { max-width: 760px; }
-
-    .review-highlight {
-      margin: 20px 0;
-      padding: 18px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: rgba(216,180,106,.05);
-      color: #c4c9d0;
-      font-size: 12px;
-      line-height: 1.8;
-    }
-
-    /* SETTINGS */
-
-    .settings-card { max-width: 800px; }
-
-    .setting-row {
-      padding: 17px 0;
-      border-bottom: 1px solid rgba(255,255,255,.07);
-    }
-
-    .setting-row:last-child { border-bottom: none; }
-
-    .setting-label {
-      margin-bottom: 7px;
-      color: #8993a0;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .setting-value {
-      color: #f0f1f2;
-      font-size: 13px;
-      font-weight: 600;
-      overflow-wrap: anywhere;
-    }
-
-    /* FOOTER */
-
-    .dashboard-footer {
-      margin-top: 35px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(255,255,255,.07);
-      color: #68717e;
-      font-size: 10px;
-      line-height: 1.7;
-      text-align: center;
-    }
-
-    .dashboard-footer a {
-      color: var(--gold);
-      text-decoration: none;
-    }
+    /* NATIVE CLAIM FORM */
+    .claims-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-top:22px}
+    .form-field{min-width:0}
+    .form-field.full{grid-column:1/-1}
+    .form-field label{display:block;margin-bottom:8px;color:#d9dce1;font-size:11px;font-weight:700}
+    .form-field label .optional{color:#7f8996;font-weight:500}
+    .form-field input,.form-field select,.form-field textarea{width:100%;padding:13px 14px;border:1px solid #303844;border-radius:9px;background:#0c1016;color:var(--white);font-size:13px;transition:border .2s,box-shadow .2s}
+    .form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(216,180,106,.09)}
+    .form-field input::placeholder,.form-field textarea::placeholder{color:#68717e}
+    .form-field input[readonly]{background:#171c24;color:#aeb6c1}
+    .form-field textarea{min-height:145px;resize:vertical;line-height:1.6}
+    .field-hint{display:block;margin-top:7px;color:#7f8996;font-size:10px;line-height:1.6}
+    .char-counter{display:block;margin-top:6px;color:#7f8996;font-size:10px;text-align:right}
+    .checkbox-row{display:flex;align-items:flex-start;gap:10px;color:#b9c0c9;font-size:11px;line-height:1.7}
+    .checkbox-row input{width:16px;height:16px;flex:0 0 16px;margin-top:2px;accent-color:var(--gold)}
+    .form-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:20px}
+    .primary-button,.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 19px;border:1px solid var(--gold);border-radius:9px;background:var(--gold);color:#17130a;font-size:12px;font-weight:800;cursor:pointer;transition:.2s}
+    .primary-button:hover{background:var(--gold-light)}
+    .secondary-button{border-color:#3a424e;background:transparent;color:#c7cdd5}
+    .secondary-button:hover{border-color:var(--gold);color:var(--gold-light)}
+    .form-message{display:none;margin-top:17px;padding:13px 15px;border:1px solid;border-radius:9px;font-size:12px;line-height:1.7}
+    .form-message.success{display:block;border-color:rgba(103,214,160,.3);background:rgba(103,214,160,.07);color:#9ce6c0}
+    .form-message.error{display:block;border-color:rgba(240,139,139,.3);background:rgba(240,139,139,.07);color:#f3a3a3}
+    .form-message.info{display:block;border-color:rgba(216,180,106,.3);background:rgba(216,180,106,.07);color:var(--gold-light)}
+    .claim-success-ref{display:block;margin-top:6px;color:white;font-size:15px;font-weight:800;letter-spacing:.5px}
+    .claims-history{margin-top:28px;padding-top:25px;border-top:1px solid rgba(255,255,255,.08)}
+    .history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .history-heading h3{font-family:Manrope,sans-serif;font-size:16px}
+    .history-count{color:var(--muted);font-size:11px}
+    .history-list{display:grid;gap:12px}
+    .claim-item{padding:18px;border:1px solid var(--border);border-radius:11px;background:var(--panel-light)}
+    .claim-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+    .claim-reference{color:var(--gold-light);font-size:12px;font-weight:800;overflow-wrap:anywhere}
+    .claim-meta{margin-top:6px;color:var(--muted);font-size:10px;line-height:1.7}
+    .claim-description{margin-top:12px;color:#cbd0d7;font-size:12px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
+    .claim-admin-notes{margin-top:12px;padding:11px 12px;border-radius:8px;background:rgba(216,180,106,.06);color:#c8b88f;font-size:11px;line-height:1.7;white-space:pre-wrap}
+    .claim-status{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid rgba(216,180,106,.25);border-radius:30px;background:rgba(216,180,106,.08);color:var(--gold-light);font-size:10px;font-weight:800;text-transform:capitalize}
+    .claim-status.approved,.claim-status.completed{border-color:rgba(103,214,160,.25);background:rgba(103,214,160,.08);color:var(--green)}
+    .claim-status.denied,.claim-status.rejected{border-color:rgba(240,139,139,.25);background:rgba(240,139,139,.08);color:var(--red)}
+    .empty-history{padding:22px;border:1px dashed #38414e;border-radius:10px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+    .history-loading{padding:18px;color:var(--muted);font-size:12px;text-align:center}
 
     /* LOADING */
+    #loadingScreen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:#080a0e}
+    .loading-box{text-align:center}
+    .spinner{width:43px;height:43px;margin:0 auto 17px;border:3px solid rgba(216,180,106,.15);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+    .loading-box p{color:#aab2bd;font-size:12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .sidebar-overlay{display:none}
 
-    #loadingScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 5000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #080a0e;
+    @media(max-width:1050px){.cards{grid-template-columns:1fr 1fr}.home-grid{grid-template-columns:1fr}.content{padding:28px 25px 45px}.topbar{padding:0 25px}}
+    @media(max-width:800px){
+      .sidebar{transform:translateX(-100%)}
+      .sidebar.open{transform:translateX(0)}
+      .sidebar-overlay.open{display:block;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.65)}
+      .main{margin-left:0}.mobile-menu{display:block}.topbar{height:68px;padding:0 18px}
+      .topbar h1{font-size:15px}.user-email{display:none}
+      .content{padding:24px 17px 40px}.welcome-card{min-height:250px;padding:27px}
+      .welcome-card h2{font-size:29px}.section-heading{font-size:23px}
     }
-
-    .loading-box { text-align: center; }
-
-    .spinner {
-      width: 43px;
-      height: 43px;
-      margin: 0 auto 17px;
-      border: 3px solid rgba(216,180,106,.15);
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
+    @media(max-width:560px){
+      .cards{grid-template-columns:1fr}.card{padding:19px}
+      .welcome-card{min-height:260px}
+      .plan-details,.claims-card,.review-card,.settings-card{padding:21px 17px}
+      .detail-row{flex-direction:column;gap:7px}.detail-value{max-width:100%;text-align:left}
+      .info-grid,.document-list,.claims-form{grid-template-columns:1fr}
+      .form-field.full{grid-column:auto}.form-actions .primary-button{width:100%}
     }
-
-    .loading-box p {
-      color: #aab2bd;
-      font-size: 12px;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* MOBILE */
-
-    .sidebar-overlay {
-      display: none;
-    }
-
-    @media (max-width: 1050px) {
-      .cards { grid-template-columns: 1fr 1fr; }
-      .home-grid { grid-template-columns: 1fr; }
-      .content { padding: 28px 25px 45px; }
-      .topbar { padding: 0 25px; }
-    }
-
-    @media (max-width: 800px) {
-      .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-
-      .sidebar-overlay.open {
-        display: block;
-        position: fixed;
-        inset: 0;
-        z-index: 900;
-        background: rgba(0,0,0,.65);
-      }
-
-      .main { margin-left: 0; }
-      .mobile-menu { display: block; }
-      .topbar { height: 68px; padding: 0 18px; }
-      .topbar h1 { font-size: 15px; }
-      .user-email { display: none; }
-      .content { padding: 24px 17px 40px; }
-      .welcome-card { min-height: 250px; padding: 27px; }
-      .welcome-card h2 { font-size: 29px; }
-      .section-heading { font-size: 23px; }
-    }
-
-    @media (max-width: 560px) {
-      .cards { grid-template-columns: 1fr; }
-      .card { padding: 19px; }
-      .welcome-card { min-height: 260px; }
-      .plan-details, .claims-card, .review-card, .settings-card { padding: 21px 17px; }
-      .detail-row { flex-direction: column; gap: 7px; }
-      .detail-value { max-width: 100%; text-align: left; }
-      .jotform-container iframe { min-height: 900px; }
-    }
-
-    /* CUSTOMER DASHBOARD ADDITIONS */
-    .info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
-    .info-card { min-width:0; padding:18px; border:1px solid var(--border); border-radius:11px; background:var(--panel-light); }
-    .info-card span { display:block; margin-bottom:8px; color:var(--muted); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; }
-    .info-card strong { display:block; color:var(--white); font-size:13px; overflow-wrap:anywhere; }
-    .notice-box { margin-top:17px; padding:15px 17px; border:1px solid rgba(216,180,106,.2); border-radius:10px; background:rgba(216,180,106,.055); color:#c1c7d0; font-size:11px; line-height:1.8; }
-    .notice-box strong { color:var(--gold-light); }
-    .action-link { color:var(--gold-light); text-decoration:none; font-weight:700; }
-    .action-link:hover { text-decoration:underline; }
-    .muted-value { color:var(--muted)!important; }
-    .document-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
-    .document-card { padding:19px; border:1px solid var(--border); border-radius:11px; background:var(--panel-light); }
-    .document-card h3 { margin-bottom:7px; color:var(--gold-light); font-size:13px; }
-    .document-card p { color:var(--muted); font-size:11px; line-height:1.7; }
-    .document-card a { display:inline-block; margin-top:10px; color:var(--gold-light); font-size:11px; font-weight:700; text-decoration:none; }
-    @media(max-width:760px) { .info-grid,.document-list { grid-template-columns:1fr; } }
   </style>
 </head>
 
 <body>
-
   <div id="loadingScreen">
     <div class="loading-box">
       <div class="spinner"></div>
@@ -785,7 +213,6 @@
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
   <div class="dashboard">
-
     <aside class="sidebar" id="sidebar">
       <a href="index.html" class="brand">
         <span class="brand-mark"><span>PS</span></span>
@@ -795,33 +222,15 @@
       <div class="sidebar-label">Customer Portal</div>
 
       <nav class="sidebar-nav" aria-label="Dashboard navigation">
-        <button class="nav-button active" data-section="home">
-          <span class="nav-icon">⌂</span> Overview
-        </button>
-        <button class="nav-button" data-section="plan">
-          <span class="nav-icon">◇</span> My Protection Plan
-        </button>
-        <button class="nav-button" data-section="vehicle">
-          <span class="nav-icon">▣</span> My Vehicle
-        </button>
-        <button class="nav-button" data-section="claims">
-          <span class="nav-icon">▤</span> Claims Center
-        </button>
-        <button class="nav-button" data-section="payments">
-          <span class="nav-icon">$</span> Payments
-        </button>
-        <button class="nav-button" data-section="documents">
-          <span class="nav-icon">▧</span> Documents
-        </button>
-        <button class="nav-button" data-section="support">
-          <span class="nav-icon">✉</span> Support
-        </button>
-        <button class="nav-button" data-section="reviews">
-          <span class="nav-icon">☆</span> Reviews
-        </button>
-        <button class="nav-button" data-section="settings">
-          <span class="nav-icon">⚙</span> Account Settings
-        </button>
+        <button class="nav-button active" data-section="home"><span class="nav-icon">⌂</span> Overview</button>
+        <button class="nav-button" data-section="plan"><span class="nav-icon">◇</span> My Protection Plan</button>
+        <button class="nav-button" data-section="vehicle"><span class="nav-icon">▣</span> My Vehicle</button>
+        <button class="nav-button" data-section="claims"><span class="nav-icon">▤</span> Claims Center</button>
+        <button class="nav-button" data-section="payments"><span class="nav-icon">$</span> Payments</button>
+        <button class="nav-button" data-section="documents"><span class="nav-icon">▧</span> Documents</button>
+        <button class="nav-button" data-section="support"><span class="nav-icon">✉</span> Support</button>
+        <button class="nav-button" data-section="reviews"><span class="nav-icon">☆</span> Reviews</button>
+        <button class="nav-button" data-section="settings"><span class="nav-icon">⚙</span> Account Settings</button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -830,19 +239,16 @@
           <p>Our team is here to help with your account and protection plan questions.</p>
           <a class="support-button" href="contact.html">Contact Support</a>
         </div>
-
         <button class="logout-btn" id="logoutButton">↗ &nbsp; Sign Out</button>
       </div>
     </aside>
 
     <main class="main">
-
       <header class="topbar">
         <div class="topbar-left">
           <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
           <h1 id="pageTitle">Customer Overview</h1>
         </div>
-
         <div class="topbar-right">
           <div class="account-indicator">PS</div>
           <div class="user-email" id="userEmail">Loading account...</div>
@@ -853,50 +259,31 @@
 
         <!-- OVERVIEW -->
         <section class="section active" id="home">
-
           <div class="welcome-card">
             <div class="welcome-content">
               <span class="welcome-tag">Your customer portal</span>
               <h2>Welcome to <span>PrimeShield.</span></h2>
-              <p>
-                Your vehicle protection information, account details, and
-                claims resources are all in one secure place.
-              </p>
+              <p>Your vehicle protection information, account details, and claims resources are all in one secure place.</p>
             </div>
           </div>
 
           <div class="eyebrow">Account snapshot</div>
           <h2 class="section-heading">Your protection at a glance</h2>
-          <p class="section-description">
-            Review the information currently associated with your account.
-          </p>
+          <p class="section-description">Review the information currently associated with your account.</p>
 
           <div class="cards">
             <div class="card">
-              <div class="card-top">
-                <h3>Current Protection Plan</h3>
-                <span class="card-icon">◇</span>
-              </div>
+              <div class="card-top"><h3>Current Protection Plan</h3><span class="card-icon">◇</span></div>
               <div class="card-value" id="homePlan">—</div>
               <p class="card-note">Your registered PrimeShield plan.</p>
             </div>
-
             <div class="card">
-              <div class="card-top">
-                <h3>Coverage Status</h3>
-                <span class="card-icon">✓</span>
-              </div>
-              <div style="margin: 8px 0 13px;">
-                <span class="status pending" id="coverageStatus">Checking...</span>
-              </div>
+              <div class="card-top"><h3>Coverage Status</h3><span class="card-icon">✓</span></div>
+              <div style="margin:8px 0 13px"><span class="status pending" id="coverageStatus">Checking...</span></div>
               <p class="card-note">Status shown from the account information currently available.</p>
             </div>
-
             <div class="card">
-              <div class="card-top">
-                <h3>Registration Code</h3>
-                <span class="card-icon">▤</span>
-              </div>
+              <div class="card-top"><h3>Registration Code</h3><span class="card-icon">▤</span></div>
               <div class="card-value" id="homeCode">—</div>
               <p class="card-note">Your account's registration reference.</p>
             </div>
@@ -905,50 +292,15 @@
           <div class="home-grid">
             <div class="panel">
               <h3>Your PrimeShield Portal</h3>
-              <p class="panel-intro">
-                Use these sections to access the main features available in your customer account.
-              </p>
-
-              <div class="feature-row">
-                <span class="feature-symbol">◇</span>
-                <div>
-                  <strong>Protection plan details</strong>
-                  <p>Review your plan name, registration code, and account information.</p>
-                </div>
-              </div>
-
-              <div class="feature-row">
-                <span class="feature-symbol">▤</span>
-                <div>
-                  <strong>Claims center</strong>
-                  <p>Access the claims form and provide the information requested for review.</p>
-                </div>
-              </div>
-
-              <div class="feature-row">
-                <span class="feature-symbol">⚙</span>
-                <div>
-                  <strong>Account information</strong>
-                  <p>View the email and account status associated with your login.</p>
-                </div>
-              </div>
+              <p class="panel-intro">Use these sections to access the main features available in your customer account.</p>
+              <div class="feature-row"><span class="feature-symbol">◇</span><div><strong>Protection plan details</strong><p>Review your plan name, registration code, and account information.</p></div></div>
+              <div class="feature-row"><span class="feature-symbol">▤</span><div><strong>Claims center</strong><p>Submit a claim and review the status of your previous submissions.</p></div></div>
+              <div class="feature-row"><span class="feature-symbol">⚙</span><div><strong>Account information</strong><p>View the email and account status associated with your login.</p></div></div>
             </div>
-
             <div class="panel">
               <h3>Customer Support</h3>
-              <p class="panel-intro">
-                Have a question about your account or need assistance?
-                Contact the PrimeShield team.
-              </p>
-
-              <div class="feature-row">
-                <span class="feature-symbol">✉</span>
-                <div>
-                  <strong>Contact our team</strong>
-                  <p>Send an inquiry through the contact page.</p>
-                </div>
-              </div>
-
+              <p class="panel-intro">Have a question about your account or need assistance? Contact the PrimeShield team.</p>
+              <div class="feature-row"><span class="feature-symbol">✉</span><div><strong>Contact our team</strong><p>Send an inquiry through the contact page.</p></div></div>
               <a href="contact.html" class="support-button">Visit Contact Page →</a>
             </div>
           </div>
@@ -958,74 +310,99 @@
         <section class="section" id="plan">
           <div class="eyebrow">Your coverage information</div>
           <h2 class="section-heading">My Protection Plan</h2>
-          <p class="section-description">
-            Review the plan and registration information linked to your account.
-          </p>
-
+          <p class="section-description">Review the plan and registration information linked to your account.</p>
           <div class="plan-details">
             <h2>Plan Details</h2>
             <p>Your account information as currently recorded by PrimeShield.</p>
-
-            <div class="detail-row">
-              <span class="detail-label">Plan</span>
-              <span class="detail-value" id="planName">—</span>
-            </div>
-
-            <div class="detail-row">
-              <span class="detail-label">Plan Price</span>
-              <span class="detail-value" id="planPrice">—</span>
-            </div>
-
-            <div class="detail-row">
-              <span class="detail-label">Registration Code</span>
-              <span class="detail-value" id="planCode">—</span>
-            </div>
-
-            <div class="detail-row">
-              <span class="detail-label">Account Email</span>
-              <span class="detail-value" id="planEmail">—</span>
-            </div>
-
-            <div class="detail-row">
-              <span class="detail-label">Account Created</span>
-              <span class="detail-value" id="createdDate">—</span>
-            </div>
-
-            <div class="detail-row">
-              <span class="detail-label">Coverage Status</span>
-              <span class="detail-value" id="planStatus">—</span>
-            </div>
+            <div class="detail-row"><span class="detail-label">Plan</span><span class="detail-value" id="planName">—</span></div>
+            <div class="detail-row"><span class="detail-label">Plan Price</span><span class="detail-value" id="planPrice">—</span></div>
+            <div class="detail-row"><span class="detail-label">Registration Code</span><span class="detail-value" id="planCode">—</span></div>
+            <div class="detail-row"><span class="detail-label">Account Email</span><span class="detail-value" id="planEmail">—</span></div>
+            <div class="detail-row"><span class="detail-label">Account Created</span><span class="detail-value" id="createdDate">—</span></div>
+            <div class="detail-row"><span class="detail-label">Coverage Status</span><span class="detail-value" id="planStatus">—</span></div>
           </div>
         </section>
 
-        <!-- CLAIMS -->
+        <!-- CLAIMS CENTER -->
         <section class="section" id="claims">
           <div class="eyebrow">Customer assistance</div>
           <h2 class="section-heading">Claims Center</h2>
-          <p class="section-description">
-            Access the claims form for your vehicle protection inquiry.
-          </p>
+          <p class="section-description">Submit a claim securely and follow its status from your customer portal.</p>
 
           <div class="claims-card">
-            <h2>Submit a Claim</h2>
-            <p>
-              Use the form below to submit your vehicle protection claim.
-              Provide accurate information to help with the review process.
-            </p>
-
+            <h2>Before You Submit</h2>
+            <p>Please provide accurate information about the vehicle and the issue you are experiencing. The claims team will use these details to review your submission.</p>
             <div class="claims-notice">
-              Please review your protection contract for applicable coverage,
-              exclusions, claim procedures, and any required authorization
-              before proceeding with repairs.
+              <strong>Important:</strong> Submitting a claim does not mean it has been approved or that a repair is covered. Review your protection contract and follow its claims procedure. Do not authorize repairs until you have followed the required process and received any required authorization.
             </div>
 
-            <div class="jotform-container">
-              <iframe
-                src="https://form.jotform.com/260765348355061"
-                title="PrimeShield Claims Form"
-                loading="lazy"
-                allow="geolocation; microphone; camera"
-              ></iframe>
+            <h2>Submit a Claim</h2>
+            <p>Fields marked with * are required. Your account email is securely associated with your submission.</p>
+
+            <form id="claimForm" novalidate>
+              <div class="claims-form">
+                <div class="form-field">
+                  <label for="claimVehicleYear">Vehicle year *</label>
+                  <input id="claimVehicleYear" name="vehicleYear" type="number" min="1900" max="2100" placeholder="e.g. 2022" required>
+                </div>
+                <div class="form-field">
+                  <label for="claimVehicleMake">Vehicle make *</label>
+                  <input id="claimVehicleMake" name="vehicleMake" maxlength="60" placeholder="e.g. Toyota" required>
+                </div>
+                <div class="form-field">
+                  <label for="claimVehicleModel">Vehicle model *</label>
+                  <input id="claimVehicleModel" name="vehicleModel" maxlength="60" placeholder="e.g. Camry" required>
+                </div>
+                <div class="form-field">
+                  <label for="claimVin">Vehicle identification number (VIN) <span class="optional">— optional</span></label>
+                  <input id="claimVin" name="vin" maxlength="17" placeholder="Enter the 17-character VIN">
+                  <span class="field-hint">If available, enter the VIN shown on your vehicle or registration documents.</span>
+                </div>
+                <div class="form-field">
+                  <label for="claimMileage">Current mileage *</label>
+                  <input id="claimMileage" name="mileage" type="number" min="0" max="2000000" placeholder="e.g. 48500" required>
+                </div>
+                <div class="form-field">
+                  <label for="claimIncidentDate">Date the issue occurred *</label>
+                  <input id="claimIncidentDate" name="incidentDate" type="date" required>
+                </div>
+                <div class="form-field">
+                  <label for="claimRepairShop">Repair shop <span class="optional">— optional</span></label>
+                  <input id="claimRepairShop" name="repairShop" maxlength="150" placeholder="Shop name, if known">
+                </div>
+                <div class="form-field">
+                  <label for="claimPhone">Best callback phone number *</label>
+                  <input id="claimPhone" name="contactPhone" type="tel" maxlength="30" placeholder="Enter your phone number" required>
+                </div>
+                <div class="form-field full">
+                  <label for="claimDescription">Describe the problem *</label>
+                  <textarea id="claimDescription" name="issueDescription" minlength="20" maxlength="3000" placeholder="Describe the symptoms, warning lights, sounds, when the issue started, and any other details that may help our team..." required></textarea>
+                  <span class="char-counter" id="descriptionCounter">0 / 3000 characters (minimum 20)</span>
+                </div>
+                <div class="form-field full">
+                  <label class="checkbox-row" for="claimAcknowledgement">
+                    <input id="claimAcknowledgement" type="checkbox" required>
+                    <span>I confirm that the information provided is accurate to the best of my knowledge. I understand that submitting this claim does not mean it is approved, and that coverage is subject to my contract terms and review.</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button class="primary-button" id="submitClaimButton" type="submit">Submit Claim <span aria-hidden="true">→</span></button>
+                <span class="field-hint">Please submit only once. You will receive a claim reference after a successful submission.</span>
+              </div>
+              <div id="claimFormMessage" class="form-message" role="status" aria-live="polite"></div>
+            </form>
+
+            <div class="claims-history">
+              <div class="history-heading">
+                <h3>My Claims</h3>
+                <button class="secondary-button" type="button" id="refreshClaimsButton">↻ Refresh</button>
+              </div>
+              <p class="history-count" id="claimsCount">Your submitted claims will appear here.</p>
+              <div class="history-list" id="claimsList">
+                <div class="history-loading">Loading your claims...</div>
+              </div>
             </div>
           </div>
         </section>
@@ -1094,22 +471,11 @@
         <section class="section" id="reviews">
           <div class="eyebrow">Customer experience</div>
           <h2 class="section-heading">Share Your Experience</h2>
-          <p class="section-description">
-            Your feedback helps our team understand your experience.
-          </p>
-
+          <p class="section-description">Your feedback helps our team understand your experience.</p>
           <div class="review-card">
             <h2>PrimeShield Reviews</h2>
-            <p>
-              We welcome feedback from customers about their experience
-              with PrimeShield.
-            </p>
-
-            <div class="review-highlight">
-              Have feedback to share? Visit our reviews page to submit your
-              comments for the team.
-            </div>
-
+            <p>We welcome feedback from customers about their experience with PrimeShield.</p>
+            <div class="review-highlight">Have feedback to share? Visit our reviews page to submit your comments for the team.</div>
             <a href="testimonials.html" class="review-link">Leave a Review →</a>
           </div>
         </section>
@@ -1118,45 +484,20 @@
         <section class="section" id="settings">
           <div class="eyebrow">Personal information</div>
           <h2 class="section-heading">Account Settings</h2>
-          <p class="section-description">
-            Review the account details associated with your PrimeShield login.
-          </p>
-
+          <p class="section-description">Review the account details associated with your PrimeShield login.</p>
           <div class="settings-card">
             <h2>Account Information</h2>
-
-            <div class="setting-row">
-              <div class="setting-label">Email Address</div>
-              <div class="setting-value" id="settingsEmail">—</div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-label">Registration Code</div>
-              <div class="setting-value" id="settingsCode">—</div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-label">Account Status</div>
-              <div class="setting-value" id="settingsStatus">—</div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-label">Support</div>
-              <div class="setting-value">
-                <a href="contact.html" style="color:var(--gold-light);text-decoration:none;">Contact PrimeShield Support →</a>
-              </div>
-            </div>
+            <div class="setting-row"><div class="setting-label">Email Address</div><div class="setting-value" id="settingsEmail">—</div></div>
+            <div class="setting-row"><div class="setting-label">Registration Code</div><div class="setting-value" id="settingsCode">—</div></div>
+            <div class="setting-row"><div class="setting-label">Account Status</div><div class="setting-value" id="settingsStatus">—</div></div>
+            <div class="setting-row"><div class="setting-label">Support</div><div class="setting-value"><a href="contact.html" style="color:var(--gold-light);text-decoration:none">Contact PrimeShield Support →</a></div></div>
           </div>
         </section>
 
         <footer class="dashboard-footer">
           © <span id="currentYear"></span> PrimeShield. All rights reserved.
-          <br>
-          <a href="terms.html">Terms & Conditions</a>
-          &nbsp;·&nbsp;
-          <a href="contact.html">Contact Support</a>
+          <br><a href="terms.html">Terms & Conditions</a> &nbsp;·&nbsp; <a href="contact.html">Contact Support</a>
         </footer>
-
       </div>
     </main>
   </div>
@@ -1186,6 +527,8 @@
       measurementId: "G-0X0VX4Q76R"
     };
 
+    const API_BASE_URL = "https://primeshield-backend-mupe.onrender.com";
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -1194,31 +537,30 @@
     const sidebar = document.getElementById("sidebar");
     const sidebarOverlay = document.getElementById("sidebarOverlay");
 
-    document.getElementById("currentYear").textContent =
-      new Date().getFullYear();
+    let currentCustomer = null;
+    let customerRecord = {};
+    let claimsLoaded = false;
+    let claimsLoading = false;
+    let submittingClaim = false;
 
-    /*
-      PLAN DISPLAY
+    document.getElementById("currentYear").textContent = new Date().getFullYear();
 
-      Supports current plan codes and legacy codes.
-      Saved Firestore planName and planPrice take priority.
-    */
     const planNames = {
-      BASIC: "Basic Protection",
-      STANDARD: "Standard Protection",
-      PREMIUM: "Premium Protection",
-      PRIME123: "Basic Plan",
-      PRIME456: "Standard Plan",
-      PRIME789: "Premium Plan"
+      BASIC:"Basic Protection",
+      STANDARD:"Standard Protection",
+      PREMIUM:"Premium Protection",
+      PRIME123:"Basic Plan",
+      PRIME456:"Standard Plan",
+      PRIME789:"Premium Plan"
     };
 
     const planPrices = {
-      BASIC: "$250/month",
-      STANDARD: "$350/month",
-      PREMIUM: "$599/month",
-      PRIME123: "$299",
-      PRIME456: "$499",
-      PRIME789: "$799"
+      BASIC:"$250/month",
+      STANDARD:"$350/month",
+      PREMIUM:"$599/month",
+      PRIME123:"$299",
+      PRIME456:"$499",
+      PRIME789:"$799"
     };
 
     function hideLoading() {
@@ -1228,51 +570,352 @@
     function setStatus(element, text, type) {
       element.textContent = text;
       element.className = "status";
-
-      if (type === "pending") {
-        element.classList.add("pending");
-      } else if (type === "inactive") {
-        element.classList.add("inactive");
-      }
+      if (type === "pending") element.classList.add("pending");
+      else if (type === "inactive") element.classList.add("inactive");
     }
 
     function formatDate(value) {
       if (!value) return "—";
-
       let date;
-
-      if (typeof value.toDate === "function") {
-        date = value.toDate();
-      } else if (typeof value === "number") {
-        date = new Date(value);
-      } else {
-        date = new Date(value);
-      }
-
+      if (typeof value.toDate === "function") date = value.toDate();
+      else if (typeof value === "number") date = new Date(value < 1000000000000 ? value * 1000 : value);
+      else date = new Date(value);
       if (Number.isNaN(date.getTime())) return "—";
+      return date.toLocaleDateString(undefined, {year:"numeric",month:"long",day:"numeric"});
+    }
 
-      return date.toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "long",
-        day: "numeric"
+    function getDateInputValue() {
+      const now = new Date();
+      const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      return localDate.toISOString().slice(0, 10);
+    }
+
+    function showClaimMessage(type, message, reference) {
+      const box = document.getElementById("claimFormMessage");
+      box.className = "form-message " + type;
+      box.replaceChildren();
+
+      const text = document.createElement("div");
+      text.textContent = message;
+      box.appendChild(text);
+
+      if (reference) {
+        const ref = document.createElement("span");
+        ref.className = "claim-success-ref";
+        ref.textContent = reference;
+        box.appendChild(ref);
+
+        const note = document.createElement("div");
+        note.style.marginTop = "6px";
+        note.textContent = "Please save this reference number for your records.";
+        box.appendChild(note);
+      }
+    }
+
+    function clearClaimMessage() {
+      const box = document.getElementById("claimFormMessage");
+      box.className = "form-message";
+      box.textContent = "";
+    }
+
+    function showHistoryMessage(message) {
+      const list = document.getElementById("claimsList");
+      list.replaceChildren();
+      const empty = document.createElement("div");
+      empty.className = "empty-history";
+      empty.textContent = message;
+      list.appendChild(empty);
+    }
+
+    function setClaimFormVehicleDefaults(data) {
+      const values = {
+        claimVehicleYear: data.vehicleYear ?? data.year ?? "",
+        claimVehicleMake: data.vehicleMake ?? data.make ?? "",
+        claimVehicleModel: data.vehicleModel ?? data.model ?? "",
+        claimVin: data.vin ?? data.vehicleVin ?? "",
+        claimMileage: data.mileage ?? data.vehicleMileage ?? ""
+      };
+
+      Object.entries(values).forEach(([id, value]) => {
+        const element = document.getElementById(id);
+        if (element && value !== null && value !== undefined) {
+          element.value = String(value);
+        }
       });
     }
 
-    function getCreatedTime(value) {
-      if (!value) return null;
-
-      let date;
-
-      if (typeof value.toDate === "function") {
-        date = value.toDate();
-      } else {
-        date = new Date(value);
+    /*
+      All claims requests use the signed-in Firebase user's ID token.
+      The backend must authenticate this token and determine the customer
+      UID/email server-side. Never accept a browser-supplied customer UID.
+    */
+    async function claimsApiRequest(path, options = {}) {
+      if (!currentCustomer) {
+        throw new Error("Your session has expired. Please sign in again.");
       }
 
-      const time = date.getTime();
+      const token = await currentCustomer.getIdToken();
 
-      return Number.isNaN(time) ? null : time;
+      const response = await fetch(`${API_BASE_URL}${path}`, {
+        method: options.method || "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          ...(options.body ? {"Content-Type":"application/json"} : {}),
+          ...(options.headers || {})
+        },
+        ...(options.body ? {body:JSON.stringify(options.body)} : {})
+      });
+
+      let result = {};
+      const responseText = await response.text();
+
+      if (responseText) {
+        try {
+          result = JSON.parse(responseText);
+        } catch {
+          throw new Error("The server returned an unexpected response. Please try again.");
+        }
+      }
+
+      if (!response.ok || result.success === false) {
+        const message = result.message || result.error ||
+          (response.status === 404
+            ? "The claims service is not available yet. Please contact support."
+            : `Request failed (${response.status}). Please try again.`);
+        throw new Error(message);
+      }
+
+      return result;
     }
+
+    function normalizeClaimStatus(status) {
+      const value = String(status || "pending").trim().toLowerCase();
+      return value || "pending";
+    }
+
+    function createClaimHistoryItem(claim) {
+      const item = document.createElement("article");
+      item.className = "claim-item";
+
+      const top = document.createElement("div");
+      top.className = "claim-item-top";
+
+      const left = document.createElement("div");
+
+      const reference = document.createElement("div");
+      reference.className = "claim-reference";
+      reference.textContent = claim.claimId || claim.claimNumber || "Claim reference unavailable";
+
+      const meta = document.createElement("div");
+      meta.className = "claim-meta";
+
+      const vehicle = claim.vehicle || {};
+      const vehicleName = [
+        vehicle.year || claim.vehicleYear,
+        vehicle.make || claim.vehicleMake,
+        vehicle.model || claim.vehicleModel
+      ].filter(Boolean).join(" ");
+
+      const incidentDate = formatDate(claim.incidentDate);
+      const submittedDate = formatDate(
+        claim.createdAt || claim.submittedAt || claim.created
+      );
+
+      meta.textContent =
+        `Incident: ${incidentDate} · Submitted: ${submittedDate}` +
+        (vehicleName ? ` · Vehicle: ${vehicleName}` : "");
+
+      left.append(reference, meta);
+
+      const status = document.createElement("span");
+      const normalizedStatus = normalizeClaimStatus(claim.status);
+      status.className = "claim-status";
+
+      if (["approved","completed"].includes(normalizedStatus)) {
+        status.classList.add(normalizedStatus);
+      } else if (["denied","rejected"].includes(normalizedStatus)) {
+        status.classList.add(normalizedStatus);
+      }
+
+      status.textContent = normalizedStatus.replace(/[_-]/g, " ");
+
+      top.append(left, status);
+      item.appendChild(top);
+
+      if (claim.issueDescription) {
+        const description = document.createElement("p");
+        description.className = "claim-description";
+        description.textContent = claim.issueDescription;
+        item.appendChild(description);
+      }
+
+      if (claim.adminNotes) {
+        const notes = document.createElement("div");
+        notes.className = "claim-admin-notes";
+        notes.textContent = `Update from PrimeShield: ${claim.adminNotes}`;
+        item.appendChild(notes);
+      }
+
+      return item;
+    }
+
+    async function loadClaims(force = false) {
+      if (claimsLoading || (!force && claimsLoaded)) return;
+
+      claimsLoading = true;
+      const list = document.getElementById("claimsList");
+      const count = document.getElementById("claimsCount");
+      list.innerHTML = '<div class="history-loading">Loading your claims...</div>';
+
+      try {
+        const result = await claimsApiRequest("/api/claims/my");
+        const claims = Array.isArray(result.claims) ? result.claims : [];
+
+        claims.sort((a, b) => {
+          const aDate = new Date(a.createdAt || a.submittedAt || 0).getTime() || 0;
+          const bDate = new Date(b.createdAt || b.submittedAt || 0).getTime() || 0;
+          return bDate - aDate;
+        });
+
+        list.replaceChildren();
+        count.textContent = `${claims.length} claim${claims.length === 1 ? "" : "s"} submitted`;
+
+        if (!claims.length) {
+          showHistoryMessage("You have not submitted any claims yet. When you submit a claim, it will appear here.");
+        } else {
+          claims.forEach(claim => list.appendChild(createClaimHistoryItem(claim)));
+        }
+
+        claimsLoaded = true;
+      } catch (error) {
+        console.error("Unable to load claims:", error);
+        count.textContent = "Claim history could not be loaded.";
+        showHistoryMessage(error.message || "We could not load your claims right now. Please try again.");
+      } finally {
+        claimsLoading = false;
+      }
+    }
+
+    /*
+      CLAIM FORM
+    */
+    const claimForm = document.getElementById("claimForm");
+    const claimDescription = document.getElementById("claimDescription");
+    const descriptionCounter = document.getElementById("descriptionCounter");
+    const submitClaimButton = document.getElementById("submitClaimButton");
+
+    const today = getDateInputValue();
+    document.getElementById("claimIncidentDate").max = today;
+
+    claimDescription.addEventListener("input", () => {
+      descriptionCounter.textContent =
+        `${claimDescription.value.length} / 3000 characters (minimum 20)`;
+    });
+
+    document.getElementById("refreshClaimsButton").addEventListener("click", () => {
+      loadClaims(true);
+    });
+
+    claimForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (submittingClaim) return;
+      clearClaimMessage();
+
+      if (!claimForm.reportValidity()) return;
+
+      const year = Number(document.getElementById("claimVehicleYear").value);
+      const mileage = Number(document.getElementById("claimMileage").value);
+      const incidentDate = document.getElementById("claimIncidentDate").value;
+      const description = claimDescription.value.trim();
+      const vin = document.getElementById("claimVin").value.trim().toUpperCase();
+
+      if (!Number.isInteger(year) || year < 1900 || year > new Date().getFullYear() + 1) {
+        showClaimMessage("error", "Please enter a valid vehicle year.");
+        return;
+      }
+
+      if (!Number.isFinite(mileage) || mileage < 0 || mileage > 2000000) {
+        showClaimMessage("error", "Please enter a valid mileage.");
+        return;
+      }
+
+      if (!incidentDate || incidentDate > today) {
+        showClaimMessage("error", "Please enter a valid incident date that is not in the future.");
+        return;
+      }
+
+      if (description.length < 20) {
+        showClaimMessage("error", "Please provide at least 20 characters describing the issue.");
+        claimDescription.focus();
+        return;
+      }
+
+      if (vin && !/^[A-HJ-NPR-Z0-9]{11,17}$/.test(vin)) {
+        showClaimMessage("error", "Please check the VIN. It should contain 11 to 17 valid characters.");
+        document.getElementById("claimVin").focus();
+        return;
+      }
+
+      if (!document.getElementById("claimAcknowledgement").checked) {
+        showClaimMessage("error", "Please confirm the acknowledgement before submitting your claim.");
+        return;
+      }
+
+      const payload = {
+        vehicleYear: year,
+        vehicleMake: document.getElementById("claimVehicleMake").value.trim(),
+        vehicleModel: document.getElementById("claimVehicleModel").value.trim(),
+        vin,
+        mileage,
+        incidentDate,
+        repairShop: document.getElementById("claimRepairShop").value.trim(),
+        contactPhone: document.getElementById("claimPhone").value.trim(),
+        issueDescription: description
+      };
+
+      if (!payload.vehicleMake || !payload.vehicleModel || !payload.contactPhone) {
+        showClaimMessage("error", "Please complete all required vehicle and contact information.");
+        return;
+      }
+
+      submittingClaim = true;
+      submitClaimButton.disabled = true;
+      submitClaimButton.textContent = "Submitting claim...";
+
+      try {
+        const result = await claimsApiRequest("/api/claims", {
+          method: "POST",
+          body: payload
+        });
+
+        const claimReference = result.claimId || result.claimNumber || "";
+
+        showClaimMessage(
+          "success",
+          result.message || "Your claim has been submitted successfully.",
+          claimReference || "Submission received"
+        );
+
+        claimForm.reset();
+        setClaimFormVehicleDefaults(customerRecord);
+        document.getElementById("claimIncidentDate").max = getDateInputValue();
+        descriptionCounter.textContent = "0 / 3000 characters (minimum 20)";
+
+        claimsLoaded = false;
+        await loadClaims(true);
+
+      } catch (error) {
+        console.error("Claim submission failed:", error);
+        showClaimMessage(
+          "error",
+          error.message || "We could not submit your claim. Please try again or contact support."
+        );
+      } finally {
+        submittingClaim = false;
+        submitClaimButton.disabled = false;
+        submitClaimButton.innerHTML = 'Submit Claim <span aria-hidden="true">→</span>';
+      }
+    });
 
     /*
       NAVIGATION
@@ -1282,15 +925,15 @@
     const pageTitle = document.getElementById("pageTitle");
 
     const titles = {
-      home: "Customer Overview",
-      plan: "My Protection Plan",
-      vehicle: "My Vehicle",
-      claims: "Claims Center",
-      payments: "Payments",
-      documents: "Documents",
-      support: "Customer Support",
-      reviews: "Customer Reviews",
-      settings: "Account Settings"
+      home:"Customer Overview",
+      plan:"My Protection Plan",
+      vehicle:"My Vehicle",
+      claims:"Claims Center",
+      payments:"Payments",
+      documents:"Documents",
+      support:"Customer Support",
+      reviews:"Customer Reviews",
+      settings:"Account Settings"
     };
 
     function closeMobileMenu() {
@@ -1304,25 +947,21 @@
 
         navButtons.forEach(btn => btn.classList.remove("active"));
         button.classList.add("active");
-
         sections.forEach(section => section.classList.remove("active"));
 
         const selectedSection = document.getElementById(sectionName);
-
-        if (selectedSection) {
-          selectedSection.classList.add("active");
-        }
+        if (selectedSection) selectedSection.classList.add("active");
 
         pageTitle.textContent = titles[sectionName] || "Customer Portal";
-
         closeMobileMenu();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({top:0,behavior:"smooth"});
+
+        if (sectionName === "claims" && currentCustomer) {
+          loadClaims();
+        }
       });
     });
 
-    /*
-      MOBILE MENU
-    */
     document.getElementById("mobileMenu").addEventListener("click", () => {
       sidebar.classList.toggle("open");
       sidebarOverlay.classList.toggle("open");
@@ -1358,8 +997,9 @@
         return;
       }
 
-      const email = user.email || "—";
+      currentCustomer = user;
 
+      const email = user.email || "—";
       document.getElementById("userEmail").textContent = email;
       document.getElementById("planEmail").textContent = email;
       document.getElementById("settingsEmail").textContent = email;
@@ -1369,14 +1009,11 @@
         const userSnapshot = await getDoc(userRef);
 
         if (!userSnapshot.exists()) {
+          customerRecord = {};
           document.getElementById("homePlan").textContent = "No plan found";
           document.getElementById("homeCode").textContent = "—";
 
-          setStatus(
-            document.getElementById("coverageStatus"),
-            "Pending",
-            "pending"
-          );
+          setStatus(document.getElementById("coverageStatus"), "Pending", "pending");
 
           document.getElementById("planName").textContent = "No plan found";
           document.getElementById("planCode").textContent = "—";
@@ -1384,57 +1021,42 @@
           document.getElementById("planStatus").textContent = "Pending";
           document.getElementById("settingsStatus").textContent = "Account active";
 
+          setClaimFormVehicleDefaults(customerRecord);
           hideLoading();
           return;
         }
 
         const data = userSnapshot.data();
+        customerRecord = data;
 
-        /*
-          BLOCKED ACCOUNT CHECK
-        */
         if (data.blocked === true) {
-          alert(
-            "Your account has been restricted. Please contact PrimeShield support."
-          );
-
+          alert("Your account has been restricted. Please contact PrimeShield support.");
           await signOut(auth);
           window.location.href = "login.html";
           return;
         }
 
-        /*
-          REGISTRATION AND PLAN INFORMATION
-        */
         const registrationCode = data.registrationCode
           ? String(data.registrationCode).toUpperCase()
           : data.planCode
             ? String(data.planCode).toUpperCase()
             : "";
 
-        const planName =
-          data.planName ||
-          planNames[registrationCode] ||
-          "PrimeShield Plan";
+        const planName = data.planName || planNames[registrationCode] || "PrimeShield Plan";
 
-        const planPrice =
-          data.planPrice !== undefined && data.planPrice !== null
-            ? String(data.planPrice)
-            : planPrices[registrationCode] || "—";
+        const planPrice = data.planPrice !== undefined && data.planPrice !== null
+          ? String(data.planPrice)
+          : planPrices[registrationCode] || "—";
 
         const planDisplay = planPrice && planPrice !== "—"
           ? `${planName} — ${planPrice}`
           : planName;
 
-        /*
-          ACCOUNT CREATED DATE
-        */
         const createdDate = formatDate(data.createdAt);
 
         /*
-          CONSERVATIVE COVERAGE STATUS
+          Conservative coverage display:
           Account age alone does not activate contractual coverage.
-          A record must explicitly indicate active status and contain a verified payment flag.
         */
         const rawCoverageStatus = String(
           data.coverageStatus || data.subscriptionStatus || data.status || ""
@@ -1447,7 +1069,7 @@
           data.paymentStatus === "paid";
 
         const explicitlyActive =
-          ["active", "approved", "in_force"].includes(rawCoverageStatus) &&
+          ["active","approved","in_force"].includes(rawCoverageStatus) &&
           paymentVerified;
 
         const coverageText = explicitlyActive
@@ -1457,39 +1079,34 @@
             : rawCoverageStatus.includes("expir")
               ? "Expired"
               : "Pending verification";
-        const statusType = explicitlyActive ? "active" : "pending";
 
-        /*
-          DISPLAY ACCOUNT INFORMATION
-        */
+        const statusType = explicitlyActive
+          ? "active"
+          : ["cancelled","expired"].includes(coverageText.toLowerCase())
+            ? "inactive"
+            : "pending";
+
         document.getElementById("homePlan").textContent = planDisplay;
-        document.getElementById("homeCode").textContent =
-          registrationCode || "—";
+        document.getElementById("homeCode").textContent = registrationCode || "—";
 
-        setStatus(
-          document.getElementById("coverageStatus"),
-          coverageText,
-          statusType
-        );
+        setStatus(document.getElementById("coverageStatus"), coverageText, statusType);
 
         document.getElementById("planName").textContent = planName;
         document.getElementById("planPrice").textContent = planPrice;
-        document.getElementById("planCode").textContent =
-          registrationCode || "—";
+        document.getElementById("planCode").textContent = registrationCode || "—";
         document.getElementById("createdDate").textContent = createdDate;
         document.getElementById("planStatus").textContent = coverageText;
 
-        document.getElementById("settingsCode").textContent =
-          registrationCode || "—";
-        document.getElementById("settingsStatus").textContent =
-          coverageText;
+        document.getElementById("settingsCode").textContent = registrationCode || "—";
+        document.getElementById("settingsStatus").textContent = coverageText;
 
         const showField = (id, value) => {
           const element = document.getElementById(id);
           if (element) {
-            element.textContent = value !== undefined && value !== null && String(value).trim()
-              ? String(value)
-              : "Not provided";
+            element.textContent =
+              value !== undefined && value !== null && String(value).trim()
+                ? String(value)
+                : "Not provided";
           }
         };
 
@@ -1499,10 +1116,15 @@
         showField("vehicleVin", data.vin || data.vehicleVin);
         showField("vehicleMileage", data.mileage || data.vehicleMileage);
         showField("customerPaymentPlanPrice", planPrice);
+
         showField(
           "customerPaymentStatus",
-          paymentVerified ? "Marked verified in customer record" : "Not verified in customer record"
+          paymentVerified
+            ? "Marked verified in customer record"
+            : "Not verified in customer record"
         );
+
+        setClaimFormVehicleDefaults(data);
 
         hideLoading();
 
@@ -1510,8 +1132,7 @@
         console.error("Error loading account:", error);
         hideLoading();
 
-        document.getElementById("homePlan").textContent =
-          "Unable to load plan";
+        document.getElementById("homePlan").textContent = "Unable to load plan";
 
         setStatus(
           document.getElementById("coverageStatus"),
@@ -1519,14 +1140,10 @@
           "inactive"
         );
 
-        document.getElementById("planStatus").textContent =
-          "Unable to load account status";
-
-        document.getElementById("settingsStatus").textContent =
-          "Unable to load account status";
+        document.getElementById("planStatus").textContent = "Unable to load account status";
+        document.getElementById("settingsStatus").textContent = "Unable to load account status";
       }
     });
   </script>
-
 </body>
 </html>
