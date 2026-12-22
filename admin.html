@@ -1268,7 +1268,9 @@ function openClaimsCenter() {
     toast("Claims: " + error.message);
   });
 }
-
+// Make module functions available to inline HTML click handlers
+window.viewClaim = viewClaim;
+window.openClaimsCenter = openClaimsCenter;
 
 // Claims search and controls
 $("refreshClaims").addEventListener("click", () => {
