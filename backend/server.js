@@ -122,7 +122,7 @@ function serializeValue(value) {
     return value.toISOString();
   }
 
-  // Preserve null and primitive values.
+  // Preserve primitive values.
   if (
     value === null ||
     typeof value === "string" ||
@@ -137,7 +137,7 @@ function serializeValue(value) {
     return value.map(serializeValue);
   }
 
-  // Recursively serialize nested Firestore objects.
+  // Recursively serialize nested objects.
   if (typeof value === "object") {
     return Object.fromEntries(
       Object.entries(value).map(([key, nestedValue]) => [
@@ -157,24 +157,6 @@ function serializeDocument(snapshot) {
     id: snapshot.id,
     ...serializeValue(data)
   };
-}
-
-  for (const [key, value] of Object.entries(data)) {
-    if (value && typeof value.toDate === "function") {
-      result[key] = timestampToISO(value);
-    } else if (
-      value === null ||
-      ["string", "number", "boolean"].includes(typeof value)
-    ) {
-      result[key] = value;
-    } else if (Array.isArray(value)) {
-      result[key] = value;
-    } else {
-      result[key] = null;
-    }
-  }
-
-  return result;
 }
 
 async function getCollectionDocuments(collectionName, limit = 5000) {
