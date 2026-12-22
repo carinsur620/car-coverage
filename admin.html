@@ -995,14 +995,44 @@ function claimDate(value) {
 
 
 // Support different claim field names
+// Read claim fields from both the top level and nested vehicle object.
 function claimValue(claim, ...keys) {
+
+  const vehicleFieldMap = {
+    vehicleYear: "year",
+    vehicleMake: "make",
+    vehicleModel: "model",
+    vin: "vin",
+    mileage: "mileage"
+  };
 
   for (const key of keys) {
 
-    const value = claim?.[key];
+    // First check the top-level claim field.
+    const directValue = claim?.[key];
 
-    if (value !== undefined && value !== null && value !== "") {
-      return value;
+    if (
+      directValue !== undefined &&
+      directValue !== null &&
+      directValue !== ""
+    ) {
+      return directValue;
+    }
+
+    // Then check the nested vehicle object.
+    const nestedKey = vehicleFieldMap[key];
+
+    if (nestedKey) {
+
+      const nestedValue = claim?.vehicle?.[nestedKey];
+
+      if (
+        nestedValue !== undefined &&
+        nestedValue !== null &&
+        nestedValue !== ""
+      ) {
+        return nestedValue;
+      }
     }
   }
 
