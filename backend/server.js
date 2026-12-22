@@ -218,7 +218,6 @@ app.get(
   "/api/paypal/test-connection",
   ...adminOnly,
   async (req, res) => {
-    
     try {
       const result = await testPayPalConnection();
       return res.json(result);
@@ -272,6 +271,7 @@ app.post(
     }
   }
 );
+
 // -----------------------------------------------------------------------------
 // ADMIN OVERVIEW
 // -----------------------------------------------------------------------------
@@ -357,6 +357,11 @@ app.get(
         (transaction) => safeNumber(transaction.amount) !== null
       ).length;
 
+      const claimsCountSnapshot = await db
+        .collection("claims")
+        .count()
+        .get();
+
       return res.json({
         success: true,
         generatedAt: new Date().toISOString(),
@@ -395,11 +400,11 @@ app.get(
                 code.approvalStatus !== "rejected"
             ).length
           },
-         claims: {
-  available: true,
-  total: await db.collection("claims").count().then(result => result.data().count),
-  message: "Claims database is connected."
-}
+          claims: {
+            available: true,
+            total: claimsCountSnapshot.data().count,
+            message: "Claims database is connected."
+          }
         }
       });
     } catch (error) {
@@ -1927,12 +1932,14 @@ app.post(
         60
       );
 
+      // VIN IS OPTIONAL.
       const vin = cleanClaimText(
         req.body?.vin,
         30
       ).toUpperCase();
 
-      const mileage = safeNumber(req.body?.mileage);
+      const mileageInput = req.body?.mileage;
+      const mileage = safeNumber(mileageInput);
 
       const issueDescription = cleanClaimText(
         req.body?.issueDescription,
@@ -1949,15 +1956,20 @@ app.post(
         40
       );
 
+      // Validate required fields. VIN is deliberately excluded.
       if (
         !incidentDate ||
         !vehicleYear ||
         !vehicleMake ||
         !vehicleModel ||
-        !vin ||
+        mileageInput === undefined ||
+        mileageInput === null ||
+        String(mileageInput).trim() === "" ||
         mileage === null ||
         mileage < 0 ||
-        !issueDescription
+        mileage > 2000000 ||
+        !contactPhone ||
+        issueDescription.length < 20
       ) {
         return res.status(400).json({
           success: false,
@@ -1965,6 +1977,33 @@ app.post(
         });
       }
 
+      // Validate vehicle year.
+      const numericYear = Number(vehicleYear);
+      const currentYear = new Date().getFullYear();
+
+      if (
+        !Number.isInteger(numericYear) ||
+        numericYear < 1900 ||
+        numericYear > currentYear + 1
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide a valid vehicle year."
+        });
+      }
+
+      // Validate VIN only when the customer provides one.
+      if (
+        vin &&
+        !/^[A-HJ-NPR-Z0-9]{11,17}$/.test(vin)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please enter a valid VIN or leave the VIN field blank."
+        });
+      }
+
+      // Validate incident date format.
       if (!/^\d{4}-\d{2}-\d{2}$/.test(incidentDate)) {
         return res.status(400).json({
           success: false,
@@ -1972,7 +2011,9 @@ app.post(
         });
       }
 
-      const parsedDate = new Date(`${incidentDate}T00:00:00.000Z`);
+      const parsedDate = new Date(
+        `${incidentDate}T00:00:00.000Z`
+      );
 
       if (
         Number.isNaN(parsedDate.getTime()) ||
@@ -1984,32 +2025,40 @@ app.post(
         });
       }
 
-      if (parsedDate.getTime() > Date.now()) {
+      // Compare date-only values to prevent future incident dates.
+      const today = new Date().toISOString().slice(0, 10);
+
+      if (incidentDate > today) {
         return res.status(400).json({
           success: false,
           message: "The incident date cannot be in the future."
         });
       }
 
+      // Create claim record.
       const claimRef = db.collection("claims").doc();
 
       await claimRef.set({
         claimId: claimRef.id,
+
         customerUid: uid,
         customerEmail: req.customer.email || user.email || null,
 
         vehicle: {
-          year: vehicleYear,
+          year: numericYear,
           make: vehicleMake,
           model: vehicleModel,
-          vin,
+
+          // Store null when the customer leaves VIN blank.
+          vin: vin || null,
+
           mileage
         },
 
         incidentDate,
         issueDescription,
         repairShop: repairShop || null,
-        contactPhone: contactPhone || null,
+        contactPhone,
 
         status: "pending",
         adminNotes: null,
@@ -2026,6 +2075,7 @@ app.post(
         claimId: claimRef.id,
         status: "pending"
       });
+
     } catch (error) {
       console.error("Claim submission error:", error.message);
 
@@ -2061,6 +2111,7 @@ app.get(
         total: claims.length,
         claims
       });
+
     } catch (error) {
       console.error("Customer claims error:", error.message);
 
@@ -2095,6 +2146,7 @@ app.get(
         total: claims.length,
         claims
       });
+
     } catch (error) {
       console.error("Admin claims error:", error.message);
 
