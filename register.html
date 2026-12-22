@@ -435,6 +435,32 @@
 
       <form id="registerForm">
 
+        <!-- FIRST NAME -->
+        <div class="form-group">
+          <label for="firstName">First Name</label>
+          <input
+            type="text"
+            id="firstName"
+            placeholder="Enter your first name"
+            autocomplete="given-name"
+            maxlength="60"
+            required
+          >
+        </div>
+
+        <!-- LAST NAME -->
+        <div class="form-group">
+          <label for="lastName">Last Name</label>
+          <input
+            type="text"
+            id="lastName"
+            placeholder="Enter your last name"
+            autocomplete="family-name"
+            maxlength="60"
+            required
+          >
+        </div>
+
         <div class="form-group">
           <label for="email">Email Address</label>
           <input
@@ -544,7 +570,8 @@
 
     import {
       getAuth,
-      createUserWithEmailAndPassword
+      createUserWithEmailAndPassword,
+      updateProfile
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
@@ -574,6 +601,12 @@
 
     const errorMessage =
       document.getElementById("errorMessage");
+
+    const firstNameInput =
+      document.getElementById("firstName");
+
+    const lastNameInput =
+      document.getElementById("lastName");
 
     // Read registration code from URL if provided.
 
@@ -615,8 +648,14 @@
 
       errorMessage.style.display = "none";
 
+      const firstName =
+        firstNameInput.value.trim().replace(/\s+/g, " ");
+
+      const lastName =
+        lastNameInput.value.trim().replace(/\s+/g, " ");
+
       const email =
-        document.getElementById("email").value.trim();
+        document.getElementById("email").value.trim().toLowerCase();
 
       const password =
         document.getElementById("password").value;
@@ -626,6 +665,16 @@
 
       const registrationCode =
         registrationInput.value.trim().toUpperCase();
+
+      if (!firstName || !lastName) {
+        showError("Please enter your first and last name.");
+        return;
+      }
+
+      if (firstName.length > 60 || lastName.length > 60) {
+        showError("Your first and last names must be 60 characters or fewer.");
+        return;
+      }
 
       if (password !== confirmPassword) {
         showError("Passwords do not match.");
@@ -676,11 +725,24 @@
 
         const user = userCredential.user;
 
-        // STEP 3: Send the authenticated request to the backend.
+        // STEP 3: Save the customer's full name in Firebase Authentication.
+
+        const displayName =
+          `${firstName} ${lastName}`.trim();
+
+        registerButton.textContent = "SAVING YOUR PROFILE...";
+
+        await updateProfile(user, {
+          displayName
+        });
+
+        // STEP 4: Get a fresh authenticated token.
+
+        const idToken = await user.getIdToken(true);
+
+        // STEP 5: Register the customer in the PrimeShield backend.
 
         registerButton.textContent = "SETTING UP YOUR ACCOUNT...";
-
-        const idToken = await user.getIdToken();
 
         const registrationResponse = await fetch(
           `${BACKEND_URL}/api/register`,
@@ -691,14 +753,17 @@
               "Authorization": `Bearer ${idToken}`
             },
             body: JSON.stringify({
-              registrationCode
+              registrationCode,
+              firstName,
+              lastName,
+              displayName
             })
           }
         );
 
         await readResponse(registrationResponse);
 
-        // STEP 4: Registration completed.
+        // STEP 6: Registration completed.
 
         registerButton.textContent = "ACCOUNT CREATED!";
 
@@ -726,7 +791,8 @@
 
         if (accountCreated) {
           message =
-            "Your login account was created, but your customer profile setup did not finish. Please contact support before trying to register again.";
+            "Your login account was created, but your customer profile setup did not finish. Your account may already exist. Please contact support before trying to register again. Error: " +
+            (error.message || "Unknown error.");
         }
 
         showError(message);

@@ -158,7 +158,31 @@ function serializeDocument(snapshot) {
     ...serializeValue(data)
   };
 }
+async function getCustomerName(uid, userData = {}) {
+  let displayName = "";
 
+  if (uid) {
+    try {
+      const authUser = await firebaseAuth.getUser(uid);
+      displayName = String(authUser.displayName || "").trim();
+    } catch (error) {
+      console.warn(
+        "Unable to retrieve customer Auth profile:",
+        uid,
+        error.message
+      );
+    }
+  }
+
+  if (!displayName) {
+    displayName = String(
+      userData.displayName ||
+      `${userData.firstName || ""} ${userData.lastName || ""}`
+    ).trim();
+  }
+
+  return displayName || null;
+}
 async function getCollectionDocuments(collectionName, limit = 5000) {
   const snapshot = await db
     .collection(collectionName)
@@ -1152,6 +1176,18 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
       });
     }
 
+    // Get the verified Firebase Authentication profile.
+    const authUser = await firebaseAuth.getUser(uid);
+
+    const displayName = String(
+      authUser.displayName || ""
+    ).trim();
+
+    const nameParts = displayName.split(/\s+/).filter(Boolean);
+
+    const firstName = nameParts.shift() || "";
+    const lastName = nameParts.join(" ");
+
     const codeRef = db.collection("registrationCodes").doc(code);
     const userRef = db.collection("users").doc(uid);
 
@@ -1237,6 +1273,11 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
 
       transaction.set(userRef, {
         email,
+
+        firstName: firstName || null,
+        lastName: lastName || null,
+        displayName: displayName || null,
+
         planCode: codeData.planCode,
         planName: codeData.planName,
         planPrice: codeData.planPrice,
@@ -1266,6 +1307,7 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
       message: "Customer account registered successfully.",
       planName: result.planName
     });
+
   } catch (error) {
     console.error("Customer registration error:", error.message);
 
@@ -2078,55 +2120,47 @@ if (failedChecks.length > 0) {
         });
       }
 
-      // Create claim record.
-      const claimRef = db.collection("claims").doc();
+     // Retrieve the customer's name.
+const customerName = await getCustomerName(uid, user);
 
-      await claimRef.set({
-        claimId: claimRef.id,
+// Create claim record.
+const claimRef = db.collection("claims").doc();
 
-        customerUid: uid,
-        customerEmail: req.customer.email || user.email || null,
+await claimRef.set({
+  claimId: claimRef.id,
 
-        vehicle: {
-          year: vehicleYear,
-          make: vehicleMake,
-          model: vehicleModel,
+  customerUid: uid,
+  customerName,
+  customerEmail: req.customer.email || user.email || null,
 
-          // Store null when VIN was not provided.
-          vin: vin || null,
+  vehicle: {
+    year: vehicleYear,
+    make: vehicleMake,
+    model: vehicleModel,
+    vin: vin || null,
+    mileage
+  },
 
-          mileage
-        },
+  incidentDate,
+  issueDescription,
+  repairShop: repairShop || null,
+  contactPhone,
 
-        incidentDate,
-        issueDescription,
-        repairShop: repairShop || null,
-        contactPhone,
+  status: "pending",
+  adminNotes: null,
 
-        status: "pending",
-        adminNotes: null,
-
-        createdAt: FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp()
-      });
-
-      console.log(
-        "New PrimeShield claim submitted:",
-        claimRef.id
-      );
-
+  createdAt: FieldValue.serverTimestamp(),
+  updatedAt: FieldValue.serverTimestamp()
+});
       return res.status(201).json({
         success: true,
         message: "Your claim has been submitted successfully.",
-        claimId: claimRef.id,
-        status: "pending"
+        referenceNumber: claimRef.id,
+        claimId: claimRef.id
       });
 
     } catch (error) {
-      console.error(
-        "Claim submission error:",
-        error.message
-      );
+      console.error("Claim submission error:", error.message);
 
       return res.status(500).json({
         success: false,
@@ -2135,7 +2169,6 @@ if (failedChecks.length > 0) {
     }
   }
 );
-
 // CUSTOMER: VIEW THEIR OWN CLAIMS
 app.get(
   "/api/claims/my",
@@ -2176,6 +2209,7 @@ app.get(
 );
 
 // ADMIN: VIEW ALL CLAIMS
+// ADMIN: VIEW ALL CLAIMS
 app.get(
   "/api/admin/claims",
   ...adminOnly,
@@ -2185,13 +2219,35 @@ app.get(
         .collection("claims")
         .get();
 
-      const claims = snapshot.docs
-        .map(serializeDocument)
-        .sort((a, b) =>
-          String(b.createdAt || "").localeCompare(
-            String(a.createdAt || "")
-          )
-        );
+      const claims = await Promise.all(
+        snapshot.docs.map(async (doc) => {
+          const claim = serializeDocument(doc);
+
+          if (!claim.customerName && claim.customerUid) {
+            const userSnapshot = await db
+              .collection("users")
+              .doc(claim.customerUid)
+              .get();
+
+            const userData = userSnapshot.exists
+              ? userSnapshot.data()
+              : {};
+
+            claim.customerName = await getCustomerName(
+              claim.customerUid,
+              userData
+            );
+          }
+
+          return claim;
+        })
+      );
+
+      claims.sort((a, b) =>
+        String(b.createdAt || "").localeCompare(
+          String(a.createdAt || "")
+        )
+      );
 
       return res.json({
         success: true,
