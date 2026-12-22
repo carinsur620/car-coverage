@@ -111,9 +111,53 @@ function timestampToISO(value) {
   return null;
 }
 
+function serializeValue(value) {
+  // Convert Firestore timestamps into ISO strings.
+  if (value && typeof value.toDate === "function") {
+    return value.toDate().toISOString();
+  }
+
+  // Convert JavaScript dates.
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  // Preserve null and primitive values.
+  if (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
+    return value;
+  }
+
+  // Recursively serialize arrays.
+  if (Array.isArray(value)) {
+    return value.map(serializeValue);
+  }
+
+  // Recursively serialize nested Firestore objects.
+  if (typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, nestedValue]) => [
+        key,
+        serializeValue(nestedValue)
+      ])
+    );
+  }
+
+  return null;
+}
+
 function serializeDocument(snapshot) {
   const data = snapshot.data() || {};
-  const result = { id: snapshot.id };
+
+  return {
+    id: snapshot.id,
+    ...serializeValue(data)
+  };
+}
 
   for (const [key, value] of Object.entries(data)) {
     if (value && typeof value.toDate === "function") {
