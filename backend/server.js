@@ -1923,10 +1923,9 @@ app.post(
         20
       );
 
-      const vehicleYear = cleanClaimText(
-        req.body?.vehicleYear,
-        10
-      );
+     const vehicleYear = String(
+  req.body?.vehicleYear ?? ""
+).trim();
 
       const vehicleMake = cleanClaimText(
         req.body?.vehicleMake,
