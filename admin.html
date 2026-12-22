@@ -74,6 +74,56 @@ td{color:#e2e3e6}
 .activity-item small{display:block;color:var(--muted);margin-top:6px}
 .toast{position:fixed;right:22px;bottom:22px;background:#20252c;border:1px solid var(--line);padding:13px 18px;border-radius:8px;font-size:12px;z-index:50;display:none;max-width:360px}
 .loading{color:var(--muted);font-size:12px;padding:20px 0}
+/* CLAIMS CENTER */
+.claim-summary{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:16px;
+}
+.claim-summary .metric{min-width:0}
+.claim-toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
+}
+.claim-toolbar input,
+.claim-toolbar select{
+  background:#0b0d11;
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:7px;
+  padding:11px 12px;
+}
+.claim-toolbar input{flex:1;min-width:220px}
+.claim-details-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.claim-detail{
+  background:#0b0d11;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:13px;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.claim-detail small{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-bottom:7px;
+}
+.claim-detail strong{
+  font-size:12px;
+  font-weight:600;
+}
+@media(max-width:700px){
+  .claim-summary{grid-template-columns:1fr}
+  .claim-details-grid{grid-template-columns:1fr}
+}
 .mobile-menu{display:none}
 #loginError{max-width:500px;margin:80px auto;padding:25px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 #loginError h2{color:var(--gold2)}
@@ -182,7 +232,7 @@ td{color:#e2e3e6}
       <h3>Claims Center</h3>
       <div class="notice">Claims are not yet connected to the PrimeShield database.</div>
       <p>Customer claims currently use the existing external claims form. Claim totals and statuses will appear here after claims integration is implemented.</p>
-      <button class="btn" onclick="showPage('claims')">Open Claims Center</button>
+      <button class="btn" onclick="openClaimsCenter()">Open Claims Center</button>
     </div>
   </div>
 </section>
@@ -222,16 +272,108 @@ td{color:#e2e3e6}
 </section>
 
 <!-- CLAIMS -->
+<!-- CLAIMS -->
 <section class="page" id="page-claims">
-  <div class="section-heading"><div><h2>Claims Management</h2><p>Claims submitted by PrimeShield customers.</p></div></div>
-  <div class="notice">Claims integration is not yet implemented. The existing customer dashboard uses an external Jotform form, and its submissions are not currently synchronized with this admin dashboard.</div>
-  <div class="panel">
-    <h3>Claims database connection</h3>
-    <p>To make this section operational, we need to connect the claims submission form to a protected backend endpoint and store each claim with its customer, submission date, status, documents and administrator notes.</p>
-    <span class="status pending">Integration pending</span>
-  </div>
-</section>
 
+  <div class="section-heading">
+    <div>
+      <h2>Claims Management</h2>
+      <p>Review and monitor claims submitted by PrimeShield customers.</p>
+    </div>
+    <button class="btn gold" id="refreshClaims">↻ Refresh Claims</button>
+  </div>
+
+  <div class="notice info" id="claimsMessage">
+    Claims Center is ready. Open this section to retrieve customer submissions.
+  </div>
+
+  <div class="claim-summary">
+    <div class="metric">
+      <div class="label">TOTAL CLAIMS</div>
+      <div class="value" id="claimsTotal">—</div>
+      <div class="note">All submitted claims</div>
+    </div>
+
+    <div class="metric">
+      <div class="label">PENDING CLAIMS</div>
+      <div class="value" id="claimsPending">—</div>
+      <div class="note">Awaiting review</div>
+    </div>
+
+    <div class="metric">
+      <div class="label">REVIEWED CLAIMS</div>
+      <div class="value" id="claimsReviewed">—</div>
+      <div class="note">No longer pending</div>
+    </div>
+  </div>
+
+  <div class="panel">
+
+    <h3>Customer Claim Records</h3>
+
+    <div class="claim-toolbar">
+      <input
+        type="text"
+        id="claimSearch"
+        placeholder="Search reference, customer, email or vehicle..."
+      >
+
+      <select id="claimStatusFilter">
+        <option value="">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="reviewed">Reviewed</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>REFERENCE</th>
+            <th>CUSTOMER</th>
+            <th>VEHICLE</th>
+            <th>INCIDENT DATE</th>
+            <th>SUBMITTED</th>
+            <th>STATUS</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+
+        <tbody id="claimsTable">
+          <tr>
+            <td colspan="7" class="empty">
+              Open Claims Center to load claims.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:14px;color:var(--muted);font-size:11px">
+      <span id="claimsCount">No claims loaded</span>
+    </div>
+
+  </div>
+
+  <div class="panel" id="claimDetails" style="margin-top:16px;display:none">
+
+    <div class="section-heading">
+      <div>
+        <h2>Claim Details</h2>
+        <p>Customer-submitted claim information.</p>
+      </div>
+
+      <button class="btn" id="closeClaimDetails">Close</button>
+    </div>
+
+    <div id="claimDetailsContent"></div>
+
+  </div>
+
+</section>
 <!-- FINANCE -->
 <section class="page" id="page-finance">
   <div class="section-heading">
@@ -450,6 +592,12 @@ const BACKEND_URL = "https://primeshield-backend-mupe.onrender.com";
 let currentUser = null;
 let currentToken = null;
 let customerOffset = 0;
+// -----------------------------------------------------------------------------
+// CLAIMS CENTER STATE
+// -----------------------------------------------------------------------------
+
+let claimsCache = [];
+let claimsLoaded = false;
 const pageSize = 25;
 let customerTotalLoaded = 0;
 
@@ -753,6 +901,399 @@ async function loadOverview() {
   return data;
 }
 
+// -----------------------------------------------------------------------------
+// CLAIMS CENTER
+// -----------------------------------------------------------------------------
+
+async function loadClaims() {
+
+  const table = $("claimsTable");
+  const message = $("claimsMessage");
+
+  table.innerHTML = `
+    <tr>
+      <td colspan="7" class="empty">Loading customer claims...</td>
+    </tr>
+  `;
+
+  message.textContent = "Connecting to the claims database...";
+  message.className = "notice info";
+
+  try {
+
+    // Authenticated administrator request
+    const response = await api("/api/admin/claims");
+
+    if (response.success === false) {
+      throw new Error(response.message || "Unable to retrieve claims.");
+    }
+
+    // Support the response wrappers used by the backend
+    const data = response.data || response;
+
+    const claims =
+      response.claims ||
+      data.claims ||
+      (Array.isArray(data) ? data : null);
+
+    if (!Array.isArray(claims)) {
+      throw new Error("The claims endpoint did not return a claims array.");
+    }
+
+    claimsCache = claims;
+    claimsLoaded = true;
+
+    renderClaims();
+
+    message.textContent =
+      claims.length === 0
+        ? "The claims database is connected, but no claims have been submitted yet."
+        : "Claims successfully retrieved from the PrimeShield database.";
+
+    message.className = "notice info";
+
+  } catch (error) {
+
+    claimsLoaded = false;
+
+    table.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty">
+          Could not load claims: ${escapeHTML(error.message)}
+        </td>
+      </tr>
+    `;
+
+    message.textContent = "Claims loading failed: " + error.message;
+    message.className = "notice";
+
+    throw error;
+  }
+}
+
+
+// Safely format claim dates
+function claimDate(value) {
+
+  if (!value) return "—";
+
+  // Support Firestore Timestamp objects
+  if (typeof value === "object" && value.seconds) {
+    value = value.seconds * 1000;
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  });
+}
+
+
+// Support different claim field names
+function claimValue(claim, ...keys) {
+
+  for (const key of keys) {
+
+    const value = claim?.[key];
+
+    if (value !== undefined && value !== null && value !== "") {
+      return value;
+    }
+  }
+
+  return "";
+}
+
+
+// Render claims table and summary
+function renderClaims() {
+
+  const search = $("claimSearch").value.trim().toLowerCase();
+  const statusFilter = $("claimStatusFilter").value.toLowerCase();
+
+  const pendingCount = claimsCache.filter(claim => {
+
+    const status = String(claimValue(claim, "status") || "pending")
+      .toLowerCase();
+
+    return ["pending", "waiting", "submitted", "under_review"].includes(status);
+
+  }).length;
+
+  setText("claimsTotal", claimsCache.length);
+  setText("claimsPending", pendingCount);
+  setText("claimsReviewed", claimsCache.length - pendingCount);
+
+  const filtered = claimsCache.filter(claim => {
+
+    const reference = String(
+      claimValue(claim, "referenceNumber", "claimReference", "reference", "claimId", "id")
+    ).toLowerCase();
+
+    const customer = String(
+      claimValue(claim, "customerName", "name", "fullName")
+    ).toLowerCase();
+
+    const email = String(
+      claimValue(claim, "customerEmail", "email")
+    ).toLowerCase();
+
+    const vehicle = [
+      claimValue(claim, "vehicleYear"),
+      claimValue(claim, "vehicleMake"),
+      claimValue(claim, "vehicleModel")
+    ].join(" ").toLowerCase();
+
+    const status = String(
+      claimValue(claim, "status") || "pending"
+    ).toLowerCase();
+
+    const matchesSearch =
+      !search ||
+      reference.includes(search) ||
+      customer.includes(search) ||
+      email.includes(search) ||
+      vehicle.includes(search);
+
+    const matchesStatus =
+      !statusFilter ||
+      status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  const table = $("claimsTable");
+
+  if (filtered.length === 0) {
+
+    table.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty">
+          ${
+            claimsCache.length === 0
+              ? "No customer claims have been submitted yet."
+              : "No claims match your search."
+          }
+        </td>
+      </tr>
+    `;
+
+    setText("claimsCount", "0 matching claims");
+    return;
+  }
+
+  table.innerHTML = filtered.map((claim, index) => {
+
+    const reference = claimValue(
+      claim,
+      "referenceNumber",
+      "claimReference",
+      "reference",
+      "claimId",
+      "id"
+    ) || "Not assigned";
+
+    const customer = claimValue(
+      claim,
+      "customerName",
+      "name",
+      "fullName",
+      "customerEmail",
+      "email"
+    ) || "Customer";
+
+    const year = claimValue(claim, "vehicleYear");
+    const make = claimValue(claim, "vehicleMake");
+    const model = claimValue(claim, "vehicleModel");
+
+    const vehicle = [year, make, model].filter(Boolean).join(" ") || "—";
+
+    const incident = claimDate(
+      claimValue(claim, "incidentDate")
+    );
+
+    const submitted = claimDate(
+      claimValue(claim, "createdAt", "submittedAt", "submissionDate", "timestamp")
+    );
+
+    const status = String(
+      claimValue(claim, "status") || "pending"
+    );
+
+    const originalIndex = claimsCache.indexOf(claim);
+
+    return `
+      <tr>
+        <td>${escapeHTML(reference)}</td>
+        <td>${escapeHTML(customer)}</td>
+        <td>${escapeHTML(vehicle)}</td>
+        <td>${escapeHTML(incident)}</td>
+        <td>${escapeHTML(submitted)}</td>
+        <td>
+          <span class="status ${statusClass(status)}">
+            ${escapeHTML(status)}
+          </span>
+        </td>
+        <td>
+          <button
+            class="btn"
+            onclick="viewClaim(${originalIndex})"
+          >
+            View
+          </button>
+        </td>
+      </tr>
+    `;
+
+  }).join("");
+
+  setText(
+    "claimsCount",
+    `${filtered.length} of ${claimsCache.length} claims`
+  );
+}
+
+
+// Display individual claim information
+function viewClaim(index) {
+
+  const claim = claimsCache[index];
+
+  if (!claim) return;
+
+  const details = $("claimDetails");
+  const content = $("claimDetailsContent");
+
+  const fields = [
+
+    ["Reference Number",
+      claimValue(claim, "referenceNumber", "claimReference", "reference", "claimId", "id")],
+
+    ["Customer Name",
+      claimValue(claim, "customerName", "name", "fullName")],
+
+    ["Customer Email",
+      claimValue(claim, "customerEmail", "email")],
+
+    ["Contact Phone",
+      claimValue(claim, "contactPhone", "phone")],
+
+    ["Vehicle Year",
+      claimValue(claim, "vehicleYear")],
+
+    ["Vehicle Make",
+      claimValue(claim, "vehicleMake")],
+
+    ["Vehicle Model",
+      claimValue(claim, "vehicleModel")],
+
+    ["VIN",
+      claimValue(claim, "vin")],
+
+    ["Mileage",
+      claimValue(claim, "mileage")],
+
+    ["Incident Date",
+      claimDate(claimValue(claim, "incidentDate"))],
+
+    ["Repair Shop",
+      claimValue(claim, "repairShop")],
+
+    ["Submitted",
+      claimDate(claimValue(claim, "createdAt", "submittedAt", "submissionDate", "timestamp"))],
+
+    ["Status",
+      claimValue(claim, "status") || "pending"]
+
+  ];
+
+  const description = claimValue(
+    claim,
+    "issueDescription",
+    "description",
+    "problemDescription"
+  );
+
+  const adminNotes = claimValue(
+    claim,
+    "adminNotes",
+    "administratorNotes"
+  );
+
+  content.innerHTML = `
+
+    <div class="claim-details-grid">
+
+      ${fields.map(([label, value]) => `
+        <div class="claim-detail">
+          <small>${escapeHTML(label)}</small>
+          <strong>${escapeHTML(value || "—")}</strong>
+        </div>
+      `).join("")}
+
+    </div>
+
+    <div class="claim-detail" style="margin-top:12px">
+      <small>Issue Description</small>
+      <strong>${escapeHTML(description || "No description provided.")}</strong>
+    </div>
+
+    <div class="claim-detail" style="margin-top:12px">
+      <small>Administrator Notes</small>
+      <strong>${escapeHTML(adminNotes || "No administrator notes.")}</strong>
+    </div>
+
+  `;
+
+  details.style.display = "block";
+
+  details.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+
+// Open Claims Center from dashboard shortcuts
+function openClaimsCenter() {
+
+  showPage("claims");
+
+  loadClaims().catch(error => {
+    toast("Claims: " + error.message);
+  });
+}
+
+
+// Claims search and controls
+$("refreshClaims").addEventListener("click", () => {
+  loadClaims().catch(error => toast(error.message));
+});
+
+$("claimSearch").addEventListener("input", () => {
+
+  if (claimsLoaded) {
+    renderClaims();
+  }
+
+});
+
+$("claimStatusFilter").addEventListener("change", () => {
+
+  if (claimsLoaded) {
+    renderClaims();
+  }
+
+});
+
+$("closeClaimDetails").addEventListener("click", () => {
+  $("claimDetails").style.display = "none";
+});
 // -----------------------------------------------------------------------------
 // CUSTOMER DIRECTORY
 // -----------------------------------------------------------------------------
@@ -1520,7 +2061,7 @@ document.querySelectorAll(".nav").forEach(button => {
       if (page === "approvals") await loadApprovals();
       if (page === "plans") await loadCodes();
       if (page === "activity") await loadActivity();
-
+      if (page === "claims") await loadClaims();
     } catch (error) {
       toast(error.message);
     }
