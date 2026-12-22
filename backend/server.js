@@ -395,10 +395,11 @@ app.get(
                 code.approvalStatus !== "rejected"
             ).length
           },
-          claims: {
-            available: false,
-            message: "Claims database has not been integrated."
-          }
+         claims: {
+  available: true,
+  total: await db.collection("claims").count().then(result => result.data().count),
+  message: "Claims database is connected."
+}
         }
       });
     } catch (error) {
@@ -1869,6 +1870,241 @@ app.post("/api/paypal/webhook", async (req, res) => {
     });
   }
 });
+
+// -----------------------------------------------------------------------------
+// PRIME SHIELD CLAIMS CENTER
+// -----------------------------------------------------------------------------
+
+function cleanClaimText(value, maxLength = 1000) {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, maxLength);
+}
+
+// CUSTOMER: SUBMIT A CLAIM
+app.post(
+  "/api/claims",
+  authenticateCustomer,
+  async (req, res) => {
+    try {
+      const uid = req.customer.uid;
+
+      const userRef = db.collection("users").doc(uid);
+      const userSnapshot = await userRef.get();
+
+      if (!userSnapshot.exists) {
+        return res.status(404).json({
+          success: false,
+          message: "Customer profile not found."
+        });
+      }
+
+      const user = userSnapshot.data();
+
+      if (user.blocked === true) {
+        return res.status(403).json({
+          success: false,
+          message: "This account has been restricted."
+        });
+      }
+
+      const incidentDate = cleanClaimText(
+        req.body?.incidentDate,
+        20
+      );
+
+      const vehicleYear = cleanClaimText(
+        req.body?.vehicleYear,
+        10
+      );
+
+      const vehicleMake = cleanClaimText(
+        req.body?.vehicleMake,
+        60
+      );
+
+      const vehicleModel = cleanClaimText(
+        req.body?.vehicleModel,
+        60
+      );
+
+      const vin = cleanClaimText(
+        req.body?.vin,
+        30
+      ).toUpperCase();
+
+      const mileage = safeNumber(req.body?.mileage);
+
+      const issueDescription = cleanClaimText(
+        req.body?.issueDescription,
+        5000
+      );
+
+      const repairShop = cleanClaimText(
+        req.body?.repairShop,
+        150
+      );
+
+      const contactPhone = cleanClaimText(
+        req.body?.contactPhone,
+        40
+      );
+
+      if (
+        !incidentDate ||
+        !vehicleYear ||
+        !vehicleMake ||
+        !vehicleModel ||
+        !vin ||
+        mileage === null ||
+        mileage < 0 ||
+        !issueDescription
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please complete all required claim information."
+        });
+      }
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(incidentDate)) {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide a valid incident date."
+        });
+      }
+
+      const parsedDate = new Date(`${incidentDate}T00:00:00.000Z`);
+
+      if (
+        Number.isNaN(parsedDate.getTime()) ||
+        parsedDate.toISOString().slice(0, 10) !== incidentDate
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide a valid incident date."
+        });
+      }
+
+      if (parsedDate.getTime() > Date.now()) {
+        return res.status(400).json({
+          success: false,
+          message: "The incident date cannot be in the future."
+        });
+      }
+
+      const claimRef = db.collection("claims").doc();
+
+      await claimRef.set({
+        claimId: claimRef.id,
+        customerUid: uid,
+        customerEmail: req.customer.email || user.email || null,
+
+        vehicle: {
+          year: vehicleYear,
+          make: vehicleMake,
+          model: vehicleModel,
+          vin,
+          mileage
+        },
+
+        incidentDate,
+        issueDescription,
+        repairShop: repairShop || null,
+        contactPhone: contactPhone || null,
+
+        status: "pending",
+        adminNotes: null,
+
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
+      });
+
+      console.log("New PrimeShield claim submitted:", claimRef.id);
+
+      return res.status(201).json({
+        success: true,
+        message: "Your claim has been submitted successfully.",
+        claimId: claimRef.id,
+        status: "pending"
+      });
+    } catch (error) {
+      console.error("Claim submission error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to submit your claim. Please try again."
+      });
+    }
+  }
+);
+
+// CUSTOMER: VIEW THEIR OWN CLAIMS
+app.get(
+  "/api/claims/my",
+  authenticateCustomer,
+  async (req, res) => {
+    try {
+      const snapshot = await db
+        .collection("claims")
+        .where("customerUid", "==", req.customer.uid)
+        .get();
+
+      const claims = snapshot.docs
+        .map(serializeDocument)
+        .sort((a, b) =>
+          String(b.createdAt || "").localeCompare(
+            String(a.createdAt || "")
+          )
+        );
+
+      return res.json({
+        success: true,
+        total: claims.length,
+        claims
+      });
+    } catch (error) {
+      console.error("Customer claims error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to retrieve your claims."
+      });
+    }
+  }
+);
+
+// ADMIN: VIEW ALL CLAIMS
+app.get(
+  "/api/admin/claims",
+  ...adminOnly,
+  async (req, res) => {
+    try {
+      const snapshot = await db
+        .collection("claims")
+        .get();
+
+      const claims = snapshot.docs
+        .map(serializeDocument)
+        .sort((a, b) =>
+          String(b.createdAt || "").localeCompare(
+            String(a.createdAt || "")
+          )
+        );
+
+      return res.json({
+        success: true,
+        total: claims.length,
+        claims
+      });
+    } catch (error) {
+      console.error("Admin claims error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load claims."
+      });
+    }
+  }
+);
 
 // -----------------------------------------------------------------------------
 // API FALLBACK
