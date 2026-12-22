@@ -1880,6 +1880,10 @@ app.post("/api/paypal/webhook", async (req, res) => {
 // PRIME SHIELD CLAIMS CENTER
 // -----------------------------------------------------------------------------
 
+// -----------------------------------------------------------------------------
+// PRIME SHIELD CLAIMS CENTER
+// -----------------------------------------------------------------------------
+
 function cleanClaimText(value, maxLength = 1000) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, maxLength);
@@ -1893,6 +1897,7 @@ app.post(
     try {
       const uid = req.customer.uid;
 
+      // Verify the authenticated customer exists.
       const userRef = db.collection("users").doc(uid);
       const userSnapshot = await userRef.get();
 
@@ -1912,6 +1917,7 @@ app.post(
         });
       }
 
+      // Read and sanitize submitted information.
       const incidentDate = cleanClaimText(
         req.body?.incidentDate,
         20
@@ -1932,14 +1938,12 @@ app.post(
         60
       );
 
-      // VIN IS OPTIONAL.
       const vin = cleanClaimText(
         req.body?.vin,
         30
       ).toUpperCase();
 
-      const mileageInput = req.body?.mileage;
-      const mileage = safeNumber(mileageInput);
+      const mileage = safeNumber(req.body?.mileage);
 
       const issueDescription = cleanClaimText(
         req.body?.issueDescription,
@@ -1956,19 +1960,19 @@ app.post(
         40
       );
 
-      // Validate required fields. VIN is deliberately excluded.
+      // Required information.
+      // VIN and repair shop are intentionally optional.
       if (
         !incidentDate ||
         !vehicleYear ||
         !vehicleMake ||
         !vehicleModel ||
-        mileageInput === undefined ||
-        mileageInput === null ||
-        String(mileageInput).trim() === "" ||
         mileage === null ||
+        !Number.isInteger(mileage) ||
         mileage < 0 ||
         mileage > 2000000 ||
         !contactPhone ||
+        !issueDescription ||
         issueDescription.length < 20
       ) {
         return res.status(400).json({
@@ -1978,13 +1982,12 @@ app.post(
       }
 
       // Validate vehicle year.
-      const numericYear = Number(vehicleYear);
-      const currentYear = new Date().getFullYear();
+      const yearNumber = Number(vehicleYear);
 
       if (
-        !Number.isInteger(numericYear) ||
-        numericYear < 1900 ||
-        numericYear > currentYear + 1
+        !Number.isInteger(yearNumber) ||
+        yearNumber < 1900 ||
+        yearNumber > new Date().getFullYear() + 1
       ) {
         return res.status(400).json({
           success: false,
@@ -1999,7 +2002,7 @@ app.post(
       ) {
         return res.status(400).json({
           success: false,
-          message: "Please enter a valid VIN or leave the VIN field blank."
+          message: "Please enter a valid VIN or leave the field blank."
         });
       }
 
@@ -2025,10 +2028,7 @@ app.post(
         });
       }
 
-      // Compare date-only values to prevent future incident dates.
-      const today = new Date().toISOString().slice(0, 10);
-
-      if (incidentDate > today) {
+      if (parsedDate.getTime() > Date.now()) {
         return res.status(400).json({
           success: false,
           message: "The incident date cannot be in the future."
@@ -2045,11 +2045,11 @@ app.post(
         customerEmail: req.customer.email || user.email || null,
 
         vehicle: {
-          year: numericYear,
+          year: vehicleYear,
           make: vehicleMake,
           model: vehicleModel,
 
-          // Store null when the customer leaves VIN blank.
+          // Store null when VIN was not provided.
           vin: vin || null,
 
           mileage
@@ -2067,7 +2067,10 @@ app.post(
         updatedAt: FieldValue.serverTimestamp()
       });
 
-      console.log("New PrimeShield claim submitted:", claimRef.id);
+      console.log(
+        "New PrimeShield claim submitted:",
+        claimRef.id
+      );
 
       return res.status(201).json({
         success: true,
@@ -2077,7 +2080,10 @@ app.post(
       });
 
     } catch (error) {
-      console.error("Claim submission error:", error.message);
+      console.error(
+        "Claim submission error:",
+        error.message
+      );
 
       return res.status(500).json({
         success: false,
@@ -2113,7 +2119,10 @@ app.get(
       });
 
     } catch (error) {
-      console.error("Customer claims error:", error.message);
+      console.error(
+        "Customer claims error:",
+        error.message
+      );
 
       return res.status(500).json({
         success: false,
@@ -2148,7 +2157,10 @@ app.get(
       });
 
     } catch (error) {
-      console.error("Admin claims error:", error.message);
+      console.error(
+        "Admin claims error:",
+        error.message
+      );
 
       return res.status(500).json({
         success: false,
@@ -2157,7 +2169,6 @@ app.get(
     }
   }
 );
-
 // -----------------------------------------------------------------------------
 // API FALLBACK
 // -----------------------------------------------------------------------------
