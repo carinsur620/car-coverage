@@ -1060,7 +1060,7 @@ app.get(
 // REGISTRATION CODE VALIDATION
 // -----------------------------------------------------------------------------
 
-async function checkRegistrationCode(code) {
+async function checkRegistrationCode(code, email = null) {
   const codeRef = db.collection("registrationCodes").doc(code);
   const snapshot = await codeRef.get();
 
@@ -1072,6 +1072,16 @@ async function checkRegistrationCode(code) {
   }
 
   const data = snapshot.data();
+  if (
+  email &&
+  String(data.email || "").trim().toLowerCase() !==
+  String(email).trim().toLowerCase()
+) {
+  return {
+    valid: false,
+    message: "This registration code belongs to a different purchase email address."
+  };
+}
 
   if (data.approvalStatus === "rejected" || data.status === "rejected") {
     return {
@@ -1131,7 +1141,11 @@ app.post("/api/registration/validate", async (req, res) => {
       });
     }
 
-    const result = await checkRegistrationCode(code);
+   const email = String(req.body?.email || "")
+  .trim()
+  .toLowerCase();
+
+const result = await checkRegistrationCode(code, email);
 
     if (!result.valid) {
       return res.status(400).json({
@@ -1212,6 +1226,16 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
       }
 
       const codeData = codeSnapshot.data();
+      if (
+  String(codeData.email || "").trim().toLowerCase() !==
+  String(email || "").trim().toLowerCase()
+) {
+  return {
+    success: false,
+    status: 403,
+    message: "This registration code must be used with the email address from the original purchase."
+  };
+}
 
       if (
         codeData.approvalStatus === "rejected" ||
@@ -1283,7 +1307,8 @@ app.post("/api/register", authenticateCustomer, async (req, res) => {
         planPrice: codeData.planPrice,
         registrationCode: code,
         subscriptionId: codeData.subscriptionId || null,
-        status: "waiting",
+       status: "active",
+subscriptionStatus: codeData.subscriptionStatus || "ACTIVE",
         blocked: false,
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp()
@@ -1438,8 +1463,8 @@ app.post("/api/payments/subscriptions", async (req, res) => {
           brand_name: "PrimeShield",
           user_action: "SUBSCRIBE_NOW",
           shipping_preference: "NO_SHIPPING",
-          return_url: "https://carinsur620.github.io/car-coverage/payment-success.html",
-          cancel_url: "https://carinsur620.github.io/car-coverage/plans.html"
+         return_url: `https://primeshield.international/payment-success.html?checkout=${encodeURIComponent(customId)}`,
+cancel_url: "https://primeshield.international/plans.html"
         }
       },
       customId
@@ -1471,6 +1496,96 @@ app.post("/api/payments/subscriptions", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to create your subscription. Please try again."
+    });
+  }
+});
+
+// -----------------------------------------------------------------------------
+// CUSTOMER PAYMENT CONFIRMATION AND REGISTRATION CODE RETRIEVAL
+// -----------------------------------------------------------------------------
+
+app.get("/api/payments/registration-status", async (req, res) => {
+  try {
+    res.set("Cache-Control", "no-store");
+
+    const checkout = String(req.query.checkout || "").trim();
+
+    // The checkout reference is a randomly generated UUID.
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(checkout)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid checkout reference."
+      });
+    }
+
+    const paymentSnapshot = await db
+      .collection("pendingPayments")
+      .doc(checkout)
+      .get();
+
+    if (!paymentSnapshot.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "Checkout could not be found."
+      });
+    }
+
+    const payment = paymentSnapshot.data();
+
+    if (payment.approvalStatus === "rejected") {
+      return res.json({
+        success: true,
+        status: "rejected",
+        message: "This payment requires assistance from PrimeShield support."
+      });
+    }
+
+    // Never release a code before the verified webhook approves it.
+    if (
+      payment.status !== "paid" ||
+      payment.approvalStatus !== "approved" ||
+      !payment.registrationCode
+    ) {
+      return res.json({
+        success: true,
+        status: "pending",
+        message: "We are verifying your payment. Please wait."
+      });
+    }
+
+    const registrationCode = normalizeCode(payment.registrationCode);
+
+    const codeSnapshot = await db
+      .collection("registrationCodes")
+      .doc(registrationCode)
+      .get();
+
+    if (
+      !codeSnapshot.exists ||
+      codeSnapshot.data().approvalStatus !== "approved"
+    ) {
+      return res.json({
+        success: true,
+        status: "pending",
+        message: "Your registration code is being prepared."
+      });
+    }
+
+    return res.json({
+      success: true,
+      status: "approved",
+      registrationCode,
+      planName: payment.planName || codeSnapshot.data().planName || null
+    });
+
+  } catch (error) {
+    console.error("Payment confirmation lookup error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to check payment confirmation."
     });
   }
 });
@@ -1845,28 +1960,47 @@ app.post("/api/paypal/webhook", async (req, res) => {
           throw new Error("Registration code collision. Retry the webhook.");
         }
 
-        if (isInitialPayment) {
-          transaction.create(codeRef, {
-            status: "unused",
-            approvalStatus: "pending",
-            planCode: pending.planCode,
-            planName: plan.name,
-            planPrice: Number(plan.price),
-            email: pending.email,
-            subscriptionId,
-            paymentEventId: event.id,
-            createdAt: FieldValue.serverTimestamp()
-          });
+       if (isInitialPayment) {
+  const approvalTimestamp = FieldValue.serverTimestamp();
 
-          transaction.update(pendingRef, {
-            status: "paid",
-            approvalStatus: "pending",
-            paymentEventId: event.id,
-            registrationCode,
-            paidAt: FieldValue.serverTimestamp(),
-            subscriptionStatus: subscription.status || "ACTIVE",
-            updatedAt: FieldValue.serverTimestamp()
-          });
+  transaction.create(codeRef, {
+    status: "unused",
+    approvalStatus: "approved",
+
+    planCode: pending.planCode,
+    planName: plan.name,
+    planPrice: Number(plan.price),
+
+    email: pending.email,
+    subscriptionId,
+    subscriptionStatus: subscription.status || "ACTIVE",
+
+    paymentEventId: event.id,
+
+    approvalMethod: "automatic",
+    approvedBy: "paypal_webhook",
+    approvedAt: approvalTimestamp,
+
+    createdAt: FieldValue.serverTimestamp()
+  });
+
+  transaction.update(pendingRef, {
+    status: "paid",
+    approvalStatus: "approved",
+
+    paymentEventId: event.id,
+    registrationCode,
+
+    approvalMethod: "automatic",
+    approvedBy: "paypal_webhook",
+    approvedAt: approvalTimestamp,
+
+    paidAt: FieldValue.serverTimestamp(),
+    subscriptionStatus: subscription.status || "ACTIVE",
+
+    updatedAt: FieldValue.serverTimestamp()
+  });
+
         } else {
           transaction.update(pendingRef, {
             lastPaymentEventId: event.id,
