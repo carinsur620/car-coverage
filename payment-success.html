@@ -4,93 +4,436 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PrimeShield | Subscription Confirmation</title>
+  <meta name="theme-color" content="#080a0e">
+  <title>Payment Successful | PrimeShield</title>
+
   <style>
-    * { box-sizing: border-box; }
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+    }
+
+    body {
       min-height: 100vh;
+      background: #080a0e;
+      color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: #090a0d;
-      color: #f5f5f5;
-      font-family: Arial, sans-serif;
     }
-    .panel {
+
+    .container {
       width: 100%;
-      max-width: 540px;
-      padding: 42px 30px;
-      text-align: center;
-      background: #111318;
-      border: 1px solid #34302a;
+      max-width: 520px;
+      background: #11151c;
+      border: 1px solid #292f39;
       border-radius: 16px;
+      padding: 38px 28px;
+      text-align: center;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.35);
     }
+
     .logo {
-      color: #d6ad62;
+      color: #d6b45d;
       font-size: 25px;
       font-weight: 800;
       letter-spacing: 2px;
-      margin-bottom: 30px;
+      margin-bottom: 32px;
     }
-    .symbol {
-      width: 68px;
-      height: 68px;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 22px;
-      border: 2px solid #d6ad62;
+
+    .logo span {
+      color: #ffffff;
+    }
+
+    .status-icon {
+      width: 70px;
+      height: 70px;
       border-radius: 50%;
-      color: #d6ad62;
-      font-size: 32px;
+      margin: 0 auto 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      background: rgba(214, 180, 93, 0.12);
+      color: #d6b45d;
+      border: 1px solid rgba(214, 180, 93, 0.4);
     }
-    h1 { font-size: 27px; margin: 0 0 14px; }
-    p {
-      color: #b9bbc2;
-      line-height: 1.7;
-      font-size: 15px;
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
     }
-    .notice {
-      margin-top: 25px;
-      padding: 15px;
-      background: #1a1b1e;
-      border-radius: 9px;
-      color: #d6ad62;
-      font-size: 14px;
+
+    .description {
+      color: #aab1bd;
       line-height: 1.6;
+      font-size: 15px;
+      margin-bottom: 25px;
     }
-    a {
-      display: inline-block;
-      margin-top: 25px;
-      padding: 13px 24px;
-      background: #d6ad62;
-      color: #111;
-      text-decoration: none;
+
+    .status-box {
+      background: #191f28;
+      border: 1px solid #303947;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+
+    .status-title {
+      color: #d6b45d;
+      font-size: 13px;
       font-weight: bold;
-      border-radius: 7px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 9px;
+    }
+
+    .status-message {
+      color: #dce1e8;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .plan-name {
+      color: #d6b45d;
+      font-weight: bold;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .code-section {
+      display: none;
+      margin-top: 24px;
+      text-align: left;
+    }
+
+    .code-section h2 {
+      font-size: 19px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .code-section p {
+      color: #aab1bd;
+      line-height: 1.6;
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 17px;
+    }
+
+    .registration-code {
+      background: #080a0e;
+      border: 1px dashed #d6b45d;
+      color: #f0d58c;
+      padding: 17px 12px;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 21px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      overflow-wrap: anywhere;
+      margin-bottom: 12px;
+      user-select: all;
+    }
+
+    button, .register-link, .secondary-link {
+      display: block;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button, .register-link {
+      background: #d6b45d;
+      color: #11151c;
+    }
+
+    button:hover, .register-link:hover {
+      background: #edcf7c;
+    }
+
+    .register-link {
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .secondary-link {
+      color: #aab1bd;
+      background: transparent;
+      border: 1px solid #303947;
+      margin-top: 12px;
+    }
+
+    .secondary-link:hover {
+      background: #191f28;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer {
+      color: #68717e;
+      font-size: 12px;
+      margin-top: 25px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 30px 20px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
     }
   </style>
 </head>
+
 <body>
-  <main class="panel">
-    <div class="logo">PRIMESHIELD</div>
-    <div class="symbol">✓</div>
-    <h1>Thank You!</h1>
-    <p>
-      PayPal has returned you to PrimeShield.
-      We are waiting for confirmation of your subscription.
+  <main class="container">
+
+    <div class="logo">PRIME<span>SHIELD</span></div>
+
+    <div class="status-icon" id="statusIcon">↻</div>
+
+    <h1 id="pageTitle">Verifying Your Payment</h1>
+
+    <p class="description" id="pageDescription">
+      Thank you for choosing PrimeShield. We are securely verifying your
+      payment. Please keep this page open.
     </p>
-    <div class="notice">
-      Your subscription is not considered confirmed until
-      our payment system verifies it. If your payment is
-      approved, your registration instructions will follow.
+
+    <div class="status-box">
+      <div class="status-title" id="statusTitle">Payment Verification</div>
+
+      <div class="status-message" id="statusMessage">
+        Waiting for confirmation from our payment system...
+      </div>
+
+      <div class="plan-name" id="planName"></div>
     </div>
-    <p>
-      Please do not submit another payment while confirmation
-      is being checked.
-    </p>
-    <a href="plans.html">Return to PrimeShield</a>
+
+    <section class="code-section" id="codeSection">
+      <h2>Your Registration Code</h2>
+
+      <p>
+        Your payment has been verified and your registration code is ready.
+        Copy this code and use it when creating your PrimeShield customer account.
+      </p>
+
+      <div class="registration-code" id="registrationCode"></div>
+
+      <button type="button" id="copyButton">
+        Copy Registration Code
+      </button>
+
+      <a href="register.html" class="register-link" id="registerLink">
+        Create My Customer Account
+      </a>
+    </section>
+
+    <a href="plans.html" class="secondary-link" id="backLink">
+      Return to Plans
+    </a>
+
+    <div class="footer">
+      PrimeShield International<br>
+      Secure Payment and Customer Registration
+    </div>
+
   </main>
+
+  <script>
+    const BACKEND_URL =
+      "https://primeshield-backend-mupe.onrender.com";
+
+    const params = new URLSearchParams(window.location.search);
+    const checkoutReference = params.get("checkout");
+
+    const pageTitle = document.getElementById("pageTitle");
+    const pageDescription = document.getElementById("pageDescription");
+    const statusIcon = document.getElementById("statusIcon");
+    const statusTitle = document.getElementById("statusTitle");
+    const statusMessage = document.getElementById("statusMessage");
+    const planName = document.getElementById("planName");
+    const codeSection = document.getElementById("codeSection");
+    const registrationCodeElement =
+      document.getElementById("registrationCode");
+    const copyButton = document.getElementById("copyButton");
+    const registerLink = document.getElementById("registerLink");
+    const backLink = document.getElementById("backLink");
+
+    let polling = false;
+    let registrationCode = "";
+
+    function showError(message) {
+      statusIcon.textContent = "!";
+      pageTitle.textContent = "Verification Needs Attention";
+      pageDescription.textContent =
+        "We could not complete the payment verification on this page.";
+
+      statusTitle.textContent = "Verification Status";
+      statusMessage.textContent = message;
+
+      backLink.textContent = "Return to Plans";
+      backLink.classList.remove("hidden");
+    }
+
+    function showApproved(data) {
+      registrationCode = data.registrationCode;
+
+      statusIcon.textContent = "✓";
+      pageTitle.textContent = "Payment Successful!";
+      pageDescription.textContent =
+        "Your PrimeShield subscription payment has been verified.";
+
+      statusTitle.textContent = "Payment Confirmed";
+      statusMessage.textContent =
+        "Your payment was successfully verified. Your registration code is ready.";
+
+      planName.textContent = data.planName
+        ? "Selected Plan: " + data.planName
+        : "";
+
+      registrationCodeElement.textContent = registrationCode;
+
+      registerLink.href =
+        "register.html?code=" + encodeURIComponent(registrationCode);
+
+      codeSection.style.display = "block";
+      backLink.classList.add("hidden");
+    }
+
+    async function checkPayment() {
+      if (!checkoutReference) {
+        showError(
+          "The checkout reference is missing. Please contact PrimeShield support before attempting another payment."
+        );
+        return "stop";
+      }
+
+      try {
+        const response = await fetch(
+          BACKEND_URL +
+          "/api/payments/registration-status?checkout=" +
+          encodeURIComponent(checkoutReference),
+          {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+              "Accept": "application/json"
+            }
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+          showError(
+            data.message ||
+            "We could not verify this checkout. Please contact support."
+          );
+          return "stop";
+        }
+
+        if (
+          data.status === "approved" &&
+          data.registrationCode
+        ) {
+          showApproved(data);
+          return "approved";
+        }
+
+        statusTitle.textContent = "Payment Verification";
+        statusMessage.textContent =
+          data.message ||
+          "We are waiting for confirmation from PayPal. Please keep this page open.";
+
+        return "pending";
+
+      } catch (error) {
+        console.error("Payment verification error:", error);
+
+        statusMessage.textContent =
+          "We are temporarily unable to reach the payment verification service. We will try again automatically.";
+
+        return "retry";
+      }
+    }
+
+    async function startVerification() {
+      if (polling) return;
+      polling = true;
+
+      const startTime = Date.now();
+      const timeout = 3 * 60 * 1000;
+
+      while (Date.now() - startTime < timeout) {
+        const result = await checkPayment();
+
+        if (result === "approved" || result === "stop") {
+          polling = false;
+          return;
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 2500));
+      }
+
+      polling = false;
+
+      statusIcon.textContent = "!";
+      pageTitle.textContent = "Payment Verification Taking Longer";
+      pageDescription.textContent =
+        "Your payment may still be processing. Please do not pay again.";
+
+      statusTitle.textContent = "Still Waiting";
+      statusMessage.textContent =
+        "We have not received final confirmation yet. You can refresh this page later or contact PrimeShield support. Your payment will not be approved by this page unless our backend verifies it.";
+    }
+
+    async function copyCode() {
+      if (!registrationCode) return;
+
+      try {
+        await navigator.clipboard.writeText(registrationCode);
+        copyButton.textContent = "Copied Successfully!";
+
+      } catch (error) {
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = registrationCode;
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+
+        const copied = document.execCommand("copy");
+        temporaryInput.remove();
+
+        copyButton.textContent = copied
+          ? "Copied Successfully!"
+          : "Please Select and Copy the Code";
+      }
+
+      setTimeout(() => {
+        copyButton.textContent = "Copy Registration Code";
+      }, 2500);
+    }
+
+    copyButton.addEventListener("click", copyCode);
+
+    startVerification();
+  </script>
 </body>
 </html>
